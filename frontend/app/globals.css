@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+/* COLOR VARIABLES */
+:root {
+  --navy: #1e2b34;
+  --navy-light: #2a3d4a;
+  --accent: #f18228;
+  --accent-soft: rgba(241, 130, 40, 0.08);
+  --light: #f9fafb;
+  --danger: #e11612;
+  --text: #374151;
+  --text-light: #6b7280;
+  --border: #e5e7eb;
+}
+
+body {
+  background: #ffffff;
+  color: var(--text);
+  font-family: var(--font-poppins), "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--navy);
+  line-height: 1.2;
+}
+
+/* Text shadow for hero titles on dark backgrounds */
+.hero-title,
+.section-title,
+.about-title,
+.blog-title,
+.sermons-title,
+.events-title,
+.gallery-title,
+.give-title,
+.contact-title,
+.ministries-title,
+.testimonies-title {
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* Lighter shadow for subtitles on dark backgrounds */
+.hero-description,
+.hero-label,
+.section-subtitle,
+.about-subtitle,
+.blog-subtitle,
+.sermons-subtitle,
+.events-subtitle,
+.gallery-subtitle,
+.give-subtitle,
+.contact-subtitle,
+.ministries-subtitle,
+.testimonies-subtitle {
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* Subtle shadow for section headings on light backgrounds */
+.home-section-title,
+.home-about-title,
+.home-give-text h2 {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* CTA sections with dark backgrounds */
+.testimonies-cta-title,
+.gallery-cta-title,
+.give-cta-title,
+.join-title,
+.fellowship-title,
+.cta-title {
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.15);
+}

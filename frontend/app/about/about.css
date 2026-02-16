@@ -1,0 +1,486 @@
+
+.about-page {
+  width: 100%;
+}
+
+/* WHO WE ARE SECTION */
+.who-we-are {
+ position: relative;
+  background-image: url('/home1.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 10rem 2rem;
+  text-align: center;
+  min-height: 28rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.who-we-are-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    170deg,
+    rgba(30, 43, 52, 0.88) 0%,
+    rgba(30, 43, 52, 0.7) 55%,
+    rgba(30, 43, 52, 0.55) 100%
+  );
+}
+
+.who-we-are-content {
+  position: relative;
+  z-index: 1;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.container {
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+.section-label {
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+}
+
+.section-title {
+  color: white;
+  font-size: 3.25rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+  line-height: 1.2;
+}
+
+.accent-text {
+  color: var(--accent);
+}
+
+.section-description {
+  color: #d1d5db;
+  font-size: 1.25rem;
+  line-height: 1.8;
+  max-width: 50rem;
+  margin: 0 auto;
+}
+
+/* PROFILE SECTION */
+.profile-section {
+  background-color: var(--light);
+  padding: 6rem 2rem;
+}
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+.profile-image-wrapper {
+  position: sticky;
+  top: 2rem;
+}
+
+.profile-image {
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  object-fit: cover;
+}
+
+.profile-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.profile-label {
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.profile-title {
+  color: var(--navy);
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.profile-intro {
+  color: #4b5563;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.mandate-box,
+.vision-mentorship-box {
+  background: white;
+  padding: 2rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.mandate-title,
+.vision-title {
+  color: var(--navy);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+}
+
+.simple-icon {
+  color: var(--accent);
+  font-size: 1.25rem;
+  margin-right: 0.5rem;
+  font-weight: bold;
+}
+
+.mandate-description,
+.vision-description {
+  color: #4b5563;
+  font-size: 1rem;
+  line-height: 1.8;
+  margin-bottom: 1rem;
+}
+
+.mandate-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.mandate-list li {
+  color: #4b5563;
+  font-size: 1rem;
+  line-height: 1.8;
+  padding-left: 1.5rem;
+  position: relative;
+}
+
+.mandate-list li::before {
+  content: "●";
+  color: var(--accent);
+  position: absolute;
+  left: 0;
+}
+
+.roles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+}
+
+.role-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.role-decorator {
+  width: 3rem;
+  height: 0.25rem;
+  background: var(--accent);
+  margin-bottom: 1rem;
+  border-radius: 2px;
+}
+
+.role-title {
+  color: var(--navy);
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.role-description {
+  color: #4b5563;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* VISION & MISSION SECTION */
+.vision-mission-section {
+  padding: 0;
+}
+
+.vision-card {
+  position: relative;
+  background-image: url('/home2.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 8rem 2rem;
+  text-align: center;
+}
+
+.vision-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    170deg,
+    rgba(30, 43, 52, 0.88) 0%,
+    rgba(30, 43, 52, 0.7) 55%,
+    rgba(30, 43, 52, 0.55) 100%
+  );
+}
+
+.vision-content {
+  position: relative;
+  z-index: 1;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.vision-heading {
+  color: white;
+  font-size: 3.5rem;
+  font-weight: 700;
+  margin-bottom: 2rem;
+}
+
+.vision-text {
+  color: white;
+  font-size: 1.5rem;
+  line-height: 1.8;
+  font-style: italic;
+}
+
+/* Mission Card */
+.mission-card {
+  background-color: var(--light);
+  padding: 6rem 2rem;
+}
+
+.mission-heading {
+  color: var(--navy);
+  font-size: 3rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 3rem;
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+.mission-item {
+  background: white;
+  padding: 2.5rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.mission-item:hover {
+  transform: translateY(-0.25rem);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.mission-item-title {
+  color: var(--accent);
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--accent);
+}
+
+.mission-item-text {
+  color: #4b5563;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+/* BELIEFS SECTION */
+.beliefs-section {
+  background-color: var(--light);
+  padding: 6rem 2rem;
+}
+
+.beliefs-heading {
+  color: var(--navy);
+  font-size: 3rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 3rem;
+}
+
+.beliefs-card {
+  background: white;
+  padding: 3rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  max-width: 55rem;
+  margin: 0 auto;
+}
+
+.beliefs-intro {
+  color: #4b5563;
+  font-size: 1.125rem;
+  line-height: 1.8;
+  margin-bottom: 2rem;
+}
+
+.beliefs-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.beliefs-list li {
+  color: #4b5563;
+  font-size: 1.125rem;
+  line-height: 2;
+  padding-left: 2rem;
+  position: relative;
+  margin-bottom: 0.75rem;
+}
+
+.beliefs-list li::before {
+  content: "●";
+  color: var(--accent);
+  position: absolute;
+  left: 0;
+  font-size: 1.5rem;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 1024px) {
+  .profile-grid {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .profile-image-wrapper {
+    position: relative;
+    top: 0;
+  }
+
+  .roles-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mission-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .section-title {
+    font-size: 2.75rem;
+  }
+
+  .vision-heading {
+    font-size: 2.25rem;
+  }
+
+  .mission-heading {
+    font-size: 2.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .who-we-are {
+    padding: 5rem 1.5rem;
+  }
+
+  .section-title {
+    font-size: 2.25rem;
+  }
+
+  .section-description {
+    font-size: 1.125rem;
+  }
+
+  .profile-title {
+    font-size: 2rem;
+  }
+
+  .vision-heading {
+    font-size: 2rem;
+  }
+
+  .vision-text {
+    font-size: 1.25rem;
+  }
+
+  .mission-heading {
+    font-size: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  .mission-card {
+    padding: 4rem 1.5rem;
+  }
+
+  .beliefs-heading {
+    font-size: 2rem;
+  }
+
+  .beliefs-card {
+    padding: 2rem;
+  }
+
+  .mandate-box,
+  .vision-mentorship-box,
+  .role-card {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .section-title {
+    font-size: 1.75rem;
+  }
+
+  .profile-title {
+    font-size: 1.75rem;
+  }
+
+  .vision-heading {
+    font-size: 1.75rem;
+  }
+
+  .mission-heading {
+    font-size: 1.75rem;
+    margin-bottom: 2rem;
+  }
+
+  .mission-item {
+    padding: 1.5rem;
+  }
+
+  .beliefs-heading {
+    font-size: 1.75rem;
+  }
+
+  .vision-card {
+    padding: 5rem 1.5rem;
+  }
+
+  .mission-card {
+    padding: 3rem 1.5rem;
+  }
+}

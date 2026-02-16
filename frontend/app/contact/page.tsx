@@ -1,0 +1,203 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { FaPhoneAlt, FaMapMarkerAlt, FaEnvelope } from "react-icons/fa";
+import "./contact.css";
+
+export default function ContactPage() {
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    subject: "",
+    message: "",
+  });
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    alert("Thank you for reaching out! We will get back to you soon.");
+    setFormData({ name: "", email: "", subject: "", message: "" });
+  };
+
+  return (
+    <div className="contact-page">
+      {/* Hero Section */}
+      <section className="contact-hero">
+        <div className="contact-hero-overlay"></div>
+        <div className="contact-hero-content">
+          <p className="contact-label">GET IN TOUCH</p>
+          <h1 className="contact-title">
+            Contact <span className="contact-title-accent">Us</span>
+          </h1>
+          <p className="contact-subtitle">
+            We&apos;d love to hear from you. Whether you have a prayer request,
+            need more information, or want to connect — reach out to us.
+          </p>
+        </div>
+      </section>
+
+      {/* Contact Info + Form */}
+      <section className="contact-main">
+        <div className="contact-container">
+          <div className="contact-grid">
+            {/* Info Side */}
+            <div className="contact-info">
+              <h2 className="contact-info-title">Reach Out To Us</h2>
+              <p className="contact-info-text">
+                Dunamis Fellowship Arua – U is always open to connect with you.
+                Whether for prayer, partnership, or inquiries, we are here for
+                you.
+              </p>
+
+              <div className="contact-details">
+                <div className="contact-detail-item">
+                  <div className="contact-detail-icon">
+                    <FaPhoneAlt />
+                  </div>
+                  <div>
+                    <h4 className="contact-detail-label">Phone</h4>
+                    <p className="contact-detail-value">+256 777 399 206</p>
+                  </div>
+                </div>
+
+                <div className="contact-detail-item">
+                  <div className="contact-detail-icon">
+                    <FaEnvelope />
+                  </div>
+                  <div>
+                    <h4 className="contact-detail-label">Email</h4>
+                    <p className="contact-detail-value">
+                      info@dunamisfellowship.org
+                    </p>
+                  </div>
+                </div>
+
+                <div className="contact-detail-item">
+                  <div className="contact-detail-icon">
+                    <FaMapMarkerAlt />
+                  </div>
+                  <div>
+                    <h4 className="contact-detail-label">Address</h4>
+                    <p className="contact-detail-value">
+                      Muni Trading Centre
+                      <br />
+                      P.O. Box 341134, Arua, Uganda
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Fellowship Location */}
+              <div className="contact-fellowship-box">
+                <h4 className="contact-fellowship-title">
+                  Fellowship Location
+                </h4>
+                <p className="contact-fellowship-text">
+                  Amazing Nur &amp; Primary School
+                  <br />
+                  Opposite UNITE – MUNI Campus, Arua City
+                </p>
+                <p className="contact-fellowship-time">
+                  Every Sunday | 10:00 AM – 1:00 PM
+                </p>
+              </div>
+            </div>
+
+            {/* Form Side */}
+            <div className="contact-form-wrapper">
+              <h3 className="contact-form-title">Send Us A Message</h3>
+              <form onSubmit={handleSubmit} className="contact-form">
+                <div className="form-group">
+                  <label htmlFor="name">Full Name</label>
+                  <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Your full name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="email">Email Address</label>
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="your@email.com"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="subject">Subject</label>
+                  <select
+                    id="subject"
+                    name="subject"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select a subject</option>
+                    <option value="general">General Inquiry</option>
+                    <option value="prayer">Prayer Request</option>
+                    <option value="partnership">Partnership</option>
+                    <option value="events">Events &amp; Programs</option>
+                    <option value="testimony">Share A Testimony</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="message">Message</label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    placeholder="Write your message here..."
+                    rows={6}
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                  ></textarea>
+                </div>
+
+                <button type="submit" className="contact-submit-btn">
+                  Send Message
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Map / CTA */}
+      <section className="contact-cta">
+        <div className="contact-container">
+          <h2 className="contact-cta-title">Join Us This Sunday</h2>
+          <p className="contact-cta-text">
+            Come experience the power of God in fellowship, worship, and the
+            Word. Everyone is welcome!
+          </p>
+          <div className="contact-cta-buttons">
+            <Link href="/events" className="contact-cta-btn primary">
+              View Events
+            </Link>
+            <Link href="/about" className="contact-cta-btn secondary">
+              Learn About Us
+            </Link>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,225 @@
+/* Hero.css */
+
+.hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rem 2rem;
+  overflow: hidden;
+}
+
+/* ===========================
+   SLIDESHOW BACKGROUND
+   =========================== */
+.hero-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+  will-change: opacity;
+}
+
+.hero-slide.active {
+  opacity: 1;
+}
+
+/* ===========================
+   OVERLAY
+   =========================== */
+.hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    170deg,
+    rgba(30, 43, 52, 0.88) 0%,
+    rgba(30, 43, 52, 0.65) 55%,
+    rgba(30, 43, 52, 0.5) 100%
+  );
+  z-index: 1;
+}
+
+/* ===========================
+   CONTENT
+   =========================== */
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 48rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* Label */
+.hero-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+
+/* Main Title */
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 1.5rem 0;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.hero-title-accent {
+  color: var(--accent);
+  font-weight: 300;
+  font-style: italic;
+}
+
+/* Mission Statement */
+.hero-description {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.65);
+  max-width: 36rem;
+  margin: 0 auto 2.5rem;
+  font-weight: 300;
+}
+
+/* ===========================
+   CTA BUTTONS
+   =========================== */
+.hero-cta {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+
+.hero-btn {
+  padding: 0.8125rem 1.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: 0.01em;
+}
+
+.hero-btn-primary {
+  background-color: var(--accent);
+  color: #ffffff;
+}
+
+.hero-btn-primary:hover {
+  background-color: #e0741f;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(241, 130, 40, 0.3);
+}
+
+.hero-btn-secondary {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.hero-btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+.play-icon {
+  margin-left: -2px;
+}
+
+/* ===========================
+   SLIDE DOTS
+   =========================== */
+.hero-dots {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.hero-dot {
+  width: 2rem;
+  height: 3px;
+  border-radius: 2px;
+  border: none;
+  background: rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+  transition: all 0.4s ease;
+  padding: 0;
+}
+
+.hero-dot:hover {
+  background: rgba(255, 255, 255, 0.5);
+  transform: none;
+  box-shadow: none;
+}
+
+.hero-dot.active {
+  background: var(--accent);
+  width: 3rem;
+}
+
+/* ===========================
+   RESPONSIVE
+   =========================== */
+@media (max-width: 768px) {
+  .hero {
+    min-height: auto;
+    padding: 5rem 1.5rem;
+  }
+
+  .hero-title {
+    font-size: 2.5rem;
+  }
+
+  .hero-description {
+    font-size: 0.9375rem;
+  }
+
+  .hero-cta {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-btn {
+    width: 100%;
+    max-width: 260px;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero {
+    padding: 4rem 1.25rem;
+  }
+
+  .hero-title {
+    font-size: 2rem;
+  }
+
+  .hero-label {
+    font-size: 0.6875rem;
+  }
+
+  .hero-description {
+    font-size: 0.875rem;
+  }
+}

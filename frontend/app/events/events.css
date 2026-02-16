@@ -1,0 +1,712 @@
+/* ===========================
+   EVENTS PAGE STYLES
+   =========================== */
+.events-page {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+/* Common Button Styles */
+.events-page button {
+  cursor: pointer;
+  border: none;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+.events-page button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.events-page button:active {
+  transform: translateY(0);
+}
+
+svg {
+  flex-shrink: 0;
+}
+
+/* CONTAINER */
+.events-container {
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+/* ===========================
+   HERO SECTION
+   =========================== */
+.events-hero {
+  position: relative;
+  background-image: url('/home3.JPG');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: 10rem 2rem;
+  text-align: center;
+  min-height: 28rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.events-hero-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    170deg,
+    rgba(30, 43, 52, 0.88) 0%,
+    rgba(30, 43, 52, 0.7) 55%,
+    rgba(30, 43, 52, 0.55) 100%
+  );
+}
+
+.events-hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 60rem;
+  margin: 0 auto;
+}
+
+.events-label {
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+}
+
+.events-title {
+  color: white;
+  font-size: 3.25rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  line-height: 1.1;
+}
+
+.events-title-accent {
+  color: var(--accent);
+}
+
+.events-subtitle {
+  color: #e5e7eb;
+  font-size: 1.25rem;
+  line-height: 1.8;
+  max-width: 45rem;
+  margin: 0 auto;
+}
+
+/* ===========================
+   COUNTDOWN BANNER
+   =========================== */
+.events-countdown-banner {
+  background: linear-gradient(135deg, var(--accent) 0%, #d4690f 100%);
+  padding: 3rem 2rem;
+}
+
+.countdown-banner-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.countdown-banner-badge {
+  display: inline-block;
+  padding: 0.375rem 1rem;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 2rem;
+  color: white;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+}
+
+.countdown-banner-title {
+  color: white;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.countdown-banner-date {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+}
+
+.countdown-banner-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+/* Countdown Timer */
+.countdown {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.countdown-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  min-width: 4.5rem;
+}
+
+.countdown-number {
+  color: white;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.countdown-label {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  margin-top: 0.25rem;
+}
+
+.countdown-separator {
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.countdown-register-btn {
+  padding: 0.75rem 2rem;
+  background: white;
+  color: var(--accent);
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.countdown-register-btn:hover {
+  background: var(--navy);
+  color: white;
+}
+
+/* ===========================
+   RSVP MODAL
+   =========================== */
+.rsvp-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 1rem;
+}
+
+.rsvp-modal {
+  background: white;
+  border-radius: 1rem;
+  padding: 2.5rem;
+  max-width: 28rem;
+  width: 100%;
+  position: relative;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.rsvp-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: none;
+  font-size: 1.75rem;
+  color: #6b7280;
+  padding: 0.25rem;
+  line-height: 1;
+}
+
+.rsvp-close:hover {
+  color: var(--navy);
+  transform: none;
+  box-shadow: none;
+}
+
+.rsvp-title {
+  color: var(--navy);
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.rsvp-subtitle {
+  color: #6b7280;
+  font-size: 0.9375rem;
+  margin-bottom: 2rem;
+}
+
+.rsvp-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.rsvp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.rsvp-field label {
+  color: var(--navy);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.rsvp-field input {
+  padding: 0.875rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-family: inherit;
+  transition: border-color 0.3s ease;
+}
+
+.rsvp-field input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(241, 130, 40, 0.1);
+}
+
+.rsvp-field input::placeholder {
+  color: #9ca3af;
+}
+
+.rsvp-submit {
+  padding: 1rem;
+  background: var(--accent);
+  color: white;
+  border-radius: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.rsvp-submit:hover {
+  background: #e0741f;
+}
+
+/* ===========================
+   EVENTS SECTION
+   =========================== */
+.events-section {
+  padding: 5rem 2rem;
+  background: var(--light);
+  text-align: center;
+}
+
+.events-badge {
+  display: inline-block;
+  padding: 0.5rem 1.25rem;
+  background: rgba(241, 130, 40, 0.1);
+  border-radius: 50px;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 1rem;
+}
+
+.events-section-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 0 0 3rem 0;
+}
+
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2rem;
+  max-width: 75rem;
+  margin: 0 auto;
+}
+
+/* Event Card Styles */
+.event-card {
+  background: #ffffff;
+  border-radius: 0.75rem;
+  padding: 2rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #f3f4f6;
+}
+
+.event-card:hover {
+  transform: translateY(-0.375rem);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+}
+
+.event-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.25rem;
+}
+
+.event-type {
+  padding: 0.375rem 1rem;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.event-type.weekly {
+  background: #e8f4f8;
+  color: #3498db;
+}
+
+.event-type.special {
+  background: #fff3e6;
+  color: var(--accent);
+}
+
+.event-type.conference {
+  background: #ffe8e0;
+  color: #e74c3c;
+}
+
+.event-type.retreat {
+  background: #fef9e6;
+  color: #92400e;
+}
+
+.calendar-icon {
+  color: #95a5a6;
+}
+
+.event-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 0 0 0.75rem 0;
+}
+
+.event-description {
+  font-size: 0.9375rem;
+  color: #6b7280;
+  line-height: 1.6;
+  margin: 0 0 1.5rem 0;
+}
+
+.event-details {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-grow: 1;
+}
+
+.detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  color: #495057;
+}
+
+.detail-icon {
+  color: var(--accent);
+  margin-top: 2px;
+}
+
+.detail-item span {
+  line-height: 1.5;
+}
+
+.register-btn {
+  width: 100%;
+  padding: 0.875rem 1.5rem;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-top: auto;
+}
+
+.register-btn:hover {
+  background: #e0741f;
+}
+
+/* Fellowship & CTA Section */
+.fellowship-cta-section {
+  background: var(--navy);
+  padding: 5rem 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  max-width: 100%;
+}
+
+.fellowship-info {
+  color: #ffffff;
+  max-width: 37rem;
+  margin-left: auto;
+}
+
+.join-badge {
+  display: inline-block;
+  padding: 0.5rem 1.25rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50px;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 1rem;
+  backdrop-filter: blur(10px);
+}
+
+.fellowship-title {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 1.25rem 0;
+}
+
+.fellowship-description {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.7;
+  margin: 0 0 2.5rem 0;
+}
+
+.fellowship-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.detail-group {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.detail-icon-large {
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.detail-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 0 0 0.5rem 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.detail-text {
+  font-size: 0.9375rem;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.6;
+  margin: 0.25rem 0;
+}
+
+/* CTA Card */
+.cta-card {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 1rem;
+  padding: 3rem 2.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-width: 37rem;
+}
+
+.cta-icon {
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+}
+
+.cta-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 1rem 0;
+}
+
+.cta-description {
+  font-size: 0.9375rem;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.6;
+  margin: 0 0 2rem 0;
+}
+
+.subscribe-btn {
+  padding: 1rem 2rem;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+}
+
+.subscribe-btn:hover {
+  background: #e0741f;
+}
+
+/* ===========================
+   RESPONSIVE
+   =========================== */
+@media (max-width: 1024px) {
+  .fellowship-cta-section {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .fellowship-info {
+    margin-left: 0;
+    max-width: 100%;
+  }
+
+  .cta-card {
+    max-width: 100%;
+  }
+
+  .countdown-banner-content {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .events-hero {
+    padding: 6rem 1.5rem;
+  }
+
+  .events-title {
+    font-size: 2.25rem;
+  }
+
+  .events-subtitle {
+    font-size: 1.125rem;
+  }
+
+  .events-section,
+  .fellowship-cta-section {
+    padding: 4rem 1.5rem;
+  }
+
+  .events-section-title,
+  .fellowship-title {
+    font-size: 2rem;
+  }
+
+  .events-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .event-card {
+    padding: 1.5rem;
+  }
+
+  .event-title {
+    font-size: 1.25rem;
+  }
+
+  .cta-card {
+    padding: 2.5rem 2rem;
+  }
+
+  .cta-title {
+    font-size: 1.75rem;
+  }
+
+  .countdown-item {
+    min-width: 3.5rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .countdown-number {
+    font-size: 1.5rem;
+  }
+
+  .countdown-banner-title {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .events-title {
+    font-size: 1.75rem;
+  }
+
+  .events-section-title,
+  .fellowship-title {
+    font-size: 1.75rem;
+  }
+
+  .events-badge,
+  .join-badge {
+    font-size: 0.75rem;
+    padding: 0.375rem 1rem;
+  }
+
+  .fellowship-cta-section {
+    padding: 3rem 1rem;
+  }
+
+  .cta-card {
+    padding: 2rem 1.5rem;
+  }
+
+  .cta-title {
+    font-size: 1.5rem;
+  }
+
+  .countdown {
+    gap: 0.5rem;
+  }
+
+  .countdown-item {
+    min-width: 3rem;
+    padding: 0.5rem;
+  }
+
+  .countdown-number {
+    font-size: 1.25rem;
+  }
+
+  .countdown-separator {
+    font-size: 1rem;
+  }
+}
