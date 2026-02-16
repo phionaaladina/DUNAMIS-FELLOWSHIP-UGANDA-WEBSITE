@@ -13,22 +13,25 @@ const sermonSeries = [
         id: 1,
         type: "video",
         title: "The Authority of the Believer",
-        speaker: "Ngaka Brian",
+        speaker: "TheMAN Ngaka Brian",
         date: "January 20, 2026",
+        image: "/home1.JPG",
       },
       {
         id: 2,
         type: "audio",
         title: "Purpose and Calling",
-        speaker: "Ngaka Brian",
+        speaker: "TheMAN Ngaka Brian",
         date: "December 30, 2025",
+        image: "/home2.JPG",
       },
       {
         id: 3,
         type: "video",
         title: "Righteousness Consciousness",
-        speaker: "Ngaka Brian",
+        speaker: "TheMAN Ngaka Brian",
         date: "December 23, 2025",
+        image: "/home3.JPG",
       },
     ],
   },
@@ -41,15 +44,17 @@ const sermonSeries = [
         id: 4,
         type: "audio",
         title: "Walking in the Spirit",
-        speaker: "Ngaka Brian",
+        speaker: "TheMAN Ngaka Brian",
         date: "January 13, 2026",
+        image: "/eagle1.jpeg",
       },
       {
         id: 5,
         type: "video",
         title: "Gifts of the Spirit",
-        speaker: "Ngaka Brian",
+        speaker: "TheMAN Ngaka Brian",
         date: "January 6, 2026",
+        image: "/eagle2.jpeg",
       },
     ],
   },
@@ -62,15 +67,17 @@ const sermonSeries = [
         id: 6,
         type: "video",
         title: "The Doctrine of Grace",
-        speaker: "Ngaka Brian",
+        speaker: "TheMAN Ngaka Brian",
         date: "February 3, 2026",
+        image: "/eagle3.jpeg",
       },
       {
         id: 7,
         type: "audio",
         title: "Faith That Works",
-        speaker: "Ngaka Brian",
+        speaker: "TheMAN Ngaka Brian",
         date: "January 27, 2026",
+        image: "/eagle4.jpg",
       },
     ],
   },
@@ -83,15 +90,17 @@ const sermonSeries = [
         id: 8,
         type: "audio",
         title: "Living Intentionally",
-        speaker: "Ngaka Brian",
+        speaker: "TheMAN Ngaka Brian",
         date: "December 16, 2025",
+        image: "/gallery1.jpeg",
       },
       {
         id: 9,
         type: "video",
         title: "Stewardship and Responsibility",
-        speaker: "Ngaka Brian",
+        speaker: "TheMAN Ngaka Brian",
         date: "February 10, 2026",
+        image: "/gallery2.jpeg",
       },
     ],
   },
@@ -132,8 +141,7 @@ export default function SermonsPage() {
         <div className="sermons-hero-content">
           <p className="sermons-label">THE WORD OF GOD</p>
           <h1 className="sermons-title">
-            <span className="sermons-title-accent">Sermons</span> &amp;
-            Teachings
+            Sermons &amp; Teachings
           </h1>
           <p className="sermons-subtitle">
             Be equipped with the Word of God through our video and audio
@@ -346,23 +354,8 @@ export default function SermonsPage() {
                 <div key={sermon.id} className="sermon-card">
                   <div className="sermon-thumbnail">
                     <div className="sermon-thumbnail-bg">
-                      <svg
-                        width="48"
-                        height="48"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="rgba(255,255,255,0.3)"
-                        strokeWidth="1"
-                      >
-                        {sermon.type === "video" ? (
-                          <polygon points="5 3 19 12 5 21 5 3" />
-                        ) : (
-                          <>
-                            <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                            <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-                          </>
-                        )}
-                      </svg>
+                      <img src={(sermon as any).image} alt={sermon.title} className="sermon-thumb-img" />
+                      <div className="sermon-thumb-overlay"></div>
                     </div>
                     <span className={`media-badge ${sermon.type}`}>
                       {sermon.type.toUpperCase()}

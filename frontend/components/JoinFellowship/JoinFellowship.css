@@ -1,13 +1,26 @@
-/* SECTION */
 .join-section {
-  background-color: var(--navy);
-  padding: 5rem 2rem;
+  background: radial-gradient(circle at top left, #ffffff, var(--light));
+  padding: 6rem 2rem;
   text-align: center;
+  border-top: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+
+.join-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.3;
 }
 
 /* CONTAINER */
 .join-container {
-  max-width: 40rem;
+  max-width: 50rem;
   margin: 0 auto;
 }
 
@@ -15,15 +28,107 @@
 .join-title {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--navy);
   margin-bottom: 1rem;
 }
 
 /* TEXT */
 .join-text {
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.7;
-  color: rgba(255, 255, 255, 0.75);
+  color: var(--text);
+  margin-bottom: 3rem;
+  opacity: 0.9;
+  max-width: 40rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* WEEKLY DETAILS GRID */
+.weekly-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  max-width: 40rem;
+  margin: 0 auto 4rem;
+  background: white;
+  padding: 2.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  text-align: left;
+}
+
+.weekly-detail-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+/* Matching Contact Page Icon Styles EXACTLY */
+.weekly-detail-icon {
+  width: 3.5rem;
+  height: 3.5rem;
+  background: #f1f5f9;
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy);
+  font-size: 1.125rem;
+  flex-shrink: 0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+}
+
+.weekly-detail-item:hover .weekly-detail-icon {
+  background: var(--accent);
+  color: white;
+  transform: scale(1.05);
+}
+
+.weekly-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.weekly-detail-label {
+  color: var(--navy);
+  font-size: 1.125rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.weekly-detail-value {
+  color: #6b7280;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* EVENT UPDATE CTA */
+.join-divider {
+  width: 100%;
+  height: 1px;
+  background: var(--border);
+  margin: 3rem 0;
+  display: none; /* Hidden for cleaner look, simpler separation via spacing */
+}
+
+.event-update-cta {
+  text-align: center;
+}
+
+.join-subtitle {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 0.5rem;
+}
+
+.join-subtext {
+  font-size: 1.125rem;
+  color: var(--text-muted);
   margin-bottom: 2rem;
 }
 
@@ -31,44 +136,25 @@
 .join-actions {
   display: flex;
   justify-content: center;
-  gap: 1rem;
-  flex-wrap: wrap;
 }
 
 /* PRIMARY BUTTON */
 .join-btn-primary {
   background: var(--accent);
   color: #ffffff;
-  padding: 0.875rem 2rem;
+  padding: 1rem 2.5rem;
   border-radius: 0.5rem;
-  font-weight: 600;
-  font-size: 0.9375rem;
+  font-weight: 700;
+  font-size: 1rem;
   text-decoration: none;
   transition: all 0.3s ease;
+  box-shadow: 0 4px 6px -1px rgba(241, 130, 40, 0.2);
 }
 
 .join-btn-primary:hover {
   background: #e0741f;
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(241, 130, 40, 0.35);
-}
-
-/* SECONDARY BUTTON */
-.join-btn-secondary {
-  background-color: transparent;
-  color: #ffffff;
-  padding: 0.875rem 2rem;
-  border-radius: 0.5rem;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  transition: all 0.3s ease;
-}
-
-.join-btn-secondary:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 8px 20px rgba(241, 130, 40, 0.35);
 }
 
 /* RESPONSIVE */
@@ -77,15 +163,17 @@
     font-size: 2rem;
   }
 
-  .join-actions {
-    flex-direction: column;
-    align-items: center;
+  .weekly-details {
+    padding: 1.5rem;
   }
 
-  .join-btn-primary,
-  .join-btn-secondary {
-    width: 100%;
-    max-width: 280px;
-    text-align: center;
+  .weekly-detail-item {
+    gap: 1rem;
+  }
+
+  .weekly-detail-icon {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1rem;
   }
 }

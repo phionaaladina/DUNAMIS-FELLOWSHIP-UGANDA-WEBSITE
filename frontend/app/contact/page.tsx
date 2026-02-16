@@ -19,9 +19,11 @@ export default function ContactPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const [isSubmitted, setIsSubmitted] = useState(false);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    alert("Thank you for reaching out! We will get back to you soon.");
+    setIsSubmitted(true);
     setFormData({ name: "", email: "", subject: "", message: "" });
   };
 
@@ -33,11 +35,11 @@ export default function ContactPage() {
         <div className="contact-hero-content">
           <p className="contact-label">GET IN TOUCH</p>
           <h1 className="contact-title">
-            Contact <span className="contact-title-accent">Us</span>
+            Contact Us
           </h1>
           <p className="contact-subtitle">
             We&apos;d love to hear from you. Whether you have a prayer request,
-            need more information, or want to connect — reach out to us.
+            need more information, or want to connect, reach out to us.
           </p>
         </div>
       </section>
@@ -73,7 +75,7 @@ export default function ContactPage() {
                   <div>
                     <h4 className="contact-detail-label">Email</h4>
                     <p className="contact-detail-value">
-                      info@dunamisfellowship.org
+                      info@dunamisfellowshiparua-ug.org
                     </p>
                   </div>
                 </div>
@@ -111,70 +113,101 @@ export default function ContactPage() {
 
             {/* Form Side */}
             <div className="contact-form-wrapper">
-              <h3 className="contact-form-title">Send Us A Message</h3>
-              <form onSubmit={handleSubmit} className="contact-form">
-                <div className="form-group">
-                  <label htmlFor="name">Full Name</label>
-                  <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    placeholder="Your full name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
+              {!isSubmitted ? (
+                <>
+                  <h3 className="contact-form-title">Send Us A Message</h3>
+                  <form onSubmit={handleSubmit} className="contact-form">
+                    <div className="form-group">
+                      <label htmlFor="name">Full Name</label>
+                      <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Your full name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        required
+                      />
+                    </div>
 
-                <div className="form-group">
-                  <label htmlFor="email">Email Address</label>
-                  <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    placeholder="your@email.com"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
+                    <div className="form-group">
+                      <label htmlFor="email">Email Address</label>
+                      <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="your@email.com"
+                        value={formData.email}
+                        onChange={handleChange}
+                        required
+                      />
+                    </div>
 
-                <div className="form-group">
-                  <label htmlFor="subject">Subject</label>
-                  <select
-                    id="subject"
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleChange}
-                    required
+                    <div className="form-group">
+                      <label htmlFor="subject">Subject</label>
+                      <select
+                        id="subject"
+                        name="subject"
+                        value={formData.subject}
+                        onChange={handleChange}
+                        required
+                      >
+                        <option value="">Select a subject</option>
+                        <option value="general">General Inquiry</option>
+                        <option value="prayer">Prayer Request</option>
+                        <option value="partnership">Partnership</option>
+                        <option value="events">Events &amp; Programs</option>
+                        <option value="testimony">Share A Testimony</option>
+                        <option value="other">Other</option>
+                      </select>
+                    </div>
+
+                    <div className="form-group">
+                      <label htmlFor="message">Message</label>
+                      <textarea
+                        id="message"
+                        name="message"
+                        placeholder="Write your message here..."
+                        rows={6}
+                        value={formData.message}
+                        onChange={handleChange}
+                        required
+                      ></textarea>
+                    </div>
+
+                    <button type="submit" className="contact-submit-btn">
+                      Send Message
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <div className="contact-success">
+                  <div className="contact-success-icon">
+                    <svg
+                      width="64"
+                      height="64"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                      <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                  </div>
+                  <h3 className="contact-success-title">Message Sent!</h3>
+                  <p className="contact-success-text">
+                    Thank you for reaching out to Dunamis. We have received your
+                    message and our team will get back to you shortly.
+                  </p>
+                  <button
+                    onClick={() => setIsSubmitted(false)}
+                    className="contact-success-btn"
                   >
-                    <option value="">Select a subject</option>
-                    <option value="general">General Inquiry</option>
-                    <option value="prayer">Prayer Request</option>
-                    <option value="partnership">Partnership</option>
-                    <option value="events">Events &amp; Programs</option>
-                    <option value="testimony">Share A Testimony</option>
-                    <option value="other">Other</option>
-                  </select>
+                    Send Another Message
+                  </button>
                 </div>
-
-                <div className="form-group">
-                  <label htmlFor="message">Message</label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    placeholder="Write your message here..."
-                    rows={6}
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
-                  ></textarea>
-                </div>
-
-                <button type="submit" className="contact-submit-btn">
-                  Send Message
-                </button>
-              </form>
+              )}
             </div>
           </div>
         </div>

@@ -5,10 +5,11 @@ import Link from "next/link";
 import "./Hero.css";
 
 const slides = [
-  { image: "/hero-bg.jpg" },
-  { image: "/home1.JPG" },
-  { image: "/home2.JPG" },
-  { image: "/home3.JPG" },
+  { image: "/eagle1.jpeg" },
+  { image: "/eagle2.jpeg" },
+  { image: "/eagle3.jpeg" },
+  { image: "/eagle4.jpg" },
+
 ];
 
 export default function Hero() {
@@ -17,7 +18,7 @@ export default function Hero() {
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrent((prev) => (prev + 1) % slides.length);
-    }, 5000);
+    }, 4000);
     return () => clearInterval(timer);
   }, []);
 
@@ -38,7 +39,7 @@ export default function Hero() {
         <p className="hero-label">Welcome to Dunamis Fellowship</p>
 
         <h1 className="hero-title">
-          The Power <span className="hero-title-accent">of God</span>
+          The Power of God
         </h1>
 
         <p className="hero-description">

@@ -150,8 +150,7 @@ export default function TestimoniesPage() {
         <div className="testimonies-hero-content">
           <p className="testimonies-label">GOD IS FAITHFUL</p>
           <h1 className="testimonies-title">
-            Testimony{" "}
-            <span className="testimonies-title-accent">Wall</span>
+            Testimony Wall
           </h1>
           <p className="testimonies-subtitle">
             Life-changing testimonies from our fellowship. What God has done for

@@ -26,9 +26,9 @@
   bottom: 0;
   background: linear-gradient(
     170deg,
-    rgba(30, 43, 52, 0.88) 0%,
-    rgba(30, 43, 52, 0.7) 55%,
-    rgba(30, 43, 52, 0.55) 100%
+    rgba(30, 43, 52, 0.92) 0%,
+    rgba(30, 43, 52, 0.75) 55%,
+    rgba(30, 43, 52, 0.6) 100%
   );
 }
 
@@ -45,32 +45,34 @@
 }
 
 .section-label {
-  color: var(--accent);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.15em;
-  margin-bottom: 1rem;
+  color: #ffffff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  margin-bottom: 2rem;
   text-transform: uppercase;
+  opacity: 0.9;
 }
 
 .section-title {
   color: white;
-  font-size: 3.25rem;
-  font-weight: 700;
-  margin-bottom: 2rem;
+  font-size: 3rem;
+  font-weight: 800;
+  margin-bottom: 1.5rem;
   line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
 
-.accent-text {
-  color: var(--accent);
-}
 
 .section-description {
-  color: #d1d5db;
+  color: #ffffff;
   font-size: 1.25rem;
-  line-height: 1.8;
+  line-height: 1.6;
   max-width: 50rem;
   margin: 0 auto;
+  font-weight: 500;
+  opacity: 0.95;
 }
 
 /* PROFILE SECTION */
@@ -114,7 +116,7 @@
 
 .profile-title {
   color: var(--navy);
-  font-size: 2.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -258,9 +260,9 @@
 
 .vision-text {
   color: white;
-  font-size: 1.5rem;
-  line-height: 1.8;
-  font-style: italic;
+  font-size: 1.75rem;
+  line-height: 1.6;
+  font-weight: 600;
 }
 
 /* Mission Card */

@@ -26,9 +26,9 @@
   bottom: 0;
   background: linear-gradient(
     170deg,
-    rgba(30, 43, 52, 0.88) 0%,
-    rgba(30, 43, 52, 0.7) 55%,
-    rgba(30, 43, 52, 0.55) 100%
+    rgba(30, 43, 52, 0.92) 0%,
+    rgba(30, 43, 52, 0.75) 55%,
+    rgba(30, 43, 52, 0.6) 100%
   );
 }
 
@@ -40,32 +40,33 @@
 }
 
 .sermons-label {
-  color: var(--accent);
+  color: #ffffff;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.2em;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
   text-transform: uppercase;
+  opacity: 0.9;
 }
 
 .sermons-title {
   color: white;
-  font-size: 3.25rem;
-  font-weight: 700;
+  font-size: 3rem;
+  font-weight: 800;
   margin-bottom: 1.5rem;
-  line-height: 1.1;
-}
-
-.sermons-title-accent {
-  color: var(--accent);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
 
 .sermons-subtitle {
-  color: #e5e7eb;
+  color: #ffffff;
   font-size: 1.25rem;
-  line-height: 1.8;
+  line-height: 1.6;
   max-width: 45rem;
   margin: 0 auto;
+  font-weight: 500;
+  opacity: 0.95;
 }
 
 /* CONTENT SECTION */
@@ -364,10 +365,31 @@
   background: linear-gradient(135deg, #d97706 0%, #92400e 100%);
 }
 
-.sermon-image {
+.sermon-thumbnail-bg {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.sermon-thumb-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.sermon-card:hover .sermon-thumb-img {
+  transform: scale(1.1);
+}
+
+.sermon-thumb-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to bottom, transparent 0%, rgba(15, 23, 42, 0.4) 100%);
+  pointer-events: none;
 }
 
 .media-badge {
@@ -402,19 +424,23 @@
   align-items: center;
   justify-content: center;
   background: rgba(0, 0, 0, 0);
-  opacity: 0;
+  opacity: 1;
   transition: all 0.3s ease;
+  z-index: 5;
 }
 
 .sermon-card:hover .play-overlay {
-  opacity: 1;
   background: rgba(0, 0, 0, 0.3);
+}
+
+.sermon-card:hover .play-button {
+  transform: scale(1.1);
 }
 
 .play-button {
   width: 4.5rem;
   height: 4.5rem;
-  background: var(--accent);
+  background: var(--navy);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -427,6 +453,7 @@
   width: 1.75rem;
   height: 1.75rem;
   margin-left: 0.25rem;
+  color: white;
 }
 
 .play-button.audio-play svg {

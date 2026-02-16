@@ -8,6 +8,7 @@ import {
   FaInstagram,
   FaPhoneAlt,
   FaMapMarkerAlt,
+  FaEnvelope,
 } from "react-icons/fa";
 
 import "./Footer.css";
@@ -20,10 +21,9 @@ export default function Footer() {
         {/* About */}
         <div className="footer-col">
           <img
-            src="./logo1.jpeg"
+            src="/logo1.jpeg"
             alt="Dunamis Fellowship Logo"
             className="footer-logo"
-          
           />
           <p>
             A spirit-filled, word-driven ministry raising empowered disciples who
@@ -33,7 +33,7 @@ export default function Footer() {
 
         {/* Quick Links */}
         <div className="footer-col">
-          <h4>Quick Links</h4>
+          <h4>QUICK LINKS</h4>
           <ul>
             <li><Link href="/about">About</Link></li>
             <li><Link href="/sermons">Sermons</Link></li>
@@ -45,53 +45,61 @@ export default function Footer() {
 
         {/* Contact */}
         <div className="footer-col">
-          <h4>Contact Us</h4>
+          <h4>CONTACT US</h4>
 
-          <p className="footer-contact-item">
-            <FaPhoneAlt className="footer-contact-icon" />
+          <div className="footer-contact-item">
+            <div className="footer-contact-icon-box">
+              <FaPhoneAlt />
+            </div>
             <span>+256 777 399 206</span>
-          </p>
+          </div>
 
-          <p className="footer-contact-item">
-            <FaMapMarkerAlt className="footer-contact-icon" />
+          <div className="footer-contact-item">
+            <div className="footer-contact-icon-box">
+              <FaEnvelope />
+            </div>
+            <span>info@dunamisfellowshiparua-ug.org</span>
+          </div>
+
+          <div className="footer-contact-item">
+            <div className="footer-contact-icon-box">
+              <FaMapMarkerAlt />
+            </div>
             <span>
               Muni Trading Centre <br />
               P.O. Box 341134, Arua, Uganda
             </span>
-          </p>
+          </div>
         </div>
 
         {/* Fellowship + Social */}
         <div className="footer-col">
-          <h4>Fellowship</h4>
+          <h4>FELLOWSHIP</h4>
           <p>
-            Amazing Nur & Primary School <br />
-            Opposite UNITE – MUNI Campus, Arua City
+            Amazing Nur & Primary School
+            Opposite <br />UNITE – MUNI Campus, Arua City
           </p>
 
           <div className="social-icons">
             <a
-              href="https://youtube.com"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#"
+              onClick={(e) => e.preventDefault()}
               aria-label="YouTube"
             >
               <FaYoutube />
             </a>
 
             <a
-              href="https://facebook.com"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#"
+              onClick={(e) => e.preventDefault()}
               aria-label="Facebook"
             >
               <FaFacebookF />
             </a>
 
             <a
-              href="https://instagram.com"
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#"
+              onClick={(e) => e.preventDefault()}
               aria-label="Instagram"
             >
               <FaInstagram />

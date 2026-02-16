@@ -210,7 +210,7 @@ export default function EventsPage() {
         <div className="events-hero-content">
           <p className="events-label">EVENTS &amp; CALENDAR</p>
           <h1 className="events-title">
-            Join The <span className="events-title-accent">Gathering</span>
+            Join The Gathering
           </h1>
           <p className="events-subtitle">
             Be part of our upcoming events and experience the power of God in
@@ -286,57 +286,63 @@ export default function EventsPage() {
                 <p className="event-description">{event.description}</p>
                 <div className="event-details">
                   <div className="detail-item">
-                    <svg
-                      className="detail-icon"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <rect
-                        x="3"
-                        y="4"
+                    <div className="card-icon-box">
+                      <svg
+                        className="detail-icon-small"
                         width="18"
                         height="18"
-                        rx="2"
-                        ry="2"
-                      />
-                      <line x1="16" y1="2" x2="16" y2="6" />
-                      <line x1="8" y1="2" x2="8" y2="6" />
-                      <line x1="3" y1="10" x2="21" y2="10" />
-                    </svg>
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <rect
+                          x="3"
+                          y="4"
+                          width="18"
+                          height="18"
+                          rx="2"
+                          ry="2"
+                        />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                    </div>
                     <span>{event.date}</span>
                   </div>
                   <div className="detail-item">
-                    <svg
-                      className="detail-icon"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <circle cx="12" cy="12" r="10" />
-                      <polyline points="12 6 12 12 16 14" />
-                    </svg>
+                    <div className="card-icon-box">
+                      <svg
+                        className="detail-icon-small"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                    </div>
                     <span>{event.time}</span>
                   </div>
                   <div className="detail-item">
-                    <svg
-                      className="detail-icon"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
+                    <div className="card-icon-box">
+                      <svg
+                        className="detail-icon-small"
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                        <circle cx="12" cy="10" r="3" />
+                      </svg>
+                    </div>
                     <span>{event.location}</span>
                   </div>
                 </div>
@@ -376,18 +382,20 @@ export default function EventsPage() {
           </p>
           <div className="fellowship-details">
             <div className="detail-group">
-              <svg
-                className="detail-icon-large"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
+              <div className="detail-icon-box">
+                <svg
+                  className="detail-icon-large"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+              </div>
               <div>
                 <h4 className="detail-label">Location</h4>
                 <p className="detail-text">
@@ -399,21 +407,23 @@ export default function EventsPage() {
               </div>
             </div>
             <div className="detail-group">
-              <svg
-                className="detail-icon-large"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <polyline points="12 6 12 12 16 14" />
-              </svg>
+              <div className="detail-icon-box">
+                <svg
+                  className="detail-icon-large"
+                  width="24"
+                  height="24"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </div>
               <div>
                 <h4 className="detail-label">Time</h4>
-                <p className="detail-text">
+                <p className="detail-time-text">
                   Every Sunday, 10:00 AM - 1:00 PM
                 </p>
               </div>
@@ -422,20 +432,6 @@ export default function EventsPage() {
         </div>
 
         <div className="cta-card">
-          <svg
-            className="cta-icon"
-            width="80"
-            height="80"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
-            <line x1="16" y1="2" x2="16" y2="6" />
-            <line x1="8" y1="2" x2="8" y2="6" />
-            <line x1="3" y1="10" x2="21" y2="10" />
-          </svg>
           <h3 className="cta-title">Never Miss An Event</h3>
           <p className="cta-description">
             Stay updated with our latest events, conferences, and special

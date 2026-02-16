@@ -58,9 +58,9 @@ svg {
   bottom: 0;
   background: linear-gradient(
     170deg,
-    rgba(30, 43, 52, 0.88) 0%,
-    rgba(30, 43, 52, 0.7) 55%,
-    rgba(30, 43, 52, 0.55) 100%
+    rgba(30, 43, 52, 0.92) 0%,
+    rgba(30, 43, 52, 0.75) 55%,
+    rgba(30, 43, 52, 0.6) 100%
   );
 }
 
@@ -72,32 +72,33 @@ svg {
 }
 
 .events-label {
-  color: var(--accent);
+  color: #ffffff;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.2em;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
   text-transform: uppercase;
+  opacity: 0.9;
 }
 
 .events-title {
   color: white;
-  font-size: 3.25rem;
-  font-weight: 700;
+  font-size: 3rem;
+  font-weight: 800;
   margin-bottom: 1.5rem;
-  line-height: 1.1;
-}
-
-.events-title-accent {
-  color: var(--accent);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
 
 .events-subtitle {
-  color: #e5e7eb;
+  color: #ffffff;
   font-size: 1.25rem;
-  line-height: 1.8;
+  line-height: 1.6;
   max-width: 45rem;
   margin: 0 auto;
+  font-weight: 500;
+  opacity: 0.95;
 }
 
 /* ===========================
@@ -311,8 +312,8 @@ svg {
    EVENTS SECTION
    =========================== */
 .events-section {
-  padding: 5rem 2rem;
-  background: var(--light);
+  padding: 6rem 2rem;
+  background: #ffffff;
   text-align: center;
 }
 
@@ -425,16 +426,32 @@ svg {
 
 .detail-item {
   display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  font-size: 0.875rem;
+  align-items: center; /* Center items vertically */
+  gap: 1rem;
+  font-size: 0.9375rem; /* Slightly larger text */
   color: #495057;
 }
 
-.detail-icon {
-  color: var(--accent);
-  margin-top: 2px;
+.card-icon-box {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: #f1f5f9;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy);
+  flex-shrink: 0;
+  transition: all 0.3s ease;
 }
+
+/* On card hover, highlight the icons */
+.event-card:hover .card-icon-box {
+  background: var(--accent);
+  color: white;
+  transform: scale(1.05); /* Gentle pop */
+}
+
 
 .detail-item span {
   line-height: 1.5;
@@ -461,46 +478,46 @@ svg {
 
 /* Fellowship & CTA Section */
 .fellowship-cta-section {
-  background: var(--navy);
-  padding: 5rem 2rem;
+  background: var(--light);
+  padding: 6rem 2rem;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4rem;
-  max-width: 100%;
+  max-width: 75rem;
+  margin: 0 auto;
+  border-top: 1px solid var(--border);
 }
 
 .fellowship-info {
-  color: #ffffff;
+  color: var(--text);
   max-width: 37rem;
-  margin-left: auto;
 }
 
 .join-badge {
   display: inline-block;
   padding: 0.5rem 1.25rem;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--accent-soft);
+  border: 1px solid rgba(241, 130, 40, 0.1);
   border-radius: 50px;
   color: var(--accent);
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.5px;
   margin-bottom: 1rem;
-  backdrop-filter: blur(10px);
 }
 
 .fellowship-title {
   font-size: 2.5rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--navy);
   margin: 0 0 1.25rem 0;
 }
 
 .fellowship-description {
   font-size: 1rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-muted);
   line-height: 1.7;
-  margin: 0 0 2.5rem 0;
+  margin: 0 0 3rem 0;
 }
 
 .fellowship-details {
@@ -511,37 +528,63 @@ svg {
 
 .detail-group {
   display: flex;
-  gap: 1rem;
+  gap: 1.5rem;
   align-items: flex-start;
 }
 
-.detail-icon-large {
-  color: var(--accent);
+/* New Icon Box Styling to match Contact/Home - clean & consistent */
+.detail-icon-box {
+  width: 3.5rem;
+  height: 3.5rem;
+  background: #f1f5f9;
+  border-radius: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy);
+  font-size: 1.125rem;
   flex-shrink: 0;
-  margin-top: 4px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
 }
 
+.detail-group:hover .detail-icon-box {
+  background: var(--accent);
+  color: white;
+  transform: scale(1.05);
+}
+
+/* .detail-icon-large {
+  /* Inherits color from parent box */
+ 
+
 .detail-label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--accent);
-  margin: 0 0 0.5rem 0;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin: 0 0 0.25rem 0;
+  text-transform: none; /* Removed uppercase to match reference */
+  letter-spacing: normal;
 }
 
 .detail-text {
-  font-size: 0.9375rem;
-  color: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+  color: #6b7280;
   line-height: 1.6;
-  margin: 0.25rem 0;
+  margin: 0;
+}
+
+.detail-time-text {
+  font-size: 1rem;
+  color: #6b7280;
+  line-height: 1.6;
+  margin: 0;
 }
 
 /* CTA Card */
 .cta-card {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #ffffff;
+  border: 1px solid var(--border);
   border-radius: 1rem;
   padding: 3rem 2.5rem;
   text-align: center;
@@ -550,38 +593,37 @@ svg {
   align-items: center;
   justify-content: center;
   max-width: 37rem;
-}
-
-.cta-icon {
-  color: var(--accent);
-  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 }
 
 .cta-title {
-  font-size: 2rem;
+  font-size: 1.75rem;
   font-weight: 700;
-  color: #ffffff;
-  margin: 0 0 1rem 0;
+  color: var(--navy);
+  margin: 0 0 0.5rem 0;
 }
 
 .cta-description {
-  font-size: 0.9375rem;
-  color: rgba(255, 255, 255, 0.85);
+  font-size: 1.125rem;
+  color: var(--text-muted);
   line-height: 1.6;
   margin: 0 0 2rem 0;
 }
 
 .subscribe-btn {
-  padding: 1rem 2rem;
+  padding: 1rem 2.5rem;
   background: var(--accent);
   color: #ffffff;
   font-size: 1rem;
   font-weight: 600;
   border-radius: 0.5rem;
+  box-shadow: 0 4px 6px -1px rgba(241, 130, 40, 0.2);
 }
 
 .subscribe-btn:hover {
   background: #e0741f;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 15px rgba(241, 130, 40, 0.3);
 }
 
 /* ===========================

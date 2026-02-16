@@ -126,7 +126,7 @@ export default function GalleryPage() {
         <div className="gallery-hero-content">
           <p className="gallery-label">CAPTURED MOMENTS</p>
           <h1 className="gallery-title">
-            Photo <span className="gallery-title-accent">Gallery</span>
+            Photo Gallery
           </h1>
           <p className="gallery-subtitle">
             Relive the powerful moments from our gatherings, events, and

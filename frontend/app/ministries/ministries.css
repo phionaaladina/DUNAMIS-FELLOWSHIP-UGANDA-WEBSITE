@@ -25,9 +25,9 @@
   bottom: 0;
   background: linear-gradient(
     170deg,
-    rgba(30, 43, 52, 0.88) 0%,
-    rgba(30, 43, 52, 0.7) 55%,
-    rgba(30, 43, 52, 0.55) 100%
+    rgba(30, 43, 52, 0.92) 0%,
+    rgba(30, 43, 52, 0.75) 55%,
+    rgba(30, 43, 52, 0.6) 100%
   );
 }
 
@@ -39,32 +39,33 @@
 }
 
 .ministries-label {
-  color: var(--accent);
+  color: #ffffff;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.2em;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
   text-transform: uppercase;
+  opacity: 0.9;
 }
 
 .ministries-title {
   color: white;
-  font-size: 3.25rem;
-  font-weight: 700;
+  font-size: 3rem;
+  font-weight: 800;
   margin-bottom: 1.5rem;
-  line-height: 1.1;
-}
-
-.ministries-title-accent {
-  color: var(--accent);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
 
 .ministries-subtitle {
-  color: #e5e7eb;
+  color: #ffffff;
   font-size: 1.25rem;
-  line-height: 1.8;
+  line-height: 1.6;
   max-width: 45rem;
   margin: 0 auto;
+  font-weight: 500;
+  opacity: 0.95;
 }
 
 /* CONTAINER */
@@ -89,9 +90,9 @@
 
 .ministries-section-title {
   color: var(--navy);
-  font-size: 2.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .ministries-section-title.center {
@@ -136,28 +137,44 @@
 
 .fellowship-detail-card {
   display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1rem 1.25rem;
-  background: var(--light);
-  border-radius: 0.5rem;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  background: white;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  transition: all 0.3s ease;
+}
+
+.fellowship-detail-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+  border-color: var(--accent);
 }
 
 .fellowship-detail-icon {
-  width: 2.5rem;
-  height: 2.5rem;
-  background: rgba(241, 130, 40, 0.1);
-  border-radius: 0.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  background: #f1f5f9;
+  border-radius: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent);
+  color: var(--navy);
+  font-size: 1.25rem;
   flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.fellowship-detail-card:hover .fellowship-detail-icon {
+  background: var(--accent);
+  color: white;
+  transform: scale(1.05);
 }
 
 .fellowship-detail-card h4 {
   color: var(--navy);
-  font-size: 0.8125rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -165,20 +182,20 @@
 }
 
 .fellowship-detail-card p {
-  color: #4b5563;
+  color: var(--text-muted);
   font-size: 0.9375rem;
   line-height: 1.5;
+  margin: 0;
 }
 
 .fellowship-note {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  padding: 1rem 1.25rem;
-  background: rgba(241, 130, 40, 0.05);
-  border: 1px solid rgba(241, 130, 40, 0.15);
-  border-radius: 0.5rem;
-  color: #92400e;
+  padding: 1.25rem;
+  background: #f1f5f9;
+  border-radius: 0.75rem;
+  color: var(--text);
   font-size: 0.875rem;
   line-height: 1.6;
 }
@@ -253,13 +270,20 @@
 .program-card-icon {
   width: 4rem;
   height: 4rem;
-  background: rgba(241, 130, 40, 0.1);
-  border-radius: 0.75rem;
+  background: #f1f5f9;
+  border-radius: 1rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent);
+  color: var(--navy);
   margin-bottom: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.program-card:hover .program-card-icon {
+  background: var(--accent);
+  color: white;
+  transform: scale(1.05);
 }
 
 .program-card-title {
@@ -346,14 +370,21 @@
 }
 
 .outreach-highlight-icon {
-  width: 2.5rem;
-  height: 2.5rem;
-  background: rgba(241, 130, 40, 0.2);
-  border-radius: 50%;
+  width: 3rem;
+  height: 3rem;
+  background: #f1f5f9;
+  border-radius: 0.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--accent);
+  color: var(--navy);
+  transition: all 0.3s ease;
+}
+
+.outreach-highlight:hover .outreach-highlight-icon {
+  background: var(--accent);
+  color: white;
+  transform: scale(1.1);
 }
 
 .outreach-btn {
@@ -373,26 +404,27 @@
   transform: translateY(-2px);
 }
 
-/* CTA */
 .ministries-cta {
-  padding: 5rem 2rem;
+  padding: 8rem 2rem;
   background: var(--light);
   text-align: center;
+  border-top: 1px solid var(--border);
 }
 
 .ministries-cta-title {
   color: var(--navy);
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
+  font-size: 2.25rem;
+  font-weight: 800;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
 }
 
 .ministries-cta-text {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 1.125rem;
   line-height: 1.7;
   max-width: 35rem;
-  margin: 0 auto 2rem;
+  margin: 0 auto 2.5rem;
 }
 
 .ministries-cta-buttons {

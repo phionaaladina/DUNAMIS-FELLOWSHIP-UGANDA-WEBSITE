@@ -11,7 +11,7 @@ export default function AboutPage() {
         <div className="who-we-are-content">
           <p className="section-label">ABOUT US</p>
           <h1 className="section-title">
-            Who We <span className="accent-text">Are</span>
+            Who We Are
           </h1>
           <p className="section-description">
             A spirit-filled, word-driven ministry raising empowered disciples who
@@ -28,7 +28,7 @@ export default function AboutPage() {
             <div className="profile-content">
               <p className="profile-label">VISION BEARER</p>
               <h2 className="profile-title">
-                TheMAN — <span className="accent-text">Ngaka Brian</span>
+                TheMAN — Ngaka Brian
               </h2>
               
               <p className="profile-intro">
@@ -66,7 +66,7 @@ export default function AboutPage() {
                   <span className="simple-icon">▪</span> Apostolic Vision & Mentorship
                 </h3>
                 <p className="vision-description">
-                  As an apostolic voice, Ngaka Brian is deeply committed to raising men—men of
+                  As an apostolic voice, Ngaka Brian is deeply committed to raising men, men of
                   conscience, doctrine, purpose, and vision. Through Dunamis Fellowship, he mentors
                   students, young professionals, and emerging leaders, equipping them to walk
                   responsibly with God and to influence their spheres with truth, character, and power.
@@ -78,8 +78,7 @@ export default function AboutPage() {
                   <div className="role-decorator"></div>
                   <h4 className="role-title">Author</h4>
                   <p className="role-description">
-                    Works include "The Vessel" and "The Echoes" - writings that challenge
-                    religious tradition, apostolic mandate, and intentional living in Christ.
+                    works such as "The Vacist" and "The Definer", writings that challenge identity, purpose, and conscious living in Christ for Students. 
                   </p>
                 </div>
 
@@ -96,7 +95,7 @@ export default function AboutPage() {
             
             <div className="profile-image-wrapper">
               <img
-                src="./VisionBearer3.jpg"
+                src="/VisionBearer3.jpg"
                 alt="Ngaka Brian - TheMAN"
                 width={600}
                 height={600}
@@ -113,7 +112,7 @@ export default function AboutPage() {
           <div className="vision-overlay"></div>
           <div className="vision-content">
             <h2 className="vision-heading">
-              Our <span className="accent-text">Vision</span>
+              Our Vision
             </h2>
             <p className="vision-text">
               "To raise a people who know God's Word deeply and walk in His power"
@@ -124,7 +123,7 @@ export default function AboutPage() {
         <div className="mission-card">
           <div className="container">
             <h2 className="mission-heading">
-              Our <span className="accent-text">Mission</span>
+              Our Mission
             </h2>
             
             <div className="mission-grid">
@@ -164,7 +163,7 @@ export default function AboutPage() {
       <section className="beliefs-section">
         <div className="container">
           <h2 className="beliefs-heading">
-            Our <span className="accent-text">Beliefs</span>
+            Our Beliefs
           </h2>
           
           <div className="beliefs-card">

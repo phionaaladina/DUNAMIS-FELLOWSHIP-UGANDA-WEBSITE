@@ -12,12 +12,10 @@ export default function MinistriesPage() {
         <div className="ministries-hero-content">
           <p className="ministries-label">SERVING GOD&apos;S PURPOSE</p>
           <h1 className="ministries-title">
-            Ministries &amp;{" "}
-            <span className="ministries-title-accent">Programs</span>
+            Ministries &amp; Programs
           </h1>
           <p className="ministries-subtitle">
-            Through fellowships, conferences, outreach missions, and mentorship
-            — we are raising a generation that knows God&apos;s Word deeply and
+            Through fellowships, conferences, outreach missions, and mentorship, we are raising a generation that knows God&apos;s Word deeply and
             walks in His power.
           </p>
         </div>
@@ -36,7 +34,7 @@ export default function MinistriesPage() {
                 Our weekly fellowship is the heartbeat of Dunamis Fellowship
                 Arua – U. It is a time of powerful worship, sound teaching of
                 the Word, and genuine fellowship in the Spirit. Whether you are a
-                student, young professional, or family — you are welcome.
+                student, young professional, or family, you are welcome.
               </p>
 
               <div className="fellowship-details-grid">
@@ -85,7 +83,7 @@ export default function MinistriesPage() {
                 </div>
               </div>
 
-              <div className="fellowship-note">
+              {/* <div className="fellowship-note">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="12" cy="12" r="10" />
                   <line x1="12" y1="8" x2="12" y2="12" />
@@ -96,7 +94,7 @@ export default function MinistriesPage() {
                   prepare to move to our permanent fellowship ground. Stay
                   connected for updates.
                 </p>
-              </div>
+              </div> */}
             </div>
 
             <div className="fellowship-image-wrapper">
@@ -254,7 +252,7 @@ export default function MinistriesPage() {
           <h2 className="ministries-cta-title">Get Involved</h2>
           <p className="ministries-cta-text">
             Whether you want to serve, volunteer, or simply be part of the
-            fellowship — there is a place for you at Dunamis.
+            fellowship, there is a place for you at Dunamis.
           </p>
           <div className="ministries-cta-buttons">
             <Link href="/contact" className="ministries-cta-btn primary">

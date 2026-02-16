@@ -17,8 +17,9 @@ const posts = [
     title: "The Reality of Righteousness",
     category: "Devotionals",
     excerpt:
-      "Understanding your position in Christ is the foundation for living a victorious life. You are not trying to become righteous — you are righteous in Him.",
-    author: "Ngaka Brian",
+      "Understanding your position in Christ is the foundation for living a victorious life. You are not trying to become righteous, you are righteous in Him.",
+    author: "TheMAN Ngaka Brian"
+    ,
     date: "February 10, 2026",
     readTime: "5 min read",
     image: "/home1.JPG",
@@ -30,7 +31,7 @@ const posts = [
     category: "Bible Study Guides",
     excerpt:
       "A practical guide for personal and group study on what it means to be led by the Spirit daily. Includes reflection questions and prayer points.",
-    author: "Ngaka Brian",
+    author: "TheMAN Ngaka Brian",
     date: "February 3, 2026",
     readTime: "12 min read",
     image: "/home2.JPG",
@@ -42,7 +43,7 @@ const posts = [
     category: "Devotionals",
     excerpt:
       "Before God calls you to do, He first establishes who you are. Your identity in Christ is the anchor for every assignment you will ever carry.",
-    author: "Ngaka Brian",
+    author: "TheMAN Ngaka Brian",
     date: "January 27, 2026",
     readTime: "4 min read",
     image: "/home3.JPG",
@@ -52,8 +53,8 @@ const posts = [
     title: "The Grace That Teaches",
     category: "Articles",
     excerpt:
-      "Grace is not a license to live carelessly — it is God's empowerment to live godly. Titus 2:11-12 unveils the instructing nature of grace.",
-    author: "Ngaka Brian",
+      "Grace is not a license to live carelessly, it is God's empowerment to live godly. Titus 2:11-12 unveils the instructing nature of grace.",
+    author: "TheMAN Ngaka Brian",
     date: "January 20, 2026",
     readTime: "6 min read",
     image: "/home1.JPG",
@@ -64,7 +65,7 @@ const posts = [
     category: "Bible Study Guides",
     excerpt:
       "What does the Bible teach about stewardship, prosperity, and financial wisdom? A week-long study with daily readings and family discussion topics.",
-    author: "Ngaka Brian",
+    author: "TheMAN Ngaka Brian",
     date: "January 13, 2026",
     readTime: "10 min read",
     image: "/home2.JPG",
@@ -75,8 +76,8 @@ const posts = [
     title: "Purpose and Pressure",
     category: "Devotionals",
     excerpt:
-      "Every calling comes with pressure, but pressure does not destroy purpose — it reveals it. Learn to embrace the process of becoming.",
-    author: "Ngaka Brian",
+      "Every calling comes with pressure, but pressure does not destroy purpose, it reveals it. Learn to embrace the process of becoming.",
+    author: "TheMAN Ngaka Brian",
     date: "January 6, 2026",
     readTime: "5 min read",
     image: "/home3.JPG",
@@ -101,7 +102,7 @@ export default function BlogPage() {
         <div className="blog-hero-content">
           <p className="blog-label">DEVOTIONALS &amp; RESOURCES</p>
           <h1 className="blog-title">
-            Grow In The <span className="blog-title-accent">Word</span>
+            Grow In The Word
           </h1>
           <p className="blog-subtitle">
             Weekly devotionals, Bible study guides, and articles to deepen your

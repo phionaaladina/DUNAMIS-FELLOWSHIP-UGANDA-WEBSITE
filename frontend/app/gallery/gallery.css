@@ -25,9 +25,9 @@
   bottom: 0;
   background: linear-gradient(
     170deg,
-    rgba(30, 43, 52, 0.88) 0%,
-    rgba(30, 43, 52, 0.7) 55%,
-    rgba(30, 43, 52, 0.55) 100%
+    rgba(30, 43, 52, 0.92) 0%,
+    rgba(30, 43, 52, 0.75) 55%,
+    rgba(30, 43, 52, 0.6) 100%
   );
 }
 
@@ -39,32 +39,33 @@
 }
 
 .gallery-label {
-  color: var(--accent);
+  color: #ffffff;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.2em;
-  margin-bottom: 1.5rem;
+  margin-bottom: 2rem;
   text-transform: uppercase;
+  opacity: 0.9;
 }
 
 .gallery-title {
   color: white;
-  font-size: 3.25rem;
-  font-weight: 700;
+  font-size: 3rem;
+  font-weight: 800;
   margin-bottom: 1.5rem;
-  line-height: 1.1;
-}
-
-.gallery-title-accent {
-  color: var(--accent);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
 
 .gallery-subtitle {
-  color: #e5e7eb;
+  color: #ffffff;
   font-size: 1.25rem;
-  line-height: 1.8;
+  line-height: 1.6;
   max-width: 45rem;
   margin: 0 auto;
+  font-weight: 500;
+  opacity: 0.95;
 }
 
 /* CONTAINER */
@@ -286,20 +287,23 @@
 
 /* CTA */
 .gallery-cta {
-  background: var(--navy);
-  padding: 5rem 2rem;
+  /* background: var(--light); */
+  background: radial-gradient(circle at center, rgba(241, 130, 40, 0.08) 0%, transparent 70%);
+  padding: 8rem 2rem;
   text-align: center;
+  border-top: 1px solid var(--border);
 }
 
 .gallery-cta-title {
-  color: white;
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
+  color: var(--navy);
+  font-size: 2.25rem;
+  font-weight: 800;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.02em;
 }
 
 .gallery-cta-text {
-  color: #d1d5db;
+  color: var(--text-muted);
   font-size: 1.125rem;
   line-height: 1.7;
   max-width: 35rem;
@@ -335,12 +339,13 @@
 
 .gallery-cta-btn.secondary {
   background: transparent;
-  color: white;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  color: var(--navy);
+  border: 2px solid var(--navy);
 }
 
 .gallery-cta-btn.secondary:hover {
-  border-color: white;
+  background: var(--navy);
+  color: white;
   transform: translateY(-2px);
 }
 

@@ -2,15 +2,19 @@
 
 /* COLOR VARIABLES */
 :root {
-  --navy: #1e2b34;
-  --navy-light: #2a3d4a;
-  --accent: #f18228;
-  --accent-soft: rgba(241, 130, 40, 0.08);
-  --light: #f9fafb;
-  --danger: #e11612;
-  --text: #374151;
-  --text-light: #6b7280;
-  --border: #e5e7eb;
+  --navy: #0f172a;        /* Deep Slate Navy */
+  --navy-light: #1e293b;  /* Slate Navy Light */
+  --accent: #f18228;      /* Primary Accent (kept) */
+  --accent-hover: #d97706; /* Darker amber for hover */
+  --accent-soft: rgba(241, 130, 40, 0.05);
+  --light: #f8fafc;       /* Softer white */
+  --white: #ffffff;
+  --danger: #ef4444;
+  --text: #334155;        /* Slate 700 */
+  --text-muted: #64748b;  /* Slate 500 */
+  --border: #e2e8f0;      /* Slate 200 */
+  --glass: rgba(255, 255, 255, 0.1);
+  --glass-border: rgba(255, 255, 255, 0.2);
 }
 
 body {
@@ -50,7 +54,8 @@ h1, h2, h3, h4, h5, h6 {
 .contact-title,
 .ministries-title,
 .testimonies-title {
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.35), 0 1px 4px rgba(0, 0, 0, 0.2);
+  /* Only applied to hero titles on dark backgrounds */
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
 }
 
 /* Lighter shadow for subtitles on dark backgrounds */
@@ -66,22 +71,18 @@ h1, h2, h3, h4, h5, h6 {
 .contact-subtitle,
 .ministries-subtitle,
 .testimonies-subtitle {
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
-/* Subtle shadow for section headings on light backgrounds */
+/* NO SHADOWS for standard section headings on light backgrounds */
 .home-section-title,
 .home-about-title,
-.home-give-text h2 {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-}
-
-/* CTA sections with dark backgrounds */
+.home-give-text h2,
 .testimonies-cta-title,
 .gallery-cta-title,
 .give-cta-title,
 .join-title,
 .fellowship-title,
 .cta-title {
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.15);
+  text-shadow: none !important;
 }
