@@ -150,10 +150,10 @@ const events = [
     typeLabel: "Weekly",
     description:
       "Join us for our weekly fellowship as we worship, learn, and grow together in the Word of God.",
-    date: "Every Sunday",
-    time: "10:00 AM - 1:00 PM",
+    date: "Every Tuesday",
+    time: "5:00 PM - 8:30 PM",
     location:
-      "Amazing Nur & Primary School, Opposite UNITE – MUNI Campus, Arua City",
+      "Amazing Grace Nur & Primary School, Opposite UNITE – Muni Campus, Arua City",
   },
   {
     id: 2,
@@ -168,7 +168,7 @@ const events = [
   },
   {
     id: 3,
-    title: "Dunamis Conference 2026",
+    title: "The Gathering HASS #7",
     type: "conference",
     typeLabel: "Conference",
     description:
@@ -377,7 +377,7 @@ export default function EventsPage() {
           <span className="join-badge">Join Us</span>
           <h2 className="fellowship-title">Weekly Fellowships</h2>
           <p className="fellowship-description">
-            Join us every Sunday as we gather to worship, learn, and grow
+            Join us every Tuesday as we gather to worship, learn, and grow
             together. Experience the power of God in community.
           </p>
           <div className="fellowship-details">
@@ -399,10 +399,10 @@ export default function EventsPage() {
               <div>
                 <h4 className="detail-label">Location</h4>
                 <p className="detail-text">
-                  Amazing Nur &amp; Primary School
+                  Amazing Grace Nur & primary School
                 </p>
                 <p className="detail-text">
-                  Opposite UNITE – MUNI Campus, Arua City
+                  Opposite UNITE – Muni Campus, Arua City
                 </p>
               </div>
             </div>
@@ -424,7 +424,7 @@ export default function EventsPage() {
               <div>
                 <h4 className="detail-label">Time</h4>
                 <p className="detail-time-text">
-                  Every Sunday, 10:00 AM - 1:00 PM
+                  Every Tuesday, 5:00 PM - 8:30 PM
                 </p>
               </div>
             </div>

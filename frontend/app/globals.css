@@ -54,8 +54,8 @@ h1, h2, h3, h4, h5, h6 {
 .contact-title,
 .ministries-title,
 .testimonies-title {
-  /* Only applied to hero titles on dark backgrounds */
-  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+  /* Only applied to hero titles on dark backgrounds - strengthened for pop */
+  text-shadow: 0 2px 6px rgba(0,0,0,0.9), 0 6px 24px rgba(0,0,0,0.6), 0 0 60px rgba(0,0,0,0.4);
 }
 
 /* Lighter shadow for subtitles on dark backgrounds */
@@ -71,7 +71,7 @@ h1, h2, h3, h4, h5, h6 {
 .contact-subtitle,
 .ministries-subtitle,
 .testimonies-subtitle {
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 1px 4px rgba(0,0,0,0.95), 0 4px 16px rgba(0,0,0,0.7);
 }
 
 /* NO SHADOWS for standard section headings on light backgrounds */

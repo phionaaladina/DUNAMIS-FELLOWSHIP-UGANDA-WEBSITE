@@ -205,21 +205,12 @@ export default function GivePage() {
                  </p>
                  
                  <div className="account-details-list">
-                    {isPastoral ? (
-                      <div className="account-card">
-                        <h4>Ngaka Brian</h4>
-                        <p>Equity Bank Uganda</p>
-                        <p className="account-number">1023101595775</p>
-                        <span className="account-type">Pastoral Appreciation</span>
-                      </div>
-                    ) : (
-                      <div className="account-card">
-                        <h4>Dunamis Fellowship Arua – U LTD</h4>
-                        <p>Centenary Bank Uganda</p>
-                        <p className="account-number">3100121185</p>
-                        <span className="account-type">Ministry Giving</span>
-                      </div>
-                    )}
+                    <div className="account-card">
+                      <h4>Partnership Details</h4>
+                      <p>Account details (very soon i.e bank)</p>
+                      <p className="account-number">Phone: +256 777 399 206</p>
+                      <span className="account-type">Ministry Partnership</span>
+                    </div>
                  </div>
 
                  <div className="thanks-actions" style={{ marginBottom: '1.5rem' }}>

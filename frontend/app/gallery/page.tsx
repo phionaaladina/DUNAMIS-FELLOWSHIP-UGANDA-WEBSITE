@@ -15,47 +15,47 @@ const galleryCollections = [
   },
   {
     id: 2,
-    name: "Worship & Prayer Night",
+    name: "Prophetic Worship",
     date: "December 2025",
-    category: "Worship",
+    category: "Worship and Prayer",
     photos: ["/home1.JPG", "/home2.JPG"],
     coverImage: "/home1.JPG",
   },
   {
     id: 3,
-    name: "Sunday Service Highlights",
-    date: "November 2025",
+    name: "Tuesday Service Highlights",
+    date: "February 2026",
     category: "Fellowship",
     photos: ["/home3.JPG", "/gallery1.jpeg", "/gallery2.jpeg"],
     coverImage: "/home3.JPG",
   },
   {
     id: 4,
-    name: "Community Outreach",
+    name: "Evangelism & Crusades",
     date: "October 2025",
-    category: "Outreach",
+    category: "Events",
     photos: ["/gallery3.jpeg", "/home1.JPG"],
     coverImage: "/gallery3.jpeg",
   },
   {
     id: 5,
-    name: "Youth Conference 2025",
+    name: "The Gathering HASS",
     date: "September 2025",
-    category: "Conference",
+    category: "The Gathering",
     photos: ["/home2.JPG", "/gallery1.jpeg", "/gallery3.jpeg"],
     coverImage: "/home2.JPG",
   },
   {
     id: 6,
-    name: "Leadership & Mentorship",
+    name: "Welfare and Support",
     date: "August 2025",
-    category: "Events",
+    category: "Outreaches",
     photos: ["/home3.JPG", "/gallery2.jpeg"],
     coverImage: "/home3.JPG",
   },
 ];
 
-const categories = ["All", "Fellowship", "Worship", "Outreach", "Conference", "Events"];
+const categories = ["All", "Fellowship", "Events", "The Gathering", "Outreaches", "Worship and Prayer"];
 
 export default function GalleryPage() {
   const [activeFilter, setActiveFilter] = useState("All");
@@ -211,9 +211,9 @@ export default function GalleryPage() {
       {/* CTA Section */}
       <section className="gallery-cta">
         <div className="gallery-container">
-          <h2 className="gallery-cta-title">Be Part Of Our Story</h2>
+          <h2 className="gallery-cta-title">Be part of our story</h2>
           <p className="gallery-cta-text">
-            Join us every Sunday and experience the joy, worship, and fellowship
+            Join us every Tuesday and experience the joy, worship, and fellowship
             captured in these moments.
           </p>
           <div className="gallery-cta-buttons">

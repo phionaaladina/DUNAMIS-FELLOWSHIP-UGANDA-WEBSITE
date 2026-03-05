@@ -38,7 +38,7 @@ svg {
    =========================== */
 .events-hero {
   position: relative;
-  background-image: url('/home3.JPG');
+  background-image: url('/Events Photo.JPG');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -56,12 +56,9 @@ svg {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(
-    170deg,
-    rgba(30, 43, 52, 0.92) 0%,
-    rgba(30, 43, 52, 0.75) 55%,
-    rgba(30, 43, 52, 0.6) 100%
-  );
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(6,12,20,0.82) 0%, rgba(6,12,20,0.45) 70%, transparent 100%),
+    linear-gradient(180deg, rgba(6,12,20,0.55) 0%, rgba(6,12,20,0.2) 100%);
 }
 
 .events-hero-content {
@@ -78,7 +75,7 @@ svg {
   letter-spacing: 0.2em;
   margin-bottom: 2rem;
   text-transform: uppercase;
-  opacity: 0.9;
+  opacity: 1;
 }
 
 .events-title {
@@ -98,7 +95,7 @@ svg {
   max-width: 45rem;
   margin: 0 auto;
   font-weight: 500;
-  opacity: 0.95;
+  opacity: 1;
 }
 
 /* ===========================

@@ -28,11 +28,11 @@ export default function MinistriesPage() {
             <div className="fellowship-content">
               <p className="ministries-section-label">WEEKLY FELLOWSHIP</p>
               <h2 className="ministries-section-title">
-                Join Us Every Sunday
+                Join Us every Tuesdays
               </h2>
               <p className="fellowship-description">
                 Our weekly fellowship is the heartbeat of Dunamis Fellowship
-                Arua – U. It is a time of powerful worship, sound teaching of
+                Arua – Uganda. It is a time of powerful worship, sound teaching of
                 the Word, and genuine fellowship in the Spirit. Whether you are a
                 student, young professional, or family, you are welcome.
               </p>
@@ -49,7 +49,7 @@ export default function MinistriesPage() {
                   </div>
                   <div>
                     <h4>Day</h4>
-                    <p>Every Sunday</p>
+                    <p>Every Tuesday</p>
                   </div>
                 </div>
 
@@ -62,7 +62,7 @@ export default function MinistriesPage() {
                   </div>
                   <div>
                     <h4>Time</h4>
-                    <p>10:00 AM – 1:00 PM</p>
+                    <p>5:00 PM – 8:30 PM</p>
                   </div>
                 </div>
 
@@ -76,36 +76,23 @@ export default function MinistriesPage() {
                   <div>
                     <h4>Venue</h4>
                     <p>
-                      Amazing Nur &amp; Primary School, Opposite UNITE – MUNI
-                      Campus, Arua City
+                      Amazing Grace Nur & Primary School, <br />
+                      Opposite UNITE – Muni Campus, Arua City
                     </p>
                   </div>
                 </div>
               </div>
-
-              {/* <div className="fellowship-note">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="12" cy="12" r="10" />
-                  <line x1="12" y1="8" x2="12" y2="12" />
-                  <line x1="12" y1="16" x2="12.01" y2="16" />
-                </svg>
-                <p>
-                  <strong>Note:</strong> Our fellowship venue may change as we
-                  prepare to move to our permanent fellowship ground. Stay
-                  connected for updates.
-                </p>
-              </div> */}
             </div>
 
             <div className="fellowship-image-wrapper">
               <img
-                src="/home1.JPG"
+                src="/Weekly Fellowship Photo.JPG"
                 alt="Weekly Fellowship"
                 className="fellowship-image"
               />
               <div className="fellowship-image-badge">
-                <span>Every Sunday</span>
-                <span>10 AM</span>
+                <span>Every Tuesday</span>
+                <span>5:00 PM</span>
               </div>
             </div>
           </div>
@@ -126,7 +113,7 @@ export default function MinistriesPage() {
           </p>
 
           <div className="programs-grid">
-            {/* Conferences */}
+            {/* The Gathering */}
             <div className="program-card">
               <div className="program-card-icon">
                 <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -136,7 +123,7 @@ export default function MinistriesPage() {
                   <path d="M16 3.13a4 4 0 0 1 0 7.75" />
                 </svg>
               </div>
-              <h3 className="program-card-title">Conferences</h3>
+              <h3 className="program-card-title">The Gathering</h3>
               <p className="program-card-text">
                 Major gatherings that bring believers together for intensive
                 teaching, impartation, and spiritual renewal. Our conferences
@@ -207,8 +194,8 @@ export default function MinistriesPage() {
             <p className="outreach-text">
               We are committed to reaching the unreached, ministering to
               communities, and demonstrating the love of Christ through
-              practical outreach. Our missions include community evangelism,
-              welfare support, and campus outreach programs.
+              practical outreach. Our missions include evangelism and crusades,
+              welfare support, and school and campus outreach programs.
             </p>
             <div className="outreach-highlights">
               <div className="outreach-highlight">
@@ -219,7 +206,7 @@ export default function MinistriesPage() {
                     <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
                   </svg>
                 </div>
-                <span>Community Evangelism</span>
+                <span>Evangelism and Crusades</span>
               </div>
               <div className="outreach-highlight">
                 <div className="outreach-highlight-icon">
@@ -236,7 +223,7 @@ export default function MinistriesPage() {
                     <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
                   </svg>
                 </div>
-                <span>Campus Outreach</span>
+                <span>Schools and Campus Outreach</span>
               </div>
             </div>
             <Link href="/events" className="outreach-btn">
@@ -257,6 +244,9 @@ export default function MinistriesPage() {
           <div className="ministries-cta-buttons">
             <Link href="/contact" className="ministries-cta-btn primary">
               Connect With Us
+            </Link>
+            <Link href="/contact?volunteer=true" className="ministries-cta-btn highlight">
+              Become a Volunteer
             </Link>
             <Link href="/give" className="ministries-cta-btn secondary">
               Partner With Us

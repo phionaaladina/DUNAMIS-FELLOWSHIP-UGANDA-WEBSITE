@@ -51,7 +51,7 @@ export default function Footer() {
             <div className="footer-contact-icon-box">
               <FaPhoneAlt />
             </div>
-            <span>+256 777 399 206</span>
+            <span>+256 394 529 031</span>
           </div>
 
           <div className="footer-contact-item">
@@ -66,8 +66,8 @@ export default function Footer() {
               <FaMapMarkerAlt />
             </div>
             <span>
-              Muni Trading Centre <br />
-              P.O. Box 341134, Arua, Uganda
+              Amazing Grace Nur & primary School <br />
+              Opposite UNITE – Muni Campus, Arua City
             </span>
           </div>
         </div>
@@ -76,22 +76,24 @@ export default function Footer() {
         <div className="footer-col">
           <h4>FELLOWSHIP</h4>
           <p>
-            Amazing Nur & Primary School
-            Opposite <br />UNITE – MUNI Campus, Arua City
+            Every Tuesday <br />
+            5:00 PM – 8:30 PM
           </p>
 
           <div className="social-icons">
             <a
-              href="#"
-              onClick={(e) => e.preventDefault()}
+              href="http://www.youtube.com/@dunamisfellowshiparua"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="YouTube"
             >
               <FaYoutube />
             </a>
 
             <a
-              href="#"
-              onClick={(e) => e.preventDefault()}
+              href="https://www.facebook.com/share/1AsKLN2HJy/"
+              target="_blank"
+              rel="noopener noreferrer"
               aria-label="Facebook"
             >
               <FaFacebookF />
@@ -110,7 +112,7 @@ export default function Footer() {
 
       {/* Bottom Bar (Centered) */}
       <div className="footer-bottom">
-        <p>© 2026 Dunamis Fellowship Arua - U. All rights reserved.</p>
+        <p>© 2026 Dunamis Fellowship Arua – Uganda. All rights reserved.</p>
       </div>
     </footer>
   );

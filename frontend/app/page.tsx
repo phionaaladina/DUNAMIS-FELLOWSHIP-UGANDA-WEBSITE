@@ -25,11 +25,11 @@ export default function HomePage() {
           <div className="home-events-grid">
             <div className="home-event-card">
               <span className="home-event-type weekly">Weekly</span>
-              <h3 className="home-event-card-title">Sunday Fellowship</h3>
-              <p className="home-event-card-date">Every Sunday, 10:00 AM</p>
+              <h3 className="home-event-card-title">Weekly Fellowship</h3>
+              <p className="home-event-card-date">Every Tuesday, 5:00 PM – 8:30 PM</p>
               <p className="home-event-card-text">
-                Weekly fellowship at Amazing Nur &amp; Primary School, Opposite
-                UNITE – MUNI Campus, Arua City.
+                Join us every Tuesday at Amazing Grace Nur & Primary School, Opposite
+                UNITE – Muni Campus, Arua City.
               </p>
             </div>
 
@@ -45,7 +45,7 @@ export default function HomePage() {
 
             <div className="home-event-card">
               <span className="home-event-type conference">Conference</span>
-              <h3 className="home-event-card-title">Annual Conference 2026</h3>
+              <h3 className="home-event-card-title">The Gathering HASS #7</h3>
               <p className="home-event-card-date">April 18 - 20, 2026</p>
               <p className="home-event-card-text">
                 Three days of powerful ministry, impartation, and fellowship

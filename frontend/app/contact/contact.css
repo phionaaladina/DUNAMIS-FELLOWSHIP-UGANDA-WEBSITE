@@ -5,8 +5,8 @@
 /* HERO */
 .contact-hero {
   position: relative;
-  background-image: url('/home1.JPG');
-  background-size: cover;
+  background-image: url('/logo1r.png');
+  background-size: contain;
   background-position: center;
   background-repeat: no-repeat;
   padding: 12rem 2rem;
@@ -15,6 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: white;
 }
 
 .contact-hero-overlay {
@@ -23,12 +24,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(
-    170deg,
-    rgba(30, 43, 52, 0.92) 0%,
-    rgba(30, 43, 52, 0.75) 55%,
-    rgba(30, 43, 52, 0.6) 100%
-  );
+  background: rgba(255, 255, 255, 0.65); /* Less opaque white overlay for brightness */
 }
 
 .contact-hero-content {
@@ -39,17 +35,17 @@
 }
 
 .contact-label {
-  color: #ffffff;
+  color: var(--navy);
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.3em;
   margin-bottom: 2rem;
   text-transform: uppercase;
-  opacity: 0.9;
+  opacity: 1;
 }
 
 .contact-title {
-  color: #ffffff;
+  color: var(--navy);
   font-size: 3rem;
   font-weight: 800;
   margin-bottom: 1.5rem;
@@ -60,13 +56,13 @@
 
 
 .contact-subtitle {
-  color: #ffffff;
+  color: var(--navy);
   font-size: 1.25rem;
   line-height: 1.6;
   max-width: 40rem;
   margin: 0 auto;
   font-weight: 500;
-  opacity: 0.95;
+  opacity: 1;
 }
 
 /* CONTAINER */

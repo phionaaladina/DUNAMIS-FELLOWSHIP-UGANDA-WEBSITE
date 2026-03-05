@@ -5,7 +5,7 @@
 /* HERO */
 .ministries-hero {
   position: relative;
-  background-image: url('/home3.JPG');
+  background-image: url('/Ministries & Program Background Photo - 1.JPG');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -23,12 +23,9 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(
-    170deg,
-    rgba(30, 43, 52, 0.92) 0%,
-    rgba(30, 43, 52, 0.75) 55%,
-    rgba(30, 43, 52, 0.6) 100%
-  );
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(6,12,20,0.82) 0%, rgba(6,12,20,0.45) 70%, transparent 100%),
+    linear-gradient(180deg, rgba(6,12,20,0.55) 0%, rgba(6,12,20,0.2) 100%);
 }
 
 .ministries-hero-content {
@@ -45,7 +42,7 @@
   letter-spacing: 0.2em;
   margin-bottom: 2rem;
   text-transform: uppercase;
-  opacity: 0.9;
+  opacity: 1;
 }
 
 .ministries-title {
@@ -65,7 +62,7 @@
   max-width: 45rem;
   margin: 0 auto;
   font-weight: 500;
-  opacity: 0.95;
+  opacity: 1;
 }
 
 /* CONTAINER */
@@ -330,7 +327,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(30, 43, 52, 0.9);
+  background-color: rgba(30, 43, 52, 0.7);
 }
 
 .outreach-content {
@@ -451,6 +448,18 @@
 
 .ministries-cta-btn.primary:hover {
   background: #e0741f;
+  transform: translateY(-2px);
+}
+
+.ministries-cta-btn.highlight {
+  background: white;
+  color: var(--accent);
+  border: 2px solid var(--accent);
+}
+
+.ministries-cta-btn.highlight:hover {
+  background: var(--accent);
+  color: white;
   transform: translateY(-2px);
 }
 

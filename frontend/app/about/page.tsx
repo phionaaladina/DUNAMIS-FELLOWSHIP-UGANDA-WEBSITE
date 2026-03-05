@@ -59,6 +59,9 @@ export default function AboutPage() {
                   <li>Spiritual responsibility and maturity</li>
                   <li>The practical outworking of faith in everyday life</li>
                 </ul>
+                <p className="mandate-footer">
+                  He does not merely communicate information; he ministers revelation that produces understanding, stability, and growth.
+                </p>
               </div>
 
               <div className="vision-mentorship-box">
@@ -66,7 +69,7 @@ export default function AboutPage() {
                   <span className="simple-icon">▪</span> Apostolic Vision & Mentorship
                 </h3>
                 <p className="vision-description">
-                  As an apostolic voice, Ngaka Brian is deeply committed to raising men, men of
+                  As an apostolic voice, Ngaka Brian is deeply committed to raising men—men of
                   conscience, doctrine, purpose, and vision. Through Dunamis Fellowship, he mentors
                   students, young professionals, and emerging leaders, equipping them to walk
                   responsibly with God and to influence their spheres with truth, character, and power.
@@ -78,7 +81,7 @@ export default function AboutPage() {
                   <div className="role-decorator"></div>
                   <h4 className="role-title">Author</h4>
                   <p className="role-description">
-                    works such as "The Vacist" and "The Definer", writings that challenge identity, purpose, and conscious living in Christ for Students. 
+                    He has published books such as "The Vacist" and "The Definer", writings that challenge identity, purpose, and conscious living in Christ for Students. 
                   </p>
                 </div>
 
@@ -95,7 +98,7 @@ export default function AboutPage() {
             
             <div className="profile-image-wrapper">
               <img
-                src="/VisionBearer3.jpg"
+                src="/VisionBearer1.jpeg"
                 alt="Ngaka Brian - TheMAN"
                 width={600}
                 height={600}
@@ -128,28 +131,28 @@ export default function AboutPage() {
             
             <div className="mission-grid">
               <div className="mission-item">
-                <h3 className="mission-item-title">KNOW THE WORD</h3>
+                <h3 className="mission-item-title">1. KNOW THE WORD</h3>
                 <p className="mission-item-text">
                   Teaching the scriptures accurately, revealing God's truth for life and eternity
                 </p>
               </div>
 
               <div className="mission-item">
-                <h3 className="mission-item-title">WALK IN POWER</h3>
+                <h3 className="mission-item-title">2. WALK IN POWER</h3>
                 <p className="mission-item-text">
                   Equipping believers to walk in God's power daily with bold faith
                 </p>
               </div>
 
               <div className="mission-item">
-                <h3 className="mission-item-title">SHAPED FOR IMPACT</h3>
+                <h3 className="mission-item-title">3. SHAPED FOR IMPACT</h3>
                 <p className="mission-item-text">
                   To mentor believers to live intentionally with integrity, influence and God-honouring prosperity
                 </p>
               </div>
 
               <div className="mission-item">
-                <h3 className="mission-item-title">CELEBRATE JESUS</h3>
+                <h3 className="mission-item-title">4. CELEBRATE JESUS</h3>
                 <p className="mission-item-text">
                   Build a vibrant & authentic community where Jesus Christ is honoured, His reality lived and Glory made visible
                 </p>
@@ -173,11 +176,11 @@ export default function AboutPage() {
             </p>
             
             <ul className="beliefs-list">
-              <li>The full gospel, grounded in the completed work of Jesus Christ</li>
-              <li>His death, burial, resurrection, ascension and second coming</li>
-              <li>Salvation, redemption and eternal life are fully secured for all who believe</li>
-              <li>The authority of Scripture as the Word of God</li>
-              <li>The ministry of the Holy Spirit in the life of the believer</li>
+              <li>The full gospel, grounded in the completed work of Jesus Christ.</li>
+              <li>His death, burial, resurrection, ascension and second coming.</li>
+              <li>Salvation, redemption and eternal life are fully secured for all who believe.</li>
+              <li>The authority of Scripture as the Word of God.</li>
+              <li>The ministry of the Holy Spirit in the life of the believer.</li>
             </ul>
           </div>
         </div>

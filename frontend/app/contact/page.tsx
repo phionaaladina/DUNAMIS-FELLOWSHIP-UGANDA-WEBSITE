@@ -64,7 +64,8 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <h4 className="contact-detail-label">Phone</h4>
-                    <p className="contact-detail-value">+256 777 399 206</p>
+                    <p className="contact-detail-value">+256 394 529 031</p>
+                    <p className="contact-detail-value">WhatsApp: +256 777 399 206</p>
                   </div>
                 </div>
 
@@ -101,12 +102,12 @@ export default function ContactPage() {
                   Fellowship Location
                 </h4>
                 <p className="contact-fellowship-text">
-                  Amazing Nur &amp; Primary School
+                  Amazing Grace Nur & primary School
                   <br />
-                  Opposite UNITE – MUNI Campus, Arua City
+                  Opposite UNITE – Muni Campus, Arua City
                 </p>
                 <p className="contact-fellowship-time">
-                  Every Sunday | 10:00 AM – 1:00 PM
+                  Every Tuesday | 5:00 PM – 8:30 PM
                 </p>
               </div>
             </div>
@@ -216,7 +217,7 @@ export default function ContactPage() {
       {/* Map / CTA */}
       <section className="contact-cta">
         <div className="contact-container">
-          <h2 className="contact-cta-title">Join Us This Sunday</h2>
+          <h2 className="contact-cta-title">Join Us This Tuesday</h2>
           <p className="contact-cta-text">
             Come experience the power of God in fellowship, worship, and the
             Word. Everyone is welcome!
