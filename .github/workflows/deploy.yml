@@ -54,8 +54,8 @@ jobs:
             frontend/out/ \
             ${{ secrets.CPANEL_USERNAME }}@${{ secrets.CPANEL_HOST }}:/home/${{ secrets.CPANEL_USERNAME }}/dunamisfa.org/
 
-      # ── Backend → /home/<cpanel-user>/api.dunamisfa.org/ ─────────────────
-      - name: Deploy backend & restart
+      # ── Step 1: Pull code & sync backend ─────────────────────────────────
+      - name: Pull code & sync backend
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.CPANEL_HOST }}
@@ -64,20 +64,25 @@ jobs:
           port: ${{ secrets.CPANEL_SSH_PORT }}
           script: |
             set -e
-
             cd /home/${{ secrets.CPANEL_USERNAME }}/dunamis
             git pull origin main
-
             rsync -a --delete \
               /home/${{ secrets.CPANEL_USERNAME }}/dunamis/backend/ \
               /home/${{ secrets.CPANEL_USERNAME }}/api.dunamisfa.org/
 
-            cd /home/${{ secrets.CPANEL_USERNAME }}/api.dunamisfa.org
-
+      # ── Step 2: Install dependencies & write .env ─────────────────────────
+      - name: Install dependencies & write .env
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.CPANEL_HOST }}
+          username: ${{ secrets.CPANEL_USERNAME }}
+          key_path: /home/runner/.ssh/id_rsa
+          port: ${{ secrets.CPANEL_SSH_PORT }}
+          script: |
+            set -e
             source /home/${{ secrets.CPANEL_USERNAME }}/virtualenv/api.dunamisfa.org/3.11/bin/activate
-
+            cd /home/${{ secrets.CPANEL_USERNAME }}/api.dunamisfa.org
             pip install -r requirements.txt --quiet --no-cache-dir
-
             cat > .env << 'EOF'
             DEBUG=False
             SECRET_KEY=${{ secrets.DJANGO_SECRET_KEY }}
@@ -99,9 +104,21 @@ jobs:
             ADMIN_EMAIL=${{ secrets.EMAIL_HOST_USER }}
             EOF
 
+      # ── Step 3: Migrate, collectstatic & restart ──────────────────────────
+      - name: Migrate & restart
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.CPANEL_HOST }}
+          username: ${{ secrets.CPANEL_USERNAME }}
+          key_path: /home/runner/.ssh/id_rsa
+          port: ${{ secrets.CPANEL_SSH_PORT }}
+          script: |
+            set -e
+            source /home/${{ secrets.CPANEL_USERNAME }}/virtualenv/api.dunamisfa.org/3.11/bin/activate
+            cd /home/${{ secrets.CPANEL_USERNAME }}/api.dunamisfa.org
             python manage.py migrate --noinput
             python manage.py collectstatic --noinput --no-post-process 2>/dev/null || python manage.py collectstatic --noinput
-
             mkdir -p tmp && touch tmp/restart.txt
+            echo "Deploy complete"
 
             echo "Deploy complete"
