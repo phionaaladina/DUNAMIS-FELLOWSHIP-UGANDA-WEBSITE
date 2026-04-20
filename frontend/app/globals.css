@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Outfit:wght@300;400;500;600;700&display=swap');
 @import "tailwindcss";
 
 /* COLOR VARIABLES */
@@ -10,8 +11,8 @@
   --light: #f8fafc;       /* Softer white */
   --white: #ffffff;
   --danger: #ef4444;
-  --text: #334155;        /* Slate 700 */
-  --text-muted: #64748b;  /* Slate 500 */
+  --text: #1e293b;        /* Darker Slate 800 */
+  --text-muted: #475569;  /* Darker Slate 600 */
   --border: #e2e8f0;      /* Slate 200 */
   --glass: rgba(255, 255, 255, 0.1);
   --glass-border: rgba(255, 255, 255, 0.2);
@@ -85,4 +86,12 @@ h1, h2, h3, h4, h5, h6 {
 .fellowship-title,
 .cta-title {
   text-shadow: none !important;
+}
+
+/* ===========================
+   SHARED INNER-PAGE HERO ANIMATIONS
+   =========================== */
+@keyframes phFadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
 }

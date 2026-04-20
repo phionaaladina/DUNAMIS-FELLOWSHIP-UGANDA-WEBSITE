@@ -124,14 +124,10 @@ export default function GalleryPage() {
       <section className="gallery-hero">
         <div className="gallery-hero-overlay"></div>
         <div className="gallery-hero-content">
-          <p className="gallery-label">CAPTURED MOMENTS</p>
           <h1 className="gallery-title">
             Photo Gallery
           </h1>
-          <p className="gallery-subtitle">
-            Relive the powerful moments from our gatherings, events, and
-            fellowship. Every picture tells a story of God&apos;s faithfulness.
-          </p>
+          <p className="gallery-subtitle">Captured moments of worship and God&apos;s faithfulness in our community.</p>
         </div>
       </section>
 

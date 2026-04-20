@@ -3,6 +3,20 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import "./events.css";
+import { apiFetch, apiPost } from "@/lib/api";
+
+interface EventData {
+  id: number;
+  title: string;
+  type: string;
+  type_label: string;
+  description: string;
+  date_text: string;
+  time_text: string;
+  location: string;
+  countdown_datetime: string | null;
+  is_featured: boolean;
+}
 
 // Countdown Timer Component
 function CountdownTimer({ targetDate }: { targetDate: string }) {
@@ -75,11 +89,18 @@ function RSVPModal({
     phone: "",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    alert(
-      `Thank you ${formData.name}! You have successfully registered for ${event}. We look forward to seeing you!`
-    );
+    try {
+      await apiPost("/contact/", {
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        subject: `RSVP: ${event}`,
+        message: `RSVP registration for event: ${event}`,
+      });
+    } catch (_) {}
+    alert(`Thank you ${formData.name}! You have successfully registered for ${event}. We look forward to seeing you!`);
     onClose();
   };
 
@@ -142,60 +163,15 @@ function RSVPModal({
   );
 }
 
-const events = [
-  {
-    id: 1,
-    title: "Weekly Fellowship",
-    type: "weekly",
-    typeLabel: "Weekly",
-    description:
-      "Join us for our weekly fellowship as we worship, learn, and grow together in the Word of God.",
-    date: "Every Tuesday",
-    time: "5:00 PM - 8:30 PM",
-    location:
-      "Amazing Grace Nur & Primary School, Opposite UNITE – Muni Campus, Arua City",
-  },
-  {
-    id: 2,
-    title: "Prayer Night",
-    type: "special",
-    typeLabel: "Special",
-    description:
-      "A night of intense prayer and intercession for the nations, the Church, and personal breakthroughs.",
-    date: "March 7, 2026",
-    time: "7:00 PM - 10:00 PM",
-    location: "Amazing Nur & Primary School, Arua City",
-  },
-  {
-    id: 3,
-    title: "The Gathering HASS #7",
-    type: "conference",
-    typeLabel: "Conference",
-    description:
-      "Three days of intensive teaching, worship, and impartation for believers seeking deeper walk with God.",
-    date: "April 18-20, 2026",
-    time: "Full Day Event",
-    location: "Arua City",
-    countdown: "2026-04-18T09:00:00",
-    featured: true,
-  },
-  {
-    id: 4,
-    title: "Leadership Retreat",
-    type: "retreat",
-    typeLabel: "Retreat",
-    description:
-      "A special retreat for emerging leaders to be equipped, empowered, and aligned for purpose.",
-    date: "May 9-10, 2026",
-    time: "Two Days",
-    location: "To Be Announced",
-  },
-];
-
 export default function EventsPage() {
+  const [events, setEvents] = useState<EventData[]>([]);
   const [rsvpEvent, setRsvpEvent] = useState<string | null>(null);
 
-  const featuredEvent = events.find((e) => e.featured);
+  useEffect(() => {
+    apiFetch<EventData[]>("/events/").then(setEvents).catch(console.error);
+  }, []);
+
+  const featuredEvent = events.find((e) => e.is_featured);
 
   return (
     <div className="events-page">
@@ -208,19 +184,15 @@ export default function EventsPage() {
       <section className="events-hero">
         <div className="events-hero-overlay"></div>
         <div className="events-hero-content">
-          <p className="events-label">EVENTS &amp; CALENDAR</p>
           <h1 className="events-title">
             Join The Gathering
           </h1>
-          <p className="events-subtitle">
-            Be part of our upcoming events and experience the power of God in
-            fellowship with believers.
-          </p>
+          <p className="events-subtitle">Join us for powerful gatherings and experience the presence of God.</p>
         </div>
       </section>
 
       {/* Countdown Banner for Featured Event */}
-      {featuredEvent && featuredEvent.countdown && (
+      {featuredEvent && featuredEvent.countdown_datetime && (
         <section className="events-countdown-banner">
           <div className="events-container">
             <div className="countdown-banner-content">
@@ -230,11 +202,11 @@ export default function EventsPage() {
                   {featuredEvent.title}
                 </h2>
                 <p className="countdown-banner-date">
-                  {featuredEvent.date} | {featuredEvent.location}
+                  {featuredEvent.date_text} | {featuredEvent.location}
                 </p>
               </div>
               <div className="countdown-banner-timer">
-                <CountdownTimer targetDate={featuredEvent.countdown} />
+                <CountdownTimer targetDate={featuredEvent.countdown_datetime} />
                 <button
                   className="countdown-register-btn"
                   onClick={() => setRsvpEvent(featuredEvent.title)}
@@ -258,7 +230,7 @@ export default function EventsPage() {
               <div key={event.id} className="event-card">
                 <div className="event-header">
                   <span className={`event-type ${event.type}`}>
-                    {event.typeLabel}
+                    {event.type_label}
                   </span>
                   <svg
                     className="calendar-icon"
@@ -309,7 +281,7 @@ export default function EventsPage() {
                         <line x1="3" y1="10" x2="21" y2="10" />
                       </svg>
                     </div>
-                    <span>{event.date}</span>
+                    <span>{event.date_text}</span>
                   </div>
                   <div className="detail-item">
                     <div className="card-icon-box">
@@ -326,7 +298,7 @@ export default function EventsPage() {
                         <polyline points="12 6 12 12 16 14" />
                       </svg>
                     </div>
-                    <span>{event.time}</span>
+                    <span>{event.time_text}</span>
                   </div>
                   <div className="detail-item">
                     <div className="card-icon-box">
@@ -437,7 +409,7 @@ export default function EventsPage() {
             Stay updated with our latest events, conferences, and special
             gatherings.
           </p>
-          <button className="subscribe-btn">Subscribe to Updates</button>
+          <button className="subscribe-btn" onClick={() => window.location.href = '/blog'}>Subscribe to Updates</button>
         </div>
       </section>
     </div>

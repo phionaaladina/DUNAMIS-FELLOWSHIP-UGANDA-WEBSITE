@@ -42,7 +42,7 @@ svg {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  padding: 10rem 2rem;
+  padding: 8rem 2rem 5rem;
   text-align: center;
   min-height: 28rem;
   display: flex;
@@ -57,8 +57,8 @@ svg {
   right: 0;
   bottom: 0;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(6,12,20,0.82) 0%, rgba(6,12,20,0.45) 70%, transparent 100%),
-    linear-gradient(180deg, rgba(6,12,20,0.55) 0%, rgba(6,12,20,0.2) 100%);
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(6,12,20,0.38) 0%, rgba(6,12,20,0.25) 70%, transparent 100%),
+    linear-gradient(180deg, rgba(6,12,20,0.38) 0%, rgba(6,12,20,0.10) 100%);
 }
 
 .events-hero-content {
@@ -69,33 +69,39 @@ svg {
 }
 
 .events-label {
-  color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 700;
+  color: #F1A030;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 800;
   letter-spacing: 0.2em;
-  margin-bottom: 2rem;
+  margin-bottom: 1.25rem;
   text-transform: uppercase;
-  opacity: 1;
+  opacity: 0;
+  animation: phFadeUp 0.8s ease forwards 0.2s;
 }
 
 .events-title {
-  color: white;
-  font-size: 3rem;
+  color: #ffffff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
   font-weight: 800;
-  margin-bottom: 1.5rem;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-transform: none;
+  opacity: 0;
+  animation: phFadeUp 0.9s ease forwards 0.5s;
 }
 
 .events-subtitle {
   color: #ffffff;
-  font-size: 1.25rem;
-  line-height: 1.6;
-  max-width: 45rem;
+  font-size: clamp(1.2rem, 1.6vw, 1.35rem);
+  line-height: 1.4;
+  max-width: 50rem;
   margin: 0 auto;
   font-weight: 500;
-  opacity: 1;
+  opacity: 0;
+  animation: phFadeUp 0.9s ease forwards 0.8s;
 }
 
 /* ===========================
@@ -230,7 +236,7 @@ svg {
   right: 1rem;
   background: none;
   font-size: 1.75rem;
-  color: #6b7280;
+  color: var(--text-muted);
   padding: 0.25rem;
   line-height: 1;
 }
@@ -249,7 +255,7 @@ svg {
 }
 
 .rsvp-subtitle {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 0.9375rem;
   margin-bottom: 2rem;
 }
@@ -408,7 +414,7 @@ svg {
 
 .event-description {
   font-size: 0.9375rem;
-  color: #6b7280;
+  color: var(--text-muted);
   line-height: 1.6;
   margin: 0 0 1.5rem 0;
 }
@@ -566,14 +572,14 @@ svg {
 
 .detail-text {
   font-size: 1rem;
-  color: #6b7280;
+  color: var(--text-muted);
   line-height: 1.6;
   margin: 0;
 }
 
 .detail-time-text {
   font-size: 1rem;
-  color: #6b7280;
+  color: var(--text-muted);
   line-height: 1.6;
   margin: 0;
 }

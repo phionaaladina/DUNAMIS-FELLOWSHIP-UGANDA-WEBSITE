@@ -1,98 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import "./blog.css";
+import { apiFetch, apiPost } from "@/lib/api";
 
-const categories = [
-  "All",
-  "Devotionals",
-  "Bible Study Guides",
-  "Articles",
-];
+interface BlogPost {
+  id: number;
+  title: string;
+  category: string;
+  excerpt: string;
+  author: string;
+  date: string;
+  read_time: string;
+  image: string;
+  is_featured: boolean;
+  is_downloadable: boolean;
+  pdf_url: string;
+}
 
-const posts = [
-  {
-    id: 1,
-    title: "The Reality of Righteousness",
-    category: "Devotionals",
-    excerpt:
-      "Understanding your position in Christ is the foundation for living a victorious life. You are not trying to become righteous, you are righteous in Him.",
-    author: "TheMAN Ngaka Brian"
-    ,
-    date: "February 10, 2026",
-    readTime: "5 min read",
-    image: "/home1.JPG",
-    featured: true,
-  },
-  {
-    id: 2,
-    title: "Walking in the Spirit – Week 1 Study Guide",
-    category: "Bible Study Guides",
-    excerpt:
-      "A practical guide for personal and group study on what it means to be led by the Spirit daily. Includes reflection questions and prayer points.",
-    author: "TheMAN Ngaka Brian",
-    date: "February 3, 2026",
-    readTime: "12 min read",
-    image: "/home2.JPG",
-    downloadable: true,
-  },
-  {
-    id: 3,
-    title: "Identity Before Activity",
-    category: "Devotionals",
-    excerpt:
-      "Before God calls you to do, He first establishes who you are. Your identity in Christ is the anchor for every assignment you will ever carry.",
-    author: "TheMAN Ngaka Brian",
-    date: "January 27, 2026",
-    readTime: "4 min read",
-    image: "/home3.JPG",
-  },
-  {
-    id: 4,
-    title: "The Grace That Teaches",
-    category: "Articles",
-    excerpt:
-      "Grace is not a license to live carelessly, it is God's empowerment to live godly. Titus 2:11-12 unveils the instructing nature of grace.",
-    author: "TheMAN Ngaka Brian",
-    date: "January 20, 2026",
-    readTime: "6 min read",
-    image: "/home1.JPG",
-  },
-  {
-    id: 5,
-    title: "Faith & Finances – Week 2 Study Guide",
-    category: "Bible Study Guides",
-    excerpt:
-      "What does the Bible teach about stewardship, prosperity, and financial wisdom? A week-long study with daily readings and family discussion topics.",
-    author: "TheMAN Ngaka Brian",
-    date: "January 13, 2026",
-    readTime: "10 min read",
-    image: "/home2.JPG",
-    downloadable: true,
-  },
-  {
-    id: 6,
-    title: "Purpose and Pressure",
-    category: "Devotionals",
-    excerpt:
-      "Every calling comes with pressure, but pressure does not destroy purpose, it reveals it. Learn to embrace the process of becoming.",
-    author: "TheMAN Ngaka Brian",
-    date: "January 6, 2026",
-    readTime: "5 min read",
-    image: "/home3.JPG",
-  },
-];
+const CATEGORIES = ["All", "Devotionals", "Bible Study Guides", "Articles"];
 
 export default function BlogPage() {
+  const [posts, setPosts] = useState<BlogPost[]>([]);
   const [activeCategory, setActiveCategory] = useState("All");
+  const [subEmail, setSubEmail] = useState("");
+  const [subMsg, setSubMsg] = useState("");
 
-  const filteredPosts =
-    activeCategory === "All"
-      ? posts
-      : posts.filter((post) => post.category === activeCategory);
+  useEffect(() => {
+    apiFetch<BlogPost[]>("/blog/").then(setPosts).catch(console.error);
+  }, []);
 
-  const featuredPost = posts.find((p) => p.featured);
+  const filteredPosts = activeCategory === "All" ? posts : posts.filter((p) => p.category === activeCategory);
+  const featuredPost = posts.find((p) => p.is_featured);
+
+  const handleSubscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const res = await apiPost<{ message: string }>("/subscribe/", { email: subEmail });
+      setSubMsg(res.message);
+      setSubEmail("");
+    } catch (err: any) {
+      setSubMsg("Something went wrong. Please try again.");
+    }
+  };
+
+  const fmtDate = (d: string) =>
+    new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
   return (
     <div className="blog-page">
@@ -100,14 +54,10 @@ export default function BlogPage() {
       <section className="blog-hero">
         <div className="blog-hero-overlay"></div>
         <div className="blog-hero-content">
-          <p className="blog-label">DEVOTIONALS &amp; RESOURCES</p>
           <h1 className="blog-title">
             Grow In The Word
           </h1>
-          <p className="blog-subtitle">
-            Weekly devotionals, Bible study guides, and articles to deepen your
-            walk with God and equip you for daily living.
-          </p>
+          <p className="blog-subtitle">Spiritual resources and devotionals to deepen your walk with God.</p>
         </div>
       </section>
 
@@ -132,7 +82,7 @@ export default function BlogPage() {
                   <span className="featured-date">{featuredPost.date}</span>
                   <span className="featured-separator">|</span>
                   <span className="featured-readtime">
-                    {featuredPost.readTime}
+                    {featuredPost.read_time}
                   </span>
                 </div>
                 <button className="featured-read-btn">Read Devotional</button>
@@ -148,7 +98,7 @@ export default function BlogPage() {
           {/* Filters */}
           <div className="blog-filters">
             <div className="blog-filter-tabs">
-              {categories.map((cat) => (
+              {CATEGORIES.map((cat) => (
                 <button
                   key={cat}
                   className={`blog-filter-tab ${
@@ -175,11 +125,11 @@ export default function BlogPage() {
                   <p className="blog-card-excerpt">{post.excerpt}</p>
                   <div className="blog-card-meta">
                     <span>{post.author}</span>
-                    <span>{post.date}</span>
+                    <span>{fmtDate(post.date)}</span>
                   </div>
                   <div className="blog-card-actions">
                     <button className="blog-card-read">Read More</button>
-                    {post.downloadable && (
+                    {post.is_downloadable && (
                       <button className="blog-card-download">
                         <svg
                           width="16"
@@ -222,17 +172,18 @@ export default function BlogPage() {
                 inbox. Stay rooted in the Word.
               </p>
             </div>
-            <form className="subscribe-form" onSubmit={(e) => e.preventDefault()}>
+            <form className="subscribe-form" onSubmit={handleSubscribe}>
               <input
                 type="email"
                 placeholder="Enter your email address"
                 className="subscribe-input"
+                value={subEmail}
+                onChange={(e) => setSubEmail(e.target.value)}
                 required
               />
-              <button type="submit" className="subscribe-btn">
-                Subscribe
-              </button>
+              <button type="submit" className="subscribe-btn">Subscribe</button>
             </form>
+            {subMsg && <p style={{ marginTop: '1rem', color: 'var(--accent)' }}>{subMsg}</p>}
           </div>
         </div>
       </section>

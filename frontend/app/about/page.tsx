@@ -9,180 +9,143 @@ export default function AboutPage() {
       <section className="who-we-are">
         <div className="who-we-are-overlay"></div>
         <div className="who-we-are-content">
-          <p className="section-label">ABOUT US</p>
           <h1 className="section-title">
             Who We Are
           </h1>
-          <p className="section-description">
-            A spirit-filled, word-driven ministry raising empowered disciples who
-            walk in God's power and reflect the glory of Jesus Christ across the
-            nations.
-          </p>
+          <p className="section-description">Raising empowered disciples who reflect the glory of Jesus Christ.</p>
         </div>
       </section>
 
       {/* TheMAN Profile Section */}
-      <section className="profile-section">
-        <div className="container">
-          <div className="profile-grid">
-            <div className="profile-content">
-              <p className="profile-label">VISION BEARER</p>
-              <h2 className="profile-title">
-                TheMAN — Ngaka Brian
-              </h2>
-              
-              <p className="profile-intro">
-                Ngaka Brian, widely known as TheMAN, is a servant of God called and sent
-                as an Apostle, Teacher, and Prophet to his generation. He is the Vision
-                Bearer and Founder of Dunamis Fellowship Arua – U, a non-denominational
-                apostolic fellowship raised to awaken men and women to the reality of
-                Christ, the supremacy of His Lordship, and the demands of purpose in God.
-              </p>
-              
-              <p className="profile-intro">
-                His calling is marked by clarity of doctrine, depth of teaching, and a prophetic burden
-                for alignment, maturity, and dominion in the Body of Christ.
-              </p>
-
-              <div className="mandate-box">
-                <h3 className="mandate-title">
-                  <span className="simple-icon">▪</span> Calling & Ministry Mandate
-                </h3>
-                <p className="mandate-description">
-                  Rooted in the authority of the Word and the Spirit, Ngaka Brian carries a strong
-                  teaching grace that unveils Scripture with precision while imparting life, conviction,
-                  and spiritual intelligence.
+      <section className="profile-section" id="vision-bearer">
+        <div className="profile-container">
+          <div className="profile-layout reverse">
+            {/* Left: Detailed Content - Flowing Narrative */}
+            <div className="profile-details">
+              <div className="profile-bio-card">
+                <span className="vm-badge"><span className="vm-dot" />Our Visionary</span>
+                <p className="profile-quote">
+                  Dunamis was birthed from a prophetic burden to awaken a generation to the supremacy of Christ.
                 </p>
-                <ul className="mandate-list">
-                  <li>Righteousness and identity in Christ</li>
-                  <li>The doctrine of grace</li>
-                  <li>Spiritual responsibility and maturity</li>
-                  <li>The practical outworking of faith in everyday life</li>
-                </ul>
-                <p className="mandate-footer">
-                  He does not merely communicate information; he ministers revelation that produces understanding, stability, and growth.
+                <p className="profile-text">
+                  At the heart of this movement is <strong>Ngaka Brian</strong>—widely known as <strong>TheMAN</strong>. 
+                  His calling as an Apostle and Teacher has been the foundational force behind Dunamis Fellowship Arua – U, 
+                  steering it toward the mandate of raising men and women who walk in spiritual intelligence and dominion.
+                </p>
+                <p className="profile-text">
+                  His life is dedicated to unveiling the depths of Scripture with precision, ensuring that the Body of Christ 
+                  moves beyond mere information into life-transforming revelation and maturity.
                 </p>
               </div>
 
-              <div className="vision-mentorship-box">
-                <h3 className="vision-title">
-                  <span className="simple-icon">▪</span> Apostolic Vision & Mentorship
-                </h3>
-                <p className="vision-description">
-                  As an apostolic voice, Ngaka Brian is deeply committed to raising men—men of
-                  conscience, doctrine, purpose, and vision. Through Dunamis Fellowship, he mentors
-                  students, young professionals, and emerging leaders, equipping them to walk
-                  responsibly with God and to influence their spheres with truth, character, and power.
-                </p>
-              </div>
-
-              <div className="roles-grid">
-                <div className="role-card">
-                  <div className="role-decorator"></div>
-                  <h4 className="role-title">Author</h4>
-                  <p className="role-description">
-                    He has published books such as "The Vacist" and "The Definer", writings that challenge identity, purpose, and conscious living in Christ for Students. 
-                  </p>
+              <div className="mandate-feature-card">
+                <div className="feature-header">
+                  <h3 className="feature-title">Prophetic Burden &amp; Apostolic Mentorship</h3>
                 </div>
+                <p className="feature-text">
+                  A mandate rooted in the authority of the Spirit, calling the church back to alignment,
+                  character, and the practical outworking of faith in every sphere of life. Beyond the pulpit,
+                  he is committed to raising men of conscience through intentional discipleship, equipping the
+                  next generation to lead with truth and power.
+                </p>
+              </div>
 
-                <div className="role-card">
-                  <div className="role-decorator"></div>
-                  <h4 className="role-title">Lawyer & Consultant</h4>
-                  <p className="role-description">
-                    Bringing intellectual rigor, ethical clarity, and leadership insight into
-                    ministry administration.
-                  </p>
+              <div className="profile-meta-row">
+                <div className="meta-item">
+                  <h4 className="meta-label">Published Works</h4>
+                  <p className="meta-value">&quot;The Vacist&quot; &amp; &quot;The Definer&quot;</p>
+                </div>
+                <div className="meta-item">
+                  <h4 className="meta-label">Ministry Focus</h4>
+                  <p className="meta-value">Doctrine, Alignment &amp; Spiritual Maturity</p>
                 </div>
               </div>
             </div>
-            
-            <div className="profile-image-wrapper">
-              <img
-                src="/VisionBearer1.jpeg"
-                alt="Ngaka Brian - TheMAN"
-                width={600}
-                height={600}
-                className="profile-image"
-              />
+
+            {/* Right: Image Card with Floating Name */}
+            <div className="profile-visual">
+              <div className="profile-media-wrapper">
+                <img src="/VisionBearer3.jpg" alt="Apostle Ngaka Brian — TheMAN" className="profile-hero-img" />
+                <div className="profile-media-overlay"></div>
+                
+                <div className="profile-badge-float">
+                  <span className="profile-role-tag">Vision Bearer</span>
+                  <h2 className="profile-hero-name">TheMAN — <br/>Apostle Ngaka Brian</h2>
+                </div>
+              </div>
+              
+              <div className="profile-qualifications">
+                <div className="qual-item">
+                  <span className="qual-dot"></span>
+                  <p>Vision Bearer, Dunamis Fellowship</p>
+                </div>
+                <div className="qual-item">
+                  <span className="qual-dot"></span>
+                  <p>Lawyer &amp; Consultant</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Vision and Mission Section */}
-      <section className="vision-mission-section">
-        <div className="vision-card">
-          <div className="vision-overlay"></div>
-          <div className="vision-content">
-            <h2 className="vision-heading">
-              Our Vision
-            </h2>
-            <p className="vision-text">
-              "To raise a people who know God's Word deeply and walk in His power"
-            </p>
+      <section className="vm-section" id="vision-mission">
+        <div className="vm-inner">
+          <div className="vm-header">
+            <span className="vm-badge"><span className="vm-dot" />Our Purpose</span>
+            <h2 className="vm-heading">Vision &amp; Mission</h2>
+            <p className="vm-vision-quote">&ldquo;To raise a people who know God&apos;s Word deeply and walk in His power&rdquo;</p>
           </div>
-        </div>
 
-        <div className="mission-card">
-          <div className="container">
-            <h2 className="mission-heading">
-              Our Mission
-            </h2>
-            
-            <div className="mission-grid">
-              <div className="mission-item">
-                <h3 className="mission-item-title">1. KNOW THE WORD</h3>
-                <p className="mission-item-text">
-                  Teaching the scriptures accurately, revealing God's truth for life and eternity
-                </p>
+          <div className="vm-timeline">
+            {([
+              { num: "01", title: "KNOW THE WORD", text: "Teaching the scriptures accurately, revealing God's truth for life and eternity." },
+              { num: "02", title: "WALK IN POWER", text: "Equipping believers to walk in God's power daily with bold faith." },
+              { num: "03", title: "SHAPED FOR IMPACT", text: "Mentoring believers to live intentionally with integrity, influence and God-honouring prosperity." },
+              { num: "04", title: "CELEBRATE JESUS", text: "Building a vibrant community where Jesus Christ is honoured, His reality lived and Glory made visible." },
+            ] as { num: string; title: string; text: string }[]).map((item) => (
+              <div key={item.num} className="vm-item">
+                <div className="vm-item-marker">
+                  <span className="vm-item-num">{item.num}</span>
+                  <div className="vm-item-line" />
+                </div>
+                <div className="vm-item-body">
+                  <h3 className="vm-item-title">{item.title}</h3>
+                  <p className="vm-item-text">{item.text}</p>
+                </div>
               </div>
-
-              <div className="mission-item">
-                <h3 className="mission-item-title">2. WALK IN POWER</h3>
-                <p className="mission-item-text">
-                  Equipping believers to walk in God's power daily with bold faith
-                </p>
-              </div>
-
-              <div className="mission-item">
-                <h3 className="mission-item-title">3. SHAPED FOR IMPACT</h3>
-                <p className="mission-item-text">
-                  To mentor believers to live intentionally with integrity, influence and God-honouring prosperity
-                </p>
-              </div>
-
-              <div className="mission-item">
-                <h3 className="mission-item-title">4. CELEBRATE JESUS</h3>
-                <p className="mission-item-text">
-                  Build a vibrant & authentic community where Jesus Christ is honoured, His reality lived and Glory made visible
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Our Beliefs Section */}
-      <section className="beliefs-section">
-        <div className="container">
-          <h2 className="beliefs-heading">
-            Our Beliefs
-          </h2>
-          
-          <div className="beliefs-card">
-            <p className="beliefs-intro">
-              We uphold the full gospel, grounded in the completed work of Jesus Christ
-              through His death, burial, resurrection, ascension and second coming.
-            </p>
-            
-            <ul className="beliefs-list">
-              <li>The full gospel, grounded in the completed work of Jesus Christ.</li>
-              <li>His death, burial, resurrection, ascension and second coming.</li>
-              <li>Salvation, redemption and eternal life are fully secured for all who believe.</li>
-              <li>The authority of Scripture as the Word of God.</li>
-              <li>The ministry of the Holy Spirit in the life of the believer.</li>
-            </ul>
-          </div>
+      <section className="beliefs-new-section" id="beliefs">
+        <div className="beliefs-left">
+          <span className="vm-badge light"><span className="vm-dot" />What We Believe</span>
+          <h2 className="beliefs-new-heading">Our Beliefs</h2>
+          <p className="beliefs-new-intro">
+            We uphold the full gospel, grounded in the completed work of Jesus Christ
+            through His death, burial, resurrection, ascension and second coming.
+          </p>
+        </div>
+        <div className="beliefs-right">
+          {([
+            { title: "The Full Gospel", text: "Grounded in the completed work of Jesus Christ — His death, burial, resurrection, ascension and second coming." },
+            { title: "Salvation & Redemption", text: "Eternal life is fully secured for all who believe through faith in Jesus Christ alone." },
+            { title: "Authority of Scripture", text: "The Bible is the inspired, authoritative Word of God — the foundation for all truth and living." },
+            { title: "Ministry of the Holy Spirit", text: "The Holy Spirit is active in the life of every believer, empowering, convicting and transforming." },
+            { title: "The Church", text: "The Church is the Body of Christ, called to make disciples of all nations and reflect His glory." },
+          ] as { title: string; text: string }[]).map((item) => (
+            <div key={item.title} className="belief-row">
+              <span className="belief-dot" />
+              <div>
+                <h4 className="belief-row-title">{item.title}</h4>
+                <p className="belief-row-text">{item.text}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
     </div>

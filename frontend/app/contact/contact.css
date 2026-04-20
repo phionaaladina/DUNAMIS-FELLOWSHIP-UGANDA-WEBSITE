@@ -5,17 +5,17 @@
 /* HERO */
 .contact-hero {
   position: relative;
-  background-image: url('/logo1r.png');
-  background-size: contain;
+  background-image: url('/Weekly Fellowship Photo.JPG');
+  background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  padding: 12rem 2rem;
+  padding: 8rem 2rem 5rem;
   text-align: center;
-  min-height: 40rem;
+  min-height: 28rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: white;
+  background-color: var(--navy);
 }
 
 .contact-hero-overlay {
@@ -24,7 +24,9 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.65); /* Less opaque white overlay for brightness */
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(6,12,20,0.38) 0%, rgba(6,12,20,0.25) 70%, transparent 100%),
+    linear-gradient(180deg, rgba(6,12,20,0.38) 0%, rgba(6,12,20,0.10) 100%);
 }
 
 .contact-hero-content {
@@ -35,34 +37,39 @@
 }
 
 .contact-label {
-  color: var(--navy);
+  color: #F1A030;
+  font-family: 'Montserrat', sans-serif;
   font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  margin-bottom: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  margin-bottom: 1.25rem;
   text-transform: uppercase;
-  opacity: 1;
+  opacity: 0;
+  animation: phFadeUp 0.8s ease forwards 0.2s;
 }
 
 .contact-title {
-  color: var(--navy);
-  font-size: 3rem;
+  color: #ffffff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
   font-weight: 800;
-  margin-bottom: 1.5rem;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-transform: none;
+  opacity: 0;
+  animation: phFadeUp 0.9s ease forwards 0.5s;
 }
 
-
 .contact-subtitle {
-  color: var(--navy);
-  font-size: 1.25rem;
-  line-height: 1.6;
-  max-width: 40rem;
+  color: #ffffff;
+  font-size: clamp(1.2rem, 1.6vw, 1.35rem);
+  line-height: 1.4;
+  max-width: 50rem;
   margin: 0 auto;
   font-weight: 500;
-  opacity: 1;
+  opacity: 0;
+  animation: phFadeUp 0.9s ease forwards 0.8s;
 }
 
 /* CONTAINER */
@@ -98,7 +105,7 @@
 }
 
 .contact-info-text {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 1rem;
   line-height: 1.7;
 }
@@ -144,7 +151,7 @@
 }
 
 .contact-detail-value {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 0.9375rem;
   line-height: 1.5;
 }
@@ -166,7 +173,7 @@
 }
 
 .contact-fellowship-text {
-  color: #6b7280;
+  color: var(--text-muted);
   font-size: 0.9375rem;
   line-height: 1.6;
   margin-bottom: 0.5rem;

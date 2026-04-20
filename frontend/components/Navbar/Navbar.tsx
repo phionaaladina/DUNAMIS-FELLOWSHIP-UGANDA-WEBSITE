@@ -34,14 +34,24 @@ export default function Navbar() {
           <Link href="/" className={`navbar-link ${isActive("/") ? "active" : ""}`}>
             Home
           </Link>
-          <Link href="/about" className={`navbar-link ${isActive("/about") ? "active" : ""}`}>
-            About
-          </Link>
+          <div className="navbar-dropdown-wrap">
+            <Link href="/about" className={`navbar-link ${isActive("/about") ? "active" : ""}`}>
+              About Us
+              <svg className="dropdown-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </Link>
+            <div className="navbar-dropdown">
+              <Link href="/about#vision-bearer" className="dropdown-item" onClick={() => setIsOpen(false)}>Vision Bearer</Link>
+              <Link href="/about#vision-mission" className="dropdown-item" onClick={() => setIsOpen(false)}>Vision &amp; Mission</Link>
+              <Link href="/about#beliefs" className="dropdown-item" onClick={() => setIsOpen(false)}>Our Beliefs</Link>
+            </div>
+          </div>
           <Link href="/sermons" className={`navbar-link ${isActive("/sermons") ? "active" : ""}`}>
             Sermons
           </Link>
           <Link href="/ministries" className={`navbar-link ${isActive("/ministries") ? "active" : ""}`}>
-            Ministries & Programs
+            Programs
           </Link>
           <Link href="/events" className={`navbar-link ${isActive("/events") ? "active" : ""}`}>
             Events
@@ -88,12 +98,12 @@ export default function Navbar() {
             >
               Home
             </Link>
-            <Link 
-              href="/about" 
-              className={`navbar-mobile-link ${isActive("/about") ? "active" : ""}`} 
+            <Link
+              href="/about"
+              className={`navbar-mobile-link ${isActive("/about") ? "active" : ""}`}
               onClick={() => setIsOpen(false)}
             >
-              About
+              About Us
             </Link>
             <Link 
               href="/sermons" 
@@ -107,7 +117,7 @@ export default function Navbar() {
               className={`navbar-mobile-link ${isActive("/ministries") ? "active" : ""}`} 
               onClick={() => setIsOpen(false)}
             >
-              Ministries & Programs
+              Programs
             </Link>
             <Link 
               href="/events" 

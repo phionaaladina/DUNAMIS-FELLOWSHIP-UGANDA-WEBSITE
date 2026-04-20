@@ -1,8 +1,6 @@
 import { Poppins } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/Navbar/Navbar";
-import Footer from "@/components/Footer/Footer";
-import ScrollToTop from "@/components/ScrollToTop/ScrollToTop";
+import SiteShell from "@/components/SiteShell/SiteShell";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -25,10 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={poppins.variable}>
       <body>
-        <Navbar />
-        {children}
-        <ScrollToTop />
-        <Footer />
+        <SiteShell>{children}</SiteShell>
       </body>
     </html>
   );

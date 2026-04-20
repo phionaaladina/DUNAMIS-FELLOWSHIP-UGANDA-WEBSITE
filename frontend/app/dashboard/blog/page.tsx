@@ -1,0 +1,212 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { MdVisibility, MdEdit, MdDelete } from 'react-icons/md';
+import { apiAuthFetch, apiAuthPost, apiAuthPut, apiAuthDelete } from '@/lib/api';
+import styles from '../dashboard.module.css';
+
+interface BlogPost {
+  id: number;
+  title: string;
+  category: string;
+  author: string;
+  excerpt: string;
+  content: string;
+  date: string;
+  read_time?: string;
+  is_featured: boolean;
+  is_downloadable: boolean;
+}
+
+const EMPTY: Partial<BlogPost> = {
+  title: '', category: 'Devotionals', author: '', excerpt: '',
+  content: '', date: '', read_time: '', is_featured: false, is_downloadable: false,
+};
+
+const CATEGORIES = ['Devotionals', 'Bible Study Guides', 'Articles'];
+
+export default function BlogPage() {
+  const [posts, setPosts] = useState<BlogPost[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [modal, setModal] = useState(false);
+  const [viewModal, setViewModal] = useState<BlogPost | null>(null);
+  const [form, setForm] = useState<Partial<BlogPost>>(EMPTY);
+  const [saving, setSaving] = useState(false);
+
+  function load() {
+    apiAuthFetch<BlogPost[]>('/blog/admin/')
+      .then(setPosts)
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }
+
+  useEffect(() => { load(); }, []);
+
+  function openAdd() { setForm(EMPTY); setModal(true); }
+  function openEdit(p: BlogPost) { setForm(p); setModal(true); }
+
+  async function handleSave() {
+    setSaving(true);
+    try {
+      if ((form as BlogPost).id) {
+        await apiAuthPut(`/blog/admin/${(form as BlogPost).id}/`, form);
+      } else {
+        await apiAuthPost('/blog/admin/', form);
+      }
+      setModal(false);
+      load();
+    } catch (e: unknown) {
+      alert((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete(id: number) {
+    if (!confirm('Delete this post?')) return;
+    try {
+      await apiAuthDelete(`/blog/admin/${id}/`);
+      load();
+    } catch (e: unknown) {
+      alert((e as Error).message);
+    }
+  }
+
+  return (
+    <div>
+      <div className={styles.pageHeader}>
+        <h1>Blog</h1>
+        <button className={styles.addBtn} onClick={openAdd}>+ Add Post</button>
+      </div>
+
+      <div className={styles.table}>
+        <div className={styles.tableHeader}>
+          <h2>All Posts ({posts.length})</h2>
+        </div>
+        <div className={styles.tableWrap}>
+          {loading ? (
+            <p className={styles.loading}>Loading...</p>
+          ) : posts.length === 0 ? (
+            <p className={styles.emptyState}>No posts yet.</p>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>Author</th>
+                  <th>Date</th>
+                  <th>Featured</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {posts.map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.title}</td>
+                    <td><span className={`${styles.badge} ${styles.blue}`}>{p.category}</span></td>
+                    <td>{p.author}</td>
+                    <td>{p.date}</td>
+                    <td><span className={`${styles.badge} ${p.is_featured ? styles.gold : styles.red}`}>{p.is_featured ? 'Yes' : 'No'}</span></td>
+                    <td>
+                      <div className={styles.actionBtns}>
+                        <button className={`${styles.btnSm} ${styles.btnRead}`} title="View" onClick={() => setViewModal(p)}><MdVisibility size={16} /></button>
+                        <button className={`${styles.btnSm} ${styles.btnEdit}`} title="Edit" onClick={() => openEdit(p)}><MdEdit size={16} /></button>
+                        <button className={`${styles.btnSm} ${styles.btnDelete}`} title="Delete" onClick={() => handleDelete(p.id)}><MdDelete size={16} /></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+
+      {/* View Modal */}
+      {viewModal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <h3>{viewModal.title}</h3>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.75rem' }}>
+              <span className={`${styles.badge} ${styles.blue}`}>{viewModal.category}</span>
+              {viewModal.is_featured && <span className={`${styles.badge} ${styles.gold}`}>Featured</span>}
+              {viewModal.is_downloadable && <span className={`${styles.badge} ${styles.green}`}>Downloadable</span>}
+            </div>
+            <p style={{ fontSize: '0.8rem', color: '#888', marginBottom: '0.75rem' }}>
+              By {viewModal.author} · {viewModal.date}{viewModal.read_time ? ` · ${viewModal.read_time}` : ''}
+            </p>
+            {viewModal.excerpt && (
+              <p style={{ fontStyle: 'italic', color: '#555', marginBottom: '0.75rem', fontSize: '0.9rem' }}>{viewModal.excerpt}</p>
+            )}
+            <p style={{ lineHeight: 1.7, color: '#333', fontSize: '0.9rem', maxHeight: 200, overflowY: 'auto' }}>{viewModal.content}</p>
+            <div className={styles.modalFooter}>
+              <button className={styles.btnCancel} onClick={() => setViewModal(null)}>Close</button>
+              <button className={styles.btnSave} onClick={() => { setViewModal(null); openEdit(viewModal); }}>Edit</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit/Add Modal */}
+      {modal && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modal}>
+            <h3>{(form as BlogPost).id ? 'Edit Post' : 'Add Post'}</h3>
+            <div className={styles.formGrid}>
+              <div className={`${styles.formField} ${styles.fullWidth}`}>
+                <label>Title</label>
+                <input value={form.title || ''} onChange={(e) => setForm({ ...form, title: e.target.value })} />
+              </div>
+              <div className={styles.formField}>
+                <label>Category</label>
+                <select value={form.category || 'Devotionals'} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                  {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                </select>
+              </div>
+              <div className={styles.formField}>
+                <label>Author</label>
+                <input value={form.author || ''} onChange={(e) => setForm({ ...form, author: e.target.value })} />
+              </div>
+              <div className={styles.formField}>
+                <label>Date</label>
+                <input type="date" value={form.date || ''} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+              </div>
+              <div className={styles.formField}>
+                <label>Read Time</label>
+                <input value={form.read_time || ''} onChange={(e) => setForm({ ...form, read_time: e.target.value })} placeholder="e.g. 5 min read" />
+              </div>
+              <div className={`${styles.formField} ${styles.fullWidth}`}>
+                <label>Excerpt</label>
+                <textarea value={form.excerpt || ''} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} />
+              </div>
+              <div className={`${styles.formField} ${styles.fullWidth}`}>
+                <label>Content</label>
+                <textarea value={form.content || ''} onChange={(e) => setForm({ ...form, content: e.target.value })} style={{ minHeight: 120 }} />
+              </div>
+              <div className={styles.formField}>
+                <label>Featured?</label>
+                <select value={form.is_featured ? 'yes' : 'no'} onChange={(e) => setForm({ ...form, is_featured: e.target.value === 'yes' })}>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+              <div className={styles.formField}>
+                <label>Downloadable?</label>
+                <select value={form.is_downloadable ? 'yes' : 'no'} onChange={(e) => setForm({ ...form, is_downloadable: e.target.value === 'yes' })}>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+            </div>
+            <div className={styles.modalFooter}>
+              <button className={styles.btnCancel} onClick={() => setModal(false)}>Cancel</button>
+              <button className={styles.btnSave} onClick={handleSave} disabled={saving}>
+                {saving ? 'Saving...' : 'Save'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

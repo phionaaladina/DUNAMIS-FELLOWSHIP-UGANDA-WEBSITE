@@ -10,14 +10,10 @@ export default function MinistriesPage() {
       <section className="ministries-hero">
         <div className="ministries-hero-overlay"></div>
         <div className="ministries-hero-content">
-          <p className="ministries-label">SERVING GOD&apos;S PURPOSE</p>
           <h1 className="ministries-title">
             Ministries &amp; Programs
           </h1>
-          <p className="ministries-subtitle">
-            Through fellowships, conferences, outreach missions, and mentorship, we are raising a generation that knows God&apos;s Word deeply and
-            walks in His power.
-          </p>
+          <p className="ministries-subtitle">Raising a generation that knows God deeply and walks in His power.</p>
         </div>
       </section>
 
@@ -115,68 +111,32 @@ export default function MinistriesPage() {
           <div className="programs-grid">
             {/* The Gathering */}
             <div className="program-card">
-              <div className="program-card-icon">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-                  <circle cx="9" cy="7" r="4" />
-                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-                </svg>
-              </div>
               <h3 className="program-card-title">The Gathering</h3>
               <p className="program-card-text">
                 Major gatherings that bring believers together for intensive
                 teaching, impartation, and spiritual renewal. Our conferences
                 feature sound doctrine, worship, and prophetic ministry.
               </p>
-              <div className="program-card-features">
-                <span>Teaching Sessions</span>
-                <span>Worship</span>
-                <span>Prophetic Ministry</span>
-              </div>
             </div>
 
             {/* Retreats */}
             <div className="program-card">
-              <div className="program-card-icon">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-                  <polyline points="9 22 9 12 15 12 15 22" />
-                </svg>
-              </div>
               <h3 className="program-card-title">Retreats</h3>
               <p className="program-card-text">
                 Set apart from the daily routine, our retreats create space for
                 deep reflection, personal encounter with God, and spiritual
                 recalibration for purpose and destiny.
               </p>
-              <div className="program-card-features">
-                <span>Personal Encounter</span>
-                <span>Reflection</span>
-                <span>Rest &amp; Renewal</span>
-              </div>
             </div>
 
             {/* Prayer Nights */}
             <div className="program-card">
-              <div className="program-card-icon">
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                  <path d="M2 17l10 5 10-5" />
-                  <path d="M2 12l10 5 10-5" />
-                </svg>
-              </div>
               <h3 className="program-card-title">Prayer Nights</h3>
               <p className="program-card-text">
                 Dedicated nights of prayer, intercession, and spiritual warfare.
                 We gather to seek God&apos;s face, stand in the gap, and contend
                 for His purposes in our lives, community, and nation.
               </p>
-              <div className="program-card-features">
-                <span>Intercession</span>
-                <span>Worship</span>
-                <span>Spiritual Warfare</span>
-              </div>
             </div>
           </div>
         </div>

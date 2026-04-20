@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { apiPost } from "@/lib/api";
 import Link from "next/link";
 import { FaPhoneAlt, FaMapMarkerAlt, FaEnvelope } from "react-icons/fa";
 import "./contact.css";
@@ -21,10 +22,26 @@ export default function ContactPage() {
 
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitted(true);
-    setFormData({ name: "", email: "", subject: "", message: "" });
+    setIsSubmitting(true);
+    try {
+      await apiPost("/contact/", {
+        name: formData.name,
+        email: formData.email,
+        subject: formData.subject,
+        message: formData.message,
+      });
+      setIsSubmitted(true);
+      setFormData({ name: "", email: "", subject: "", message: "" });
+    } catch (err) {
+      console.error(err);
+      alert("Failed to send your message. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -33,14 +50,10 @@ export default function ContactPage() {
       <section className="contact-hero">
         <div className="contact-hero-overlay"></div>
         <div className="contact-hero-content">
-          <p className="contact-label">GET IN TOUCH</p>
           <h1 className="contact-title">
             Contact Us
           </h1>
-          <p className="contact-subtitle">
-            We&apos;d love to hear from you. Whether you have a prayer request,
-            need more information, or want to connect, reach out to us.
-          </p>
+          <p className="contact-subtitle">Connect with us for prayer, partnership, or any questions you may have.</p>
         </div>
       </section>
 
@@ -76,7 +89,7 @@ export default function ContactPage() {
                   <div>
                     <h4 className="contact-detail-label">Email</h4>
                     <p className="contact-detail-value">
-                      info@dunamisfellowshiparua-ug.org
+                      info@dunamisfa.org
                     </p>
                   </div>
                 </div>
@@ -176,8 +189,8 @@ export default function ContactPage() {
                       ></textarea>
                     </div>
 
-                    <button type="submit" className="contact-submit-btn">
-                      Send Message
+                    <button type="submit" className="contact-submit-btn" disabled={isSubmitting}>
+                      {isSubmitting ? "Sending..." : "Send Message"}
                     </button>
                   </form>
                 </>

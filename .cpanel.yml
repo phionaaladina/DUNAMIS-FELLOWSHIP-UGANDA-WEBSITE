@@ -1,0 +1,21 @@
+# cPanel Git Version Control deployment hook
+# Runs on the server after cPanel pulls from GitHub.
+# Alternative to GitHub Actions — don't use both.
+
+---
+deployment:
+  tasks:
+    - export REPO_ROOT="$HOME/dunamis"
+    - export BACKEND="$HOME/api.dunamisfa.org"
+    - export VENV="$HOME/virtualenv/api.dunamisfa.org/3.11"
+
+    - source "$VENV/bin/activate"
+    - cd "$BACKEND"
+    - pip install -r requirements.txt --quiet
+    - python manage.py migrate --noinput
+    - python manage.py collectstatic --noinput
+    - touch "$BACKEND/tmp/restart.txt"
+
+    # Copy pre-built frontend out/ to public_html
+    # (only if you commit the out/ folder — otherwise GitHub Actions handles this)
+    # - cp -r "$REPO_ROOT/frontend/out/." "$HOME/dunamisfa.org/"

@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(venv/Scripts/pip install djangorestframework django-cors-headers)",
+      "Bash(venv/Scripts/python manage.py startapp sermons)",
+      "Bash(venv/Scripts/python manage.py startapp events)",
+      "Bash(venv/Scripts/python manage.py startapp blog)",
+      "Bash(venv/Scripts/python manage.py startapp testimonies)",
+      "Bash(venv/Scripts/python manage.py startapp contact)",
+      "Bash(venv/Scripts/python manage.py startapp give)",
+      "Bash(venv/Scripts/python manage.py startapp subscriptions)",
+      "Bash(venv/Scripts/python manage.py startapp gallery)",
+      "Bash(venv/Scripts/python manage.py makemigrations)",
+      "Bash(venv/Scripts/python manage.py migrate)",
+      "Bash(\"f:/DUNAMIS/backend/sermons/management/__init__.py\")",
+      "Bash(\"f:/DUNAMIS/backend/sermons/management/commands/__init__.py\")",
+      "Bash(venv/Scripts/python manage.py seed)",
+      "Bash(venv/Scripts/python manage.py check)",
+      "Bash(venv/Scripts/python manage.py shell -c \"from sermons.models import SermonSeries, Sermon; from events.models import Event; from blog.models import BlogPost; from testimonies.models import Testimony; print\\(''Sermons series:'', SermonSeries.objects.count\\(\\)\\); print\\(''Sermons:'', Sermon.objects.count\\(\\)\\); print\\(''Events:'', Event.objects.count\\(\\)\\); print\\(''Blog posts:'', BlogPost.objects.count\\(\\)\\); print\\(''Testimonies:'', Testimony.objects.count\\(\\)\\)\")",
+      "Bash(venv/Scripts/python manage.py makemigrations users)",
+      "Bash(venv/Scripts/python manage.py shell -c \":*)",
+      "Bash(ls -la f:/DUNAMIS/backend/.env*)",
+      "Bash(ls -la f:/DUNAMIS/frontend/.env*)",
+      "Bash(source venv/Scripts/activate)",
+      "Bash(pip freeze)"
+    ]
+  }
+}

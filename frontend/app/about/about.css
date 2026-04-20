@@ -5,12 +5,12 @@
 
 /* WHO WE ARE SECTION */
 .who-we-are {
- position: relative;
+  position: relative;
   background-image: url('/Background Sermon -1.JPG');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  padding: 10rem 2rem;
+  padding: 8rem 2rem 5rem;
   text-align: center;
   min-height: 28rem;
   display: flex;
@@ -25,8 +25,8 @@
   right: 0;
   bottom: 0;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(6,12,20,0.82) 0%, rgba(6,12,20,0.45) 70%, transparent 100%),
-    linear-gradient(180deg, rgba(6,12,20,0.55) 0%, rgba(6,12,20,0.2) 100%);
+    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(6,12,20,0.38) 0%, rgba(6,12,20,0.25) 70%, transparent 100%),
+    linear-gradient(180deg, rgba(6,12,20,0.38) 0%, rgba(6,12,20,0.10) 100%);
 }
 
 .who-we-are-content {
@@ -42,180 +42,523 @@
 }
 
 .section-label {
-  color: #ffffff;
+  color: #F1A030;
+  font-family: 'Montserrat', sans-serif;
   font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
-  margin-bottom: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  margin-bottom: 1.25rem;
   text-transform: uppercase;
-  opacity: 1;
+  opacity: 0;
+  animation: phFadeUp 0.8s ease forwards 0.2s;
 }
 
 .section-title {
   color: white;
-  font-size: 3rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.4rem);
   font-weight: 800;
-  margin-bottom: 1.5rem;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  margin-bottom: 1rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
   text-transform: none;
+  opacity: 0;
+  animation: phFadeUp 0.9s ease forwards 0.5s;
 }
-
 
 .section-description {
   color: #ffffff;
-  font-size: 1.25rem;
-  line-height: 1.6;
+  font-size: clamp(1.2rem, 1.6vw, 1.35rem);
+  line-height: 1.4;
   max-width: 50rem;
   margin: 0 auto;
   font-weight: 500;
-  opacity: 1;
+  opacity: 0;
+  animation: phFadeUp 0.9s ease forwards 0.8s;
 }
 
-/* PROFILE SECTION */
+/* PROFILE SECTION - PREMIER EDITORIAL LAYOUT */
 .profile-section {
-  background-color: var(--light);
-  padding: 6rem 2rem;
+  padding: 8rem 0;
+  background-color: #fcfcfd;
+  overflow: hidden;
 }
 
-.profile-grid {
+.profile-container {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.profile-layout {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
-  gap: 4rem;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 6rem;
   align-items: start;
 }
 
-.profile-image-wrapper {
+.profile-layout.reverse {
+  grid-template-columns: 1.3fr 1fr;
+}
+
+/* LEFT SIDE - VISUAL PANEL */
+.profile-visual {
   position: sticky;
-  top: 2rem;
+  top: 6rem;
 }
 
-.profile-image {
+.profile-media-wrapper {
+  position: relative;
+  border-radius: 1.5rem;
+  overflow: hidden;
+  aspect-ratio: 4/5.5;
+  box-shadow: 
+    0 20px 40px -10px rgba(6, 12, 24, 0.4),
+    0 10px 20px -5px rgba(6, 12, 24, 0.2);
+  background: var(--navy);
+}
+
+.profile-hero-img {
   width: 100%;
-  height: auto;
-  border-radius: 0.5rem;
+  height: 100%;
   object-fit: cover;
+  object-position: center top;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.profile-content {
+.profile-media-wrapper:hover .profile-hero-img {
+  transform: scale(1.03);
+}
+
+.profile-media-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(6, 12, 24, 0.8) 100%);
+}
+
+.profile-badge-float {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 2rem;
+  right: 2rem;
+  z-index: 2;
+}
+
+.profile-role-tag {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  margin-bottom: 0.75rem;
+}
+
+.profile-hero-name {
+  color: white;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.profile-qualifications {
+  margin-top: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 0 0.5rem;
+}
+
+.qual-item {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.qual-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(241, 130, 40, 0.4);
+}
+
+.qual-item p {
+  color: var(--navy);
+  font-size: 1rem;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+/* RIGHT SIDE - CONTENT PANEL */
+.profile-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4rem;
+}
+
+.profile-bio-card {
   display: flex;
   flex-direction: column;
   gap: 2rem;
 }
 
-.profile-label {
-  color: var(--accent);
-  font-size: 0.875rem;
+.profile-quote {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.85rem;
   font-weight: 600;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-
-.profile-title {
   color: var(--navy);
-  font-size: 1.75rem;
-  font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  border-left: 6px solid var(--accent);
+  padding-left: 2.5rem;
+  margin: 1.5rem 0 2.5rem;
 }
 
-.profile-intro {
-  color: #4b5563;
-  font-size: 1rem;
+.profile-text {
+  font-size: 1.1rem;
+  color: var(--text);
   line-height: 1.8;
-}
-
-.mandate-box,
-.vision-mentorship-box {
-  background: white;
-  padding: 2rem;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.mandate-title,
-.vision-title {
-  color: var(--navy);
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-  display: flex;
-  align-items: center;
-}
-
-.simple-icon {
-  color: var(--accent);
-  font-size: 1.25rem;
-  margin-right: 0.5rem;
-  font-weight: bold;
-}
-
-.mandate-description,
-.vision-description {
-  color: #4b5563;
-  font-size: 1rem;
-  line-height: 1.8;
-  margin-bottom: 1rem;
-}
-
-.mandate-list {
-  list-style: none;
-  padding: 0;
   margin: 0;
 }
 
-.mandate-list li {
-  color: #4b5563;
-  font-size: 1rem;
+.profile-text strong {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+.mandate-grid {
+  display: block;
+}
+
+.mandate-feature-card {
+  background: white;
+  padding: 1.5rem 1.75rem;
+  border-radius: 1rem;
+  border: 1px solid #eef2f6;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+  transition: all 0.3s ease;
+}
+
+.mandate-feature-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(241, 130, 40, 0.2);
+  box-shadow: 0 15px 30px -10px rgba(6, 12, 24, 0.06);
+}
+
+.feature-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.feature-icon {
+  font-size: 1.75rem;
+}
+
+.feature-title {
+  color: var(--navy);
+  font-size: 1.45rem;
+  font-weight: 800;
+  margin: 0;
+}
+
+.feature-text {
+  color: var(--text-muted);
+  font-size: 1.1rem;
   line-height: 1.8;
+  margin: 0;
+}
+
+.feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.feature-list li {
+  color: var(--navy);
+  font-size: 0.9rem;
+  font-weight: 600;
   padding-left: 1.5rem;
   position: relative;
 }
 
-.mandate-list li::before {
-  content: "●";
-  color: var(--accent);
+.feature-list li::before {
+  content: "→";
   position: absolute;
   left: 0;
+  color: var(--accent);
+  font-weight: 800;
 }
 
-.roles-grid {
+.profile-meta-row {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  padding-top: 3rem;
+  border-top: 1px solid #e8edf4;
 }
 
-.role-card {
-  background: white;
-  padding: 1.5rem;
-  border-radius: 0.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.role-decorator {
-  width: 3rem;
-  height: 0.25rem;
-  background: var(--accent);
-  margin-bottom: 1rem;
-  border-radius: 2px;
-}
-
-.role-title {
-  color: var(--navy);
-  font-size: 1.125rem;
-  font-weight: 700;
+.meta-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--accent);
+  letter-spacing: 0.12em;
   margin-bottom: 0.5rem;
 }
 
-.role-description {
-  color: #4b5563;
-  font-size: 0.875rem;
-  line-height: 1.6;
+.meta-value {
+  font-size: 1.05rem;
+  color: var(--navy);
+  font-weight: 700;
+  margin: 0;
+  line-height: 1.4;
+}
+
+@media (max-width: 1024px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+    gap: 4rem;
+  }
+
+  .profile-visual {
+    position: relative;
+    top: 0;
+    max-width: 32rem;
+    margin: 0 auto;
+  }
+
+  .mandate-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .profile-section {
+    padding: 5rem 0;
+  }
+
+  .profile-quote {
+    font-size: 1.4rem;
+  }
+
+  .profile-hero-name {
+    font-size: 1.75rem;
+  }
+
+  .profile-meta-row {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
 }
 
 /* VISION & MISSION SECTION */
-.vision-mission-section {
-  padding: 0;
+/* ── VISION & MISSION TIMELINE ─────────────────────────────── */
+.vm-section {
+  background: #0b1628;
+  padding: 6rem 2rem;
 }
+
+.vm-inner {
+  max-width: 56rem;
+  margin: 0 auto;
+}
+
+.vm-header {
+  text-align: center;
+  margin-bottom: 4rem;
+}
+
+.vm-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+
+.vm-badge.light { color: var(--accent); }
+
+.vm-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.vm-dot.orange { background: var(--accent); }
+
+.vm-heading {
+  font-size: 2.75rem;
+  font-weight: 800;
+  color: white;
+  margin-bottom: 1.25rem;
+  line-height: 1.15;
+}
+
+.vm-vision-quote {
+  font-size: 1.125rem;
+  font-style: italic;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.7;
+  max-width: 42rem;
+  margin: 0 auto;
+}
+
+.vm-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.vm-item {
+  display: flex;
+  gap: 2rem;
+  padding: 1.75rem 0;
+  border-top: 1px solid rgba(255,255,255,0.07);
+}
+
+.vm-item-marker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 2.5rem;
+}
+
+.vm-item-num {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vm-item-line {
+  width: 1px;
+  flex: 1;
+  background: rgba(255,255,255,0.1);
+  margin-top: 0.5rem;
+}
+
+.vm-item:last-child .vm-item-line { display: none; }
+
+.vm-item-body { padding-top: 0.35rem; }
+
+.vm-item-title {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.vm-item-text {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.85);
+  line-height: 1.7;
+}
+
+/* ── BELIEFS ────────────────────────────────────────────────── */
+.beliefs-new-section {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  min-height: 28rem;
+  background: #fff;
+}
+
+.beliefs-left {
+  background: #fff;
+  padding: 5rem 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  border-right: 1px solid #e8edf4;
+}
+
+.beliefs-new-heading {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--navy);
+  line-height: 1.15;
+}
+
+.beliefs-new-intro {
+  font-size: 1rem;
+  color: var(--text);
+  line-height: 1.75;
+}
+
+.beliefs-right {
+  background: #fff;
+  padding: 4rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+}
+
+.belief-row {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.belief-row:last-child { border-bottom: none; }
+
+.belief-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+  margin-top: 0.45rem;
+}
+
+.belief-row-title {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 0.2rem;
+}
+
+.belief-row-text {
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.65;
+}
+
+@media (max-width: 768px) {
+  .beliefs-new-section { grid-template-columns: 1fr; }
+  .vm-heading { font-size: 2rem; }
+}
+
+.vision-mission-section { padding: 0; }
 
 .vision-card {
   position: relative;
@@ -368,14 +711,16 @@
 
 /* RESPONSIVE DESIGN */
 @media (max-width: 1024px) {
-  .profile-grid {
+  .profile-split {
     grid-template-columns: 1fr;
-    gap: 3rem;
   }
 
-  .profile-image-wrapper {
-    position: relative;
-    top: 0;
+  .profile-image-panel {
+    min-height: 50vh;
+  }
+
+  .profile-text-panel {
+    padding: 3rem 2rem;
   }
 
   .roles-grid {

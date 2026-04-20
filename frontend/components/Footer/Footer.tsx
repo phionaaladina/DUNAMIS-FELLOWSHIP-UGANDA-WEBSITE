@@ -58,7 +58,7 @@ export default function Footer() {
             <div className="footer-contact-icon-box">
               <FaEnvelope />
             </div>
-            <span>info@dunamisfellowshiparua-ug.org</span>
+            <span>info@dunamisfa.org</span>
           </div>
 
           <div className="footer-contact-item">
