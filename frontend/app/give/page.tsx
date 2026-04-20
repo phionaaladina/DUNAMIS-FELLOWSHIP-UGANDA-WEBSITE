@@ -54,7 +54,7 @@ export default function GivePage() {
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({ fullName: "", email: "", phone: "", amount: "", currency: "UGX" });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFormData((p) => ({ ...p, [e.target.name]: e.target.value }));
   };
 
