@@ -60,7 +60,7 @@ export default function GivePage() {
 
   const selectCategory = (cat: (typeof CATEGORIES)[0]) => {
     setSelected(cat);
-    setFormData({ fullName: "", email: "", phone: "", amount: "" });
+    setFormData({ fullName: "", email: "", phone: "", amount: "", currency: "UGX" });
     setStep("form");
   };
 
