@@ -30,7 +30,7 @@
 
 .home-section-title {
   font-size: 2.25rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--navy);
   margin-bottom: 1rem;
   letter-spacing: -0.02em;
@@ -75,7 +75,7 @@
 }
 
 .home-section-link.outline:hover {
-  background: var(--navy);
+  background: #1f2c35;
   color: white;
   border-color: var(--navy);
   box-shadow: 0 8px 24px rgba(30, 43, 52, 0.15);
@@ -139,7 +139,7 @@
 
 .home-event-card-title {
   font-size: 1.125rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--navy);
   margin-bottom: 0.375rem;
 }
@@ -165,132 +165,144 @@
   background: var(--light);
 }
 
-.home-sermons-grid {
+.home-sermons-header {
+  margin-bottom: 2rem;
+}
+
+.home-sermons-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.home-sermons-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.home-sermons-title {
+  font-size: 1.875rem;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+/* Featured grid: big left, two stacked right */
+.home-sermons-featured-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 1rem;
   margin-bottom: 2.5rem;
 }
 
-.home-sermon-card {
-  background: white;
-  border-radius: 0.75rem;
-  overflow: hidden;
-  transition: all 0.3s ease;
-  border: 1px solid var(--border);
-  text-decoration: none;
-}
-
-.home-sermon-card:hover {
-  transform: translateY(-0.25rem);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-
-.home-sermon-thumb {
-  height: 12rem;
-  background: var(--navy);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* Shared card base */
+.home-sermon-featured-card,
+.home-sermon-stack-card {
+  display: block;
   position: relative;
   overflow: hidden;
+  border-radius: 0.75rem;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.home-sermon-img {
+.home-sermon-featured-card {
+  height: 420px;
+}
+
+.home-sermons-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.home-sermon-stack-card {
+  height: 200px;
+}
+
+/* Images */
+.home-sermon-featured-img,
+.home-sermon-stack-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform 0.4s ease;
 }
 
-.home-sermon-card:hover .home-sermon-img {
-  transform: scale(1.1);
+.home-sermon-featured-card:hover .home-sermon-featured-img,
+.home-sermon-stack-card:hover .home-sermon-stack-img {
+  transform: scale(1.05);
 }
 
-.home-sermon-thumb-overlay {
+/* Dark gradient overlay */
+.home-sermon-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(to bottom, transparent 0%, rgba(15, 23, 42, 0.25) 100%);
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.72) 100%);
   z-index: 1;
 }
 
-.home-sermon-thumb svg {
-  color: rgba(255, 255, 255, 0.15);
-  position: relative;
-  z-index: 2;
-}
-
-.home-sermon-badge {
+/* Play button */
+.home-sermon-play-btn {
   position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  padding: 0.2rem 0.625rem;
-  border-radius: 0.25rem;
-  font-size: 0.625rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.home-sermon-badge.video {
-  background: var(--accent);
-  color: white;
-}
-
-.home-sermon-badge.audio {
-  background: rgba(255, 255, 255, 0.15);
-  color: white;
-}
-
-.home-sermon-play {
-  position: absolute;
-  width: 3rem;
-  height: 3rem;
-  background: var(--navy);
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 3.25rem;
+  height: 3.25rem;
+  background: white;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 1;
+  z-index: 3;
   transition: transform 0.3s ease;
-  z-index: 5;
 }
 
-.home-sermon-card:hover .home-sermon-play {
-  transform: scale(1.1);
-}
-
-.home-sermon-play svg {
-  color: white;
-  margin-left: 0.125rem;
-}
-
-.home-sermon-info {
-  padding: 1.25rem;
-}
-
-.home-sermon-series {
-  font-size: 0.75rem;
+.home-sermon-play-btn svg {
   color: var(--accent);
-  font-weight: 600;
-  margin-bottom: 0.25rem;
-  text-transform: uppercase;
-  letter-spacing: 0.025em;
+  margin-left: 3px;
 }
 
-.home-sermon-title {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--navy);
-  margin-bottom: 0.375rem;
+.home-sermon-play-btn--sm {
+  width: 2.5rem;
+  height: 2.5rem;
 }
 
-.home-sermon-meta {
-  font-size: 0.8125rem;
-  color: var(--text-light);
+.home-sermon-featured-card:hover .home-sermon-play-btn,
+.home-sermon-stack-card:hover .home-sermon-play-btn {
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
+/* Title overlay at bottom */
+.home-sermon-overlay-text {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1rem 1.25rem;
+  z-index: 2;
+}
+
+.home-sermon-overlay-text p {
+  color: white;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.home-sermon-img-placeholder {
+  background: #1f2c35;
+  display: block;
 }
 
 /* ===========================
@@ -298,7 +310,7 @@
    =========================== */
 .home-about {
   padding: 8rem 2rem;
-  background: var(--navy);
+  background: #1f2c35;
   color: white;
   position: relative;
   overflow: hidden;
@@ -338,7 +350,7 @@
 
 .home-about-title {
   font-size: 2.5rem;
-  font-weight: 800;
+  font-weight: 600;
   margin-bottom: 2rem;
   line-height: 1.1;
   color: #ffffff;
@@ -559,7 +571,7 @@
 .home-give-text h2 {
   color: white;
   font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 0.375rem;
 }
 
@@ -585,7 +597,7 @@
 }
 
 .home-give-btn:hover {
-  background: var(--navy);
+  background: #1f2c35;
   color: white;
   transform: translateY(-2px);
 }
@@ -611,9 +623,20 @@
   }
 
   .home-events-grid,
-  .home-sermons-grid,
   .home-testimonies-grid {
     grid-template-columns: 1fr;
+  }
+
+  .home-sermons-featured-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .home-sermon-featured-card {
+    height: 280px;
+  }
+
+  .home-sermon-stack-card {
+    height: 160px;
   }
 
   .home-gallery-grid {

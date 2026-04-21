@@ -6,6 +6,7 @@ import Image from 'next/image';
 import {
   MdDashboard,
   MdVideoLibrary,
+  MdCollections,
   MdEvent,
   MdArticle,
   MdFormatQuote,
@@ -16,13 +17,16 @@ import {
   MdLogout,
   MdMenu,
   MdClose,
+  MdNotifications,
 } from 'react-icons/md';
+import { apiAuthFetch } from '@/lib/api';
 import { getUser, clearAuth, isSuperAdmin, AuthUser } from '@/lib/auth';
 import styles from './dashboard.module.css';
 
 const NAV = [
   { href: '/dashboard', label: 'Overview', icon: MdDashboard },
   { href: '/dashboard/sermons', label: 'Sermons', icon: MdVideoLibrary },
+  { href: '/dashboard/gallery', label: 'Gallery', icon: MdCollections },
   { href: '/dashboard/events', label: 'Events', icon: MdEvent },
   { href: '/dashboard/blog', label: 'Blog', icon: MdArticle },
   { href: '/dashboard/testimonies', label: 'Testimonies', icon: MdFormatQuote },
@@ -36,6 +40,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [notifCount, setNotifCount] = useState(0);
 
   const isLoginPage = pathname === '/dashboard/login' || pathname === '/dashboard/login/';
 
@@ -46,8 +51,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       router.push('/dashboard/login');
     } else {
       setUser(u);
+      // Simple notification check (e.g., total pending donations)
+      apiAuthFetch<any[]>('/give/admin/')
+        .then(res => {
+          const pending = res.filter(d => d.status === 'Pending').length;
+          setNotifCount(pending);
+        })
+        .catch(() => {});
     }
-  }, [router, isLoginPage]);
+  }, [router, isLoginPage, pathname]);
 
   function handleLogout() {
     clearAuth();
@@ -102,14 +114,26 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       {sidebarOpen && <div className={styles.overlay} onClick={() => setSidebarOpen(false)} />}
       <main className={styles.main}>
         <header className={styles.topbar}>
-          <button className={styles.menuBtn} onClick={() => setSidebarOpen(true)}>
-            <MdMenu size={24} />
-          </button>
-          <h2 className={styles.pageTitle}>
-            {navItems.find((n) => n.href === pathname || pathname === n.href + '/')?.label || 'Dashboard'}
-          </h2>
-          <div className={styles.topbarUser}>
-            <span>{user.full_name || user.username}</span>
+          <div className={styles.topbarLeft}>
+            <button className={styles.menuBtn} onClick={() => setSidebarOpen(true)}>
+              <MdMenu size={24} />
+            </button>
+            <h2 className={styles.pageTitle}>
+              {navItems.find((n) => n.href === pathname || pathname === n.href + '/')?.label || 'Dashboard'}
+            </h2>
+          </div>
+          
+          <div className={styles.topbarActions}>
+            <Link href="/" className={styles.visitSiteLink} target="_blank">
+              Visit Website ↗
+            </Link>
+            <div className={styles.notifWrapper}>
+              <MdNotifications size={24} className={styles.notifIcon} onClick={() => router.push('/dashboard/donations')} />
+              {notifCount > 0 && <span className={styles.notifBadge}>{notifCount}</span>}
+            </div>
+            <div className={styles.topbarUser}>
+              <span>{user.full_name || user.username}</span>
+            </div>
           </div>
         </header>
         <div className={styles.content}>{children}</div>

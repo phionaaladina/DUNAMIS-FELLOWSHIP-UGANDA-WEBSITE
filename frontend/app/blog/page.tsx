@@ -1,15 +1,15 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
 import "./blog.css";
-import { apiFetch, apiPost } from "@/lib/api";
+import { apiFetch, apiPost, API_BASE } from "@/lib/api";
 
 interface BlogPost {
   id: number;
   title: string;
   category: string;
   excerpt: string;
+  content: string;
   author: string;
   date: string;
   read_time: string;
@@ -21,9 +21,84 @@ interface BlogPost {
 
 const CATEGORIES = ["All", "Devotionals", "Bible Study Guides", "Articles"];
 
+function truncate(text: string, max: number) {
+  if (!text) return "";
+  return text.length <= max ? text : text.slice(0, max).trimEnd() + "…";
+}
+
+function fmtShort(d: string) {
+  return new Date(d).toLocaleDateString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric" });
+}
+function fmtLong(d: string) {
+  return new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+}
+
+const DEFAULT_IMG = "/blog-bg.jpg";
+
+function resolveImg(img: string) {
+  if (!img) return DEFAULT_IMG;
+  return img.startsWith("http") ? img : `${API_BASE.replace("/api", "")}${img}`;
+}
+
+/* ── Detail view ── */
+function DevotionalDetail({ post, onBack }: { post: BlogPost; onBack: () => void }) {
+  return (
+    <div className="blog-detail-page">
+      <div className="blog-detail-container">
+        <button className="blog-detail-back" onClick={onBack}>← Back to Blog</button>
+
+        <article className="devotional-detail">
+          <h1 className="devotional-detail-title">{post.title}</h1>
+          <p className="devotional-detail-date">{fmtShort(post.date)}</p>
+          <hr className="devotional-detail-divider" />
+          <div
+            className="devotional-detail-content"
+            dangerouslySetInnerHTML={{ __html: post.content || `<p>${post.excerpt}</p>` }}
+          />
+          <p className="devotional-detail-author">- {post.author}</p>
+        </article>
+      </div>
+    </div>
+  );
+}
+
+function ArticleDetail({ post, onBack }: { post: BlogPost; onBack: () => void }) {
+  const img = resolveImg(post.image);
+  return (
+    <div className="blog-detail-page">
+      <div className="blog-detail-container">
+        <button className="blog-detail-back" onClick={onBack}>← Back to Blog</button>
+        <article className="blog-detail-article">
+          <img src={img || DEFAULT_IMG} alt={post.title} className="blog-detail-img"
+            onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_IMG; }} />
+          <div className="blog-detail-meta-top">
+            <span className="blog-detail-category">{post.category}</span>
+            <span className="blog-detail-date">{fmtShort(post.date)}</span>
+            {post.read_time && <span className="blog-detail-readtime">{post.read_time}</span>}
+          </div>
+          <h1 className="blog-detail-title">{post.title}</h1>
+          <p className="blog-detail-author">By {post.author}</p>
+          <hr className="devotional-detail-divider" />
+          <div
+            className="blog-detail-content"
+            dangerouslySetInnerHTML={{ __html: post.content || `<p>${post.excerpt}</p>` }}
+          />
+          {post.is_downloadable && post.pdf_url && (
+            <a href={post.pdf_url} target="_blank" rel="noopener noreferrer" className="blog-detail-download">
+              Download PDF
+            </a>
+          )}
+        </article>
+      </div>
+    </div>
+  );
+}
+
+/* ── Main page ── */
 export default function BlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [activeCategory, setActiveCategory] = useState("All");
+  const [selected, setSelected] = useState<BlogPost | null>(null);
   const [subEmail, setSubEmail] = useState("");
   const [subMsg, setSubMsg] = useState("");
 
@@ -32,7 +107,6 @@ export default function BlogPage() {
   }, []);
 
   const filteredPosts = activeCategory === "All" ? posts : posts.filter((p) => p.category === activeCategory);
-  const featuredPost = posts.find((p) => p.is_featured);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -40,59 +114,30 @@ export default function BlogPage() {
       const res = await apiPost<{ message: string }>("/subscribe/", { email: subEmail });
       setSubMsg(res.message);
       setSubEmail("");
-    } catch (err: any) {
+    } catch {
       setSubMsg("Something went wrong. Please try again.");
     }
   };
 
-  const fmtDate = (d: string) =>
-    new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  /* Show detail view */
+  if (selected) {
+    const onBack = () => { setSelected(null); window.scrollTo(0, 0); };
+    return selected.category === "Devotionals"
+      ? <DevotionalDetail post={selected} onBack={onBack} />
+      : <ArticleDetail post={selected} onBack={onBack} />;
+  }
 
   return (
     <div className="blog-page">
-      {/* Hero Section */}
+      {/* Hero */}
       <section className="blog-hero">
-        <div className="blog-hero-overlay"></div>
+        <div className="blog-hero-overlay" />
         <div className="blog-hero-content">
-          <h1 className="blog-title">
-            Grow In The Word
-          </h1>
+          <h1 className="blog-title">Grow In The Word</h1>
           <p className="blog-subtitle">Spiritual resources and devotionals to deepen your walk with God.</p>
         </div>
       </section>
 
-      {/* Featured Post */}
-      {featuredPost && (
-        <section className="blog-featured">
-          <div className="blog-container">
-            <div className="featured-card">
-              <div className="featured-image">
-                <img src={featuredPost.image} alt={featuredPost.title} />
-                <span className="featured-badge">Featured</span>
-              </div>
-              <div className="featured-content">
-                <span className="featured-category">
-                  {featuredPost.category}
-                </span>
-                <h2 className="featured-title">{featuredPost.title}</h2>
-                <p className="featured-excerpt">{featuredPost.excerpt}</p>
-                <div className="featured-meta">
-                  <span className="featured-author">{featuredPost.author}</span>
-                  <span className="featured-separator">|</span>
-                  <span className="featured-date">{featuredPost.date}</span>
-                  <span className="featured-separator">|</span>
-                  <span className="featured-readtime">
-                    {featuredPost.read_time}
-                  </span>
-                </div>
-                <button className="featured-read-btn">Read Devotional</button>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Posts Grid */}
       <section className="blog-posts">
         <div className="blog-container">
           {/* Filters */}
@@ -101,9 +146,7 @@ export default function BlogPage() {
               {CATEGORIES.map((cat) => (
                 <button
                   key={cat}
-                  className={`blog-filter-tab ${
-                    activeCategory === cat ? "active" : ""
-                  }`}
+                  className={`blog-filter-tab ${activeCategory === cat ? "active" : ""}`}
                   onClick={() => setActiveCategory(cat)}
                 >
                   {cat}
@@ -112,78 +155,71 @@ export default function BlogPage() {
             </div>
           </div>
 
-          {/* Grid */}
-          <div className="blog-grid">
-            {filteredPosts.map((post) => (
-              <article key={post.id} className="blog-card">
-                <div className="blog-card-image">
-                  <img src={post.image} alt={post.title} />
-                  <span className="blog-card-category">{post.category}</span>
-                </div>
-                <div className="blog-card-content">
-                  <h3 className="blog-card-title">{post.title}</h3>
-                  <p className="blog-card-excerpt">{post.excerpt}</p>
-                  <div className="blog-card-meta">
-                    <span>{post.author}</span>
-                    <span>{fmtDate(post.date)}</span>
+          {/* Devotionals — Wix-style feed */}
+          {activeCategory === "Devotionals" ? (
+            <div className="dlist-feed">
+              {filteredPosts.map((post) => (
+                <button
+                  key={post.id}
+                  className="dlist-card"
+                  onClick={() => { setSelected(post); window.scrollTo(0, 0); }}
+                >
+                  <span className="dlist-cat">{post.category}</span>
+                  <h2 className="dlist-title">{post.title}</h2>
+                  <p className="dlist-excerpt">{truncate(post.excerpt, 180)}</p>
+                  <div className="dlist-meta">
+                    <span className="dlist-author">{post.author}</span>
+                    <span className="dlist-dot">·</span>
+                    <span className="dlist-date">{fmtLong(post.date)}</span>
+                    {post.read_time && <><span className="dlist-dot">·</span><span className="dlist-readtime">{post.read_time}</span></>}
                   </div>
-                  <div className="blog-card-actions">
-                    <button className="blog-card-read">Read More</button>
-                    {post.is_downloadable && (
-                      <button className="blog-card-download">
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                        >
-                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                          <polyline points="7 10 12 15 17 10" />
-                          <line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Download PDF
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          {/* Load More */}
-          <div className="blog-load-more">
-            <button className="blog-load-more-btn">Load More Posts</button>
-          </div>
+                </button>
+              ))}
+              {filteredPosts.length === 0 && <p className="blog-empty">No devotionals yet.</p>}
+            </div>
+          ) : (
+            /* Card grid for other categories */
+            <div className="blog-grid">
+              {filteredPosts.map((post) => {
+                const img = resolveImg(post.image);
+                return (
+                  <button key={post.id} className="blog-card" onClick={() => { setSelected(post); window.scrollTo(0, 0); }}>
+                    <div className="blog-card-image">
+                      <img
+                        src={img}
+                        alt={post.title}
+                        onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_IMG; }}
+                      />
+                      <span className="blog-card-category">{post.category}</span>
+                    </div>
+                    <div className="blog-card-content">
+                      <p className="blog-card-meta-top">{fmtLong(post.date)}{post.read_time ? ` · ${post.read_time}` : ""}</p>
+                      <h3 className="blog-card-title">{post.title}</h3>
+                      <p className="blog-card-excerpt">{post.excerpt}</p>
+                      <p className="blog-card-meta">{post.author}</p>
+                    </div>
+                  </button>
+                );
+              })}
+              {filteredPosts.length === 0 && <p className="blog-empty">No posts in this category yet.</p>}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* Subscribe CTA */}
+      {/* Subscribe */}
       <section className="blog-subscribe">
         <div className="blog-container">
           <div className="subscribe-card">
             <div className="subscribe-content">
-              <h2 className="subscribe-title">
-                Never Miss A Devotional
-              </h2>
-              <p className="subscribe-text">
-                Get weekly devotionals and Bible study guides delivered to your
-                inbox. Stay rooted in the Word.
-              </p>
+              <h2 className="subscribe-title">Never Miss A Devotional</h2>
+              <p className="subscribe-text">Get weekly devotionals and Bible study guides delivered to your inbox. Stay rooted in the Word.</p>
             </div>
             <form className="subscribe-form" onSubmit={handleSubscribe}>
-              <input
-                type="email"
-                placeholder="Enter your email address"
-                className="subscribe-input"
-                value={subEmail}
-                onChange={(e) => setSubEmail(e.target.value)}
-                required
-              />
+              <input type="email" placeholder="Enter your email address" className="subscribe-input" value={subEmail} onChange={(e) => setSubEmail(e.target.value)} required />
               <button type="submit" className="subscribe-btn">Subscribe</button>
             </form>
-            {subMsg && <p style={{ marginTop: '1rem', color: 'var(--accent)' }}>{subMsg}</p>}
+            {subMsg && <p style={{ marginTop: "1rem", color: "var(--accent)" }}>{subMsg}</p>}
           </div>
         </div>
       </section>

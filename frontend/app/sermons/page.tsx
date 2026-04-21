@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import "./sermons.css";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, API_BASE } from "@/lib/api";
 
 interface Sermon {
   id: number;
@@ -14,6 +14,8 @@ interface Sermon {
   date: string;
   image: string;
   media_url: string;
+  media_file: string | null;
+  file_url: string | null;
 }
 
 interface SermonSeries {
@@ -26,6 +28,24 @@ interface SermonSeries {
 
 type ViewMode = "all" | "video" | "audio" | "series";
 
+function getYouTubeEmbedUrl(url: string): string | null {
+  const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s?]+)/);
+  if (match) return `https://www.youtube.com/embed/${match[1]}?autoplay=1`;
+  if (url.includes("youtube.com/embed/")) return url;
+  return null;
+}
+
+function getPlayUrl(sermon: Sermon): string | null {
+  if (sermon.type === "audio") return sermon.file_url || sermon.media_url || null;
+  return sermon.media_url || null;
+}
+
+function getDownloadUrl(sermon: Sermon): string | null {
+  if (sermon.type !== "audio") return null;
+  if (sermon.file_url) return `${API_BASE}/sermons/${sermon.id}/download/`;
+  return null;
+}
+
 export default function SermonsPage() {
   const [sermonSeries, setSermonSeries] = useState<SermonSeries[]>([]);
   const [allSermons, setAllSermons] = useState<(Sermon & { series_name: string })[]>([]);
@@ -33,6 +53,8 @@ export default function SermonsPage() {
   const [activeFilter, setActiveFilter] = useState<ViewMode>("all");
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedSeries, setExpandedSeries] = useState<number | null>(null);
+  const [activeSermon, setActiveSermon] = useState<(Sermon & { series_name: string }) | null>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     apiFetch<SermonSeries[]>("/sermons/series/")
@@ -55,6 +77,37 @@ export default function SermonsPage() {
 
   const fmtDate = (d: string) =>
     new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+  function openPlayer(sermon: Sermon & { series_name: string }) {
+    setActiveSermon(sermon);
+  }
+
+  function closePlayer() {
+    setActiveSermon(null);
+  }
+
+  function renderPlayer(sermon: Sermon) {
+    const url = getPlayUrl(sermon);
+    if (!url) return <p className="player-no-media">No media available for this sermon.</p>;
+
+    if (sermon.type === "video") {
+      const embedUrl = getYouTubeEmbedUrl(url);
+      if (embedUrl) {
+        return (
+          <iframe
+            className="player-iframe"
+            src={embedUrl}
+            title={sermon.title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowFullScreen
+          />
+        );
+      }
+      return <video className="player-video" src={url} controls autoPlay />;
+    }
+
+    return <audio ref={audioRef} className="player-audio" src={url} controls autoPlay />;
+  }
 
   return (
     <div className="sermons-page">
@@ -118,14 +171,16 @@ export default function SermonsPage() {
                             <span className="series-sermon-meta">{sermon.speaker} &bull; {fmtDate(sermon.date)}</span>
                           </div>
                           <div className="series-sermon-actions">
-                            <button className="series-play-btn">
+                            <button className="series-play-btn" onClick={() => openPlayer({ ...sermon, series_name: series.title })}>
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>
                             </button>
-                            <button className="series-download-btn">
-                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-                              </svg>
-                            </button>
+                            {sermon.type === "audio" && sermon.file_url && (
+                              <a href={`${API_BASE}/sermons/${sermon.id}/download/`} className="series-download-btn" title="Download">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+                                </svg>
+                              </a>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -138,9 +193,17 @@ export default function SermonsPage() {
             <div className="sermons-grid">
               {filteredSermons.map((sermon) => (
                 <div key={sermon.id} className="sermon-card">
-                  <div className="sermon-thumbnail">
+                  <div className="sermon-thumbnail" onClick={() => openPlayer(sermon)} style={{ cursor: "pointer" }}>
                     <div className="sermon-thumbnail-bg">
-                      <img src={sermon.image} alt={sermon.title} className="sermon-thumb-img" />
+                      {sermon.image
+                        ? <img src={sermon.image} alt={sermon.title} className="sermon-thumb-img" />
+                        : <div className="sermon-thumb-placeholder">
+                            {sermon.type === "video"
+                              ? <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5"><rect x="2" y="7" width="15" height="10" rx="1"/><path d="m17 8 5-2v12l-5-2"/></svg>
+                              : <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                            }
+                          </div>
+                      }
                       <div className="sermon-thumb-overlay"></div>
                     </div>
                     <span className={`media-badge ${sermon.type}`}>{sermon.type.toUpperCase()}</span>
@@ -167,12 +230,24 @@ export default function SermonsPage() {
                         {fmtDate(sermon.date)}
                       </span>
                     </div>
-                    <button className={`download-btn ${sermon.type === "audio" ? "audio-btn" : ""}`}>
-                      <svg className="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-                      </svg>
-                      Download
-                    </button>
+                    {sermon.type === "audio" && sermon.file_url ? (
+                      <a
+                        href={`${API_BASE}/sermons/${sermon.id}/download/`}
+                        className="download-btn audio-btn"
+                      >
+                        <svg className="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+                        </svg>
+                        Download Audio
+                      </a>
+                    ) : (
+                      <button className="download-btn" onClick={() => openPlayer(sermon)}>
+                        <svg viewBox="0 0 24 24" fill="currentColor" className="download-icon" style={{ width: "1.125rem", height: "1.125rem" }}>
+                          <polygon points="5 3 19 12 5 21 5 3" />
+                        </svg>
+                        {sermon.type === "video" ? "Watch Now" : "Listen Now"}
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -181,6 +256,37 @@ export default function SermonsPage() {
           )}
         </div>
       </section>
+
+      {/* Media Player Modal */}
+      {activeSermon && (
+        <div className="player-modal-overlay" onClick={closePlayer}>
+          <div className="player-modal" onClick={(e) => e.stopPropagation()}>
+            <button className="player-close" onClick={closePlayer} aria-label="Close">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+            <div className="player-header">
+              <span className={`player-type-badge ${activeSermon.type}`}>{activeSermon.type.toUpperCase()}</span>
+              <h2 className="player-title">{activeSermon.title}</h2>
+              <p className="player-meta">{activeSermon.speaker} &bull; {fmtDate(activeSermon.date)} &bull; {activeSermon.series_name}</p>
+            </div>
+            <div className="player-wrapper">
+              {renderPlayer(activeSermon)}
+            </div>
+            {getDownloadUrl(activeSermon) && (
+              <div className="player-footer">
+                <a href={getDownloadUrl(activeSermon)!} className="player-download-btn">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  Download Audio
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

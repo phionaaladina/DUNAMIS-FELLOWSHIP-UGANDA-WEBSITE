@@ -21,7 +21,7 @@ export default function Footer() {
         {/* About */}
         <div className="footer-col">
           <img
-            src="/logo1.jpeg"
+            src="/logo3.jpeg"
             alt="Dunamis Fellowship Logo"
             className="footer-logo"
           />

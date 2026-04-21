@@ -24,8 +24,7 @@
   right: 0;
   bottom: 0;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(6,12,20,0.38) 0%, rgba(6,12,20,0.25) 70%, transparent 100%),
-    linear-gradient(180deg, rgba(6,12,20,0.38) 0%, rgba(6,12,20,0.10) 100%);
+    linear-gradient(180deg, rgba(10, 18, 40, 0.72) 0%, rgba(10, 18, 40, 0.55) 100%);
 }
 
 .ministries-hero-content {
@@ -37,7 +36,7 @@
 
 .ministries-label {
   color: #F1A030;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
   font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.2em;
@@ -49,7 +48,7 @@
 
 .ministries-title {
   color: #ffffff;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
   font-size: clamp(1.8rem, 3.5vw, 2.4rem);
   font-weight: 800;
   margin-bottom: 1rem;
@@ -94,7 +93,7 @@
 .ministries-section-title {
   color: var(--navy);
   font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 1.25rem;
 }
 
@@ -126,7 +125,7 @@
 
 .fellowship-description {
   color: #4b5563;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   line-height: 1.8;
   margin-bottom: 2rem;
 }
@@ -178,7 +177,7 @@
 .fellowship-detail-card h4 {
   color: var(--navy);
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 0.25rem;
@@ -292,13 +291,13 @@
 .program-card-title {
   color: var(--navy);
   font-size: 1.375rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 1rem;
 }
 
 .program-card-text {
   color: var(--text-muted);
-  font-size: 0.9375rem;
+  font-size: 1.125rem;
   line-height: 1.7;
   margin-bottom: 1.5rem;
 }
@@ -345,13 +344,13 @@
 .outreach-title {
   color: white;
   font-size: 2.5rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 1.5rem;
 }
 
 .outreach-text {
   color: #d1d5db;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
   line-height: 1.8;
   margin-bottom: 2rem;
 }
@@ -417,7 +416,7 @@
 .ministries-cta-title {
   color: var(--navy);
   font-size: 2.25rem;
-  font-weight: 800;
+  font-weight: 600;
   margin-bottom: 1.5rem;
   letter-spacing: -0.02em;
 }
@@ -470,7 +469,7 @@
 }
 
 .ministries-cta-btn.secondary {
-  background: var(--navy);
+  background: #1f2c35;
   color: white;
 }
 

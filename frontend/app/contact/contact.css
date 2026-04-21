@@ -15,7 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--navy);
+  background-color: #1f2c35;
 }
 
 .contact-hero-overlay {
@@ -25,8 +25,7 @@
   right: 0;
   bottom: 0;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 45%, rgba(6,12,20,0.38) 0%, rgba(6,12,20,0.25) 70%, transparent 100%),
-    linear-gradient(180deg, rgba(6,12,20,0.38) 0%, rgba(6,12,20,0.10) 100%);
+    linear-gradient(180deg, rgba(10, 18, 40, 0.72) 0%, rgba(10, 18, 40, 0.55) 100%);
 }
 
 .contact-hero-content {
@@ -38,7 +37,7 @@
 
 .contact-label {
   color: #F1A030;
-  font-family: 'Montserrat', sans-serif;
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
   font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.2em;
@@ -50,7 +49,7 @@
 
 .contact-title {
   color: #ffffff;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
   font-size: clamp(1.8rem, 3.5vw, 2.4rem);
   font-weight: 800;
   margin-bottom: 1rem;
@@ -101,7 +100,7 @@
 .contact-info-title {
   color: var(--navy);
   font-size: 1.75rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .contact-info-text {
@@ -146,7 +145,7 @@
 .contact-detail-label {
   color: var(--navy);
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 0.25rem;
 }
 
@@ -168,7 +167,7 @@
 .contact-fellowship-title {
   color: var(--navy);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 0.5rem;
 }
 
@@ -196,7 +195,7 @@
 .contact-form-title {
   color: var(--navy);
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 2rem;
 }
 
@@ -299,7 +298,7 @@
 .contact-success-title {
   color: var(--navy);
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 600;
   margin-bottom: 1rem;
 }
 
@@ -313,7 +312,7 @@
 
 .contact-success-btn {
   padding: 1rem 2rem;
-  background: var(--navy);
+  background: #1f2c35;
   color: white;
   border: none;
   border-radius: 0.75rem;
@@ -351,7 +350,7 @@
 .contact-cta-title {
   color: var(--navy);
   font-size: 2.5rem;
-  font-weight: 800;
+  font-weight: 600;
   margin-bottom: 1.5rem;
   letter-spacing: -0.02em;
 }
@@ -398,7 +397,7 @@
 }
 
 .contact-cta-btn.secondary:hover {
-  background: var(--navy);
+  background: #1f2c35;
   color: white;
   transform: translateY(-2px);
 }

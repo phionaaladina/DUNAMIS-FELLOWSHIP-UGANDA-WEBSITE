@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { apiFetch } from "@/lib/api";
 
 interface EventData {
@@ -30,14 +31,20 @@ export default function UpcomingEvents() {
   return (
     <section className="home-events">
       <div className="home-section-container">
-        <div className="home-section-header">
+        <motion.div
+          className="home-section-header"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+        >
           <span className="home-section-badge">Upcoming Events</span>
           <h2 className="home-section-title">Don&apos;t Miss Out</h2>
           <p className="home-section-subtitle">
             Join us for powerful gatherings, conferences, and fellowship moments
             that will strengthen your faith.
           </p>
-        </div>
+        </motion.div>
 
         <div className="home-events-grid">
           {loading ? (
@@ -49,15 +56,22 @@ export default function UpcomingEvents() {
               No upcoming events at the moment.
             </p>
           ) : (
-            events.map((event) => (
-              <div key={event.id} className="home-event-card">
+            events.map((event, i) => (
+              <motion.div
+                key={event.id}
+                className="home-event-card"
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: i * 0.15 }}
+                viewport={{ once: true }}
+              >
                 <span className={`home-event-type ${event.type}`}>
                   {event.type_label}
                 </span>
                 <h3 className="home-event-card-title">{event.title}</h3>
                 <p className="home-event-card-date">{event.date_text}</p>
                 <p className="home-event-card-text">{event.description}</p>
-              </div>
+              </motion.div>
             ))
           )}
         </div>

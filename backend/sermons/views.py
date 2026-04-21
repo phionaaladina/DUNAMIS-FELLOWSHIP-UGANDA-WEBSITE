@@ -1,8 +1,17 @@
-from rest_framework import generics
+import os
+from django.http import FileResponse
+from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 from .models import SermonSeries, Sermon
 from .serializers import SermonSeriesSerializer, SermonSerializer
 from users.permissions import IsAdminOrAbove
+
+
+def _with_request(view, serializer_class):
+    """Pass request into serializer context so file_url builds absolute URLs."""
+    return {'request': view.request}
 
 
 # --- Public ---
@@ -10,6 +19,9 @@ from users.permissions import IsAdminOrAbove
 class SermonSeriesListView(generics.ListAPIView):
     queryset = SermonSeries.objects.prefetch_related('sermons').all()
     serializer_class = SermonSeriesSerializer
+
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), 'request': self.request}
 
 
 class SermonListView(generics.ListAPIView):
@@ -22,6 +34,24 @@ class SermonListView(generics.ListAPIView):
             qs = qs.filter(type=media_type)
         return qs
 
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), 'request': self.request}
+
+
+class SermonDownloadView(APIView):
+    def get(self, request, pk):
+        try:
+            sermon = Sermon.objects.get(pk=pk)
+        except Sermon.DoesNotExist:
+            return Response({'detail': 'Not found'}, status=status.HTTP_404_NOT_FOUND)
+
+        if not sermon.media_file:
+            return Response({'detail': 'No audio file available for download'}, status=status.HTTP_404_NOT_FOUND)
+
+        file_path = sermon.media_file.path
+        filename = os.path.basename(file_path)
+        return FileResponse(open(file_path, 'rb'), as_attachment=True, filename=filename)
+
 
 # --- Admin CRUD ---
 
@@ -30,11 +60,17 @@ class AdminSermonSeriesListCreateView(generics.ListCreateAPIView):
     serializer_class = SermonSeriesSerializer
     permission_classes = [IsAuthenticated, IsAdminOrAbove]
 
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), 'request': self.request}
+
 
 class AdminSermonSeriesDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = SermonSeries.objects.all()
     serializer_class = SermonSeriesSerializer
     permission_classes = [IsAuthenticated, IsAdminOrAbove]
+
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), 'request': self.request}
 
 
 class AdminSermonListCreateView(generics.ListCreateAPIView):
@@ -42,8 +78,14 @@ class AdminSermonListCreateView(generics.ListCreateAPIView):
     serializer_class = SermonSerializer
     permission_classes = [IsAuthenticated, IsAdminOrAbove]
 
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), 'request': self.request}
+
 
 class AdminSermonDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Sermon.objects.all()
     serializer_class = SermonSerializer
     permission_classes = [IsAuthenticated, IsAdminOrAbove]
+
+    def get_serializer_context(self):
+        return {**super().get_serializer_context(), 'request': self.request}

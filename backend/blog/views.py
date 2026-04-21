@@ -16,6 +16,11 @@ class BlogPostListView(generics.ListAPIView):
         return qs
 
 
+class BlogPostDetailView(generics.RetrieveAPIView):
+    queryset = BlogPost.objects.all()
+    serializer_class = BlogPostSerializer
+
+
 class AdminBlogListCreateView(generics.ListCreateAPIView):
     queryset = BlogPost.objects.all()
     serializer_class = BlogPostSerializer

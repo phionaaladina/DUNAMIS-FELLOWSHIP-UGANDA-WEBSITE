@@ -2,13 +2,15 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import "./Hero.css";
 
 const slides = [
   { image: "/home1.JPG",         position: "center center" },
-  { image: "/vb.jpg",   position: "right top" },
+  { image: "/VisionBearer31.png",   position: "90% center" },
   { image: "/eagle1.jpeg",          position: "center center" },
   { image: "/eagle2.jpeg",          position: "center center" },
+  { image: "/vb41.png",            position: "125% center" },
 ];
 
 export default function Hero() {
@@ -22,6 +24,7 @@ export default function Hero() {
 
   const slideThemes: Record<number, string> = {
     1: 'hero--vision',
+    4: 'hero--vision',
   };
 
   return (
@@ -30,29 +33,56 @@ export default function Hero() {
       {slides.map((slide, index) => (
         <div
           key={index}
-          className={`hero-slide ${index === current ? "active" : ""}`}
+          className={`hero-slide ${index === current ? "active" : ""} ${index === 1 || index === 4 ? "hero--vision" : ""}`}
           style={{ backgroundImage: `url('${slide.image}')`, backgroundPosition: slide.position }}
-        />
+        >
+          {index === 4 && <div className="hero-slide-edge-fade" />}
+        </div>
       ))}
 
       <div className="hero-overlay" />
 
-      <div className="hero-content">
-        <p className="hero-label">
+      <motion.div
+        className="hero-content"
+        initial={{ opacity: 0, y: 40 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+      >
+        {/* <motion.p
+          className="hero-label"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.2 }}
+        >
           Dunamis Fellowship Arua – Uganda
-        </p>
+        </motion.p> */}
 
-        <h1 className="hero-title">
+        <motion.h1
+          className="hero-title"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.4 }}
+        >
           Walking in the Power <span className="title-highlight">of God</span>
-        </h1>
+        </motion.h1>
 
-        <p className="hero-description">
+        <motion.p
+          className="hero-description"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.6 }}
+        >
           A spirit-filled, word-driven ministry raising empowered disciples who
           walk in God&apos;s power and reflect the glory of Jesus Christ across
           the nations.
-        </p>
+        </motion.p>
 
-        <div className="hero-cta">
+        <motion.div
+          className="hero-cta"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.8 }}
+        >
           <Link href="/about" className="hero-btn hero-btn-primary">
             Discover Our Vision
           </Link>
@@ -68,9 +98,9 @@ export default function Hero() {
             </svg>
             Watch Sermons
           </Link>
-        </div>
+        </motion.div>
 
-      </div>
+      </motion.div>
     </section>
   );
 }

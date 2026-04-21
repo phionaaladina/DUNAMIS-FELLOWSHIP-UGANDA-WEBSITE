@@ -2,7 +2,7 @@
   width: 100%;
   height: 100vh;
   padding: 0 2rem;
-  background: #0f2952;
+  background: #0f172a; /* Navbar Navy */
   position: relative;
   display: flex;
   align-items: center;
@@ -29,13 +29,13 @@
 .give-left-col {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .give-text-content { color: white; }
 
 .give-main-title {
-  font-size: 1.75rem;
+  font-size: 2.5rem; /* Increased for better presence */
   font-weight: 800;
   color: white;
   margin-bottom: 0.5rem;
@@ -43,28 +43,36 @@
 }
 
 .give-intro {
-  font-size: 0.975rem;
-  font-weight: 500;
-  color: rgba(255,255,255,0.85);
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: #ffffff; /* Forced to white for legibility */
   margin-bottom: 0.75rem;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .give-warning-box {
-  background: rgba(255, 255, 255, 0.12);
-  border-left: 4px solid white;
-  padding: 0.75rem 1rem;
-  font-size: 0.875rem;
-  color: white;
-  font-weight: 600;
-  line-height: 1.5;
-  border-radius: 0 0.4rem 0.4rem 0;
+  background: rgba(255, 255, 255, 0.08); /* Slightly subtler */
+  border-left: 4px solid var(--accent); /* Changed to accent for better visual tie-in */
+  padding: 1rem 1.25rem;
+  border-radius: 0.25rem;
 }
 
-.give-letter { font-size: 0.9375rem; line-height: 1.65; color: rgba(255,255,255,0.8); }
-.give-letter p { margin-bottom: 0.5rem; }
-.give-letter ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 0.75rem; }
-.give-letter li { margin-bottom: 0.35rem; }
+.give-warning-box p {
+  color: white; /* Forced for absolute legibility */
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.give-letter { 
+  font-size: 1.05rem; 
+  line-height: 1.7; 
+  color: #ffffff; 
+}
+.give-letter p { color: #ffffff; margin-bottom: 0.75rem; }
+.give-letter ul { color: #ffffff; list-style: disc; padding-left: 1.5rem; margin-bottom: 1rem; }
+.give-letter li { color: #ffffff; margin-bottom: 0.5rem; }
 
 /* RIGHT CARD */
 .give-right-col {
@@ -278,7 +286,7 @@
 
 .give-acct-number {
   font-size: 1.25rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--accent);
   letter-spacing: 0.04em;
   margin-bottom: 0.4rem;

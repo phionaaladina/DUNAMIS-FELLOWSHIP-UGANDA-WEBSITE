@@ -10,12 +10,12 @@
   align-items: center;
   padding: 0 6vw;
   overflow: hidden;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
 }
 
 /* ===========================
    SLIDESHOW BACKGROUND + KEN BURNS
-   =========================== */
+   ==================== ======= */
 .hero-slide {
   position: absolute;
   inset: -5%;
@@ -27,11 +27,102 @@
   transform: scale(1.05);
 }
 
-.hero-slide:nth-child(2) {
+.hero--vision {
+  background-color: #111b27 !important; /* Rich Dark Navy */
+}
+
+.hero-slide.hero--vision {
   background-size: auto 100%;
-  background-position: right top;
+  background-position: 90% center; 
   background-repeat: no-repeat;
-  background-color: #3a3a3c;
+  filter: drop-shadow(-20px 10px 40px rgba(0, 0, 0, 0.4));
+}
+
+/* Standardized Atmospheric Wash: Stronger tint on 'top' of the subject */
+.hero-slide.hero--vision::after {
+  content: '';
+  position: absolute;
+  inset: -5%; /* Slightly larger to ensure coverage */
+  background: linear-gradient(
+    115deg,
+    #111b27 20%,
+    rgba(17, 27, 39, 0.6) 45%,
+    rgba(17, 27, 39, 0.2) 65%,
+    transparent 90%
+  );
+  z-index: 5; /* Ensure it's above the image but below content */
+}
+
+.hero-slide.hero--vision {
+  /* Soft Mask: Dissolves the edges of the portrait into the navy background */
+  -webkit-mask-image: radial-gradient(
+    circle at 90% 50%, 
+    black 0%, 
+    black 45%, 
+    rgba(0,0,0,0.8) 65%,
+    transparent 90%
+  );
+  mask-image: radial-gradient(
+    circle at 90% 50%, 
+    black 0%, 
+    black 45%, 
+    rgba(0,0,0,0.8) 65%,
+    transparent 90%
+  );
+}
+
+/* Atmospheric depth: A subtle glow behind the subject to tie them into the scene */
+.hero--vision::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 15%;
+  transform: translate(50%, -50%);
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(
+    circle, 
+    rgba(51, 144, 255, 0.08) 0%, 
+    rgba(17, 27, 39, 0) 70%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero--vision .hero-overlay {
+  background: linear-gradient(
+    to right,
+    rgba(17, 27, 39, 1) 0%,
+    rgba(17, 27, 39, 0.9) 30%,
+    rgba(17, 27, 39, 0.2) 60%,
+    rgba(17, 27, 39, 0) 100%
+  );
+}
+.hero--vision::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 20%;
+  transform: translate(-50%, -50%);
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(
+    circle,
+    rgba(241, 160, 48, 0.12) 0%,
+    rgba(241, 160, 48, 0.05) 30%,
+    transparent 70%
+  );
+  z-index: 1; /* Above the section background, below content */
+  pointer-events: none;
+}
+
+/* vb41: solid navy overlay on top of the image to blend rough edges */
+.hero-slide-edge-fade {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: rgba(17, 27, 39, 0.75);
 }
 
 .hero-slide.active {
@@ -59,38 +150,26 @@
 .hero-overlay {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
-      105deg,
-      rgba(4, 9, 20, 0.78) 0%,
-      rgba(4, 9, 20, 0.68) 32%,
-      rgba(4, 9, 20, 0.35) 60%,
-      rgba(4, 9, 20, 0.10) 100%
-    ),
-    /* Brand blue wash behind text area */
-    radial-gradient(
-      ellipse 52% 90% at 18% 50%,
-      rgba(8, 18, 65, 0.82) 0%,
-      rgba(8, 18, 65, 0.50) 45%,
-      transparent 100%
-    ),
-    radial-gradient(
-      circle at 15% 75%,
-      rgba(241, 160, 48, 0.10) 0%,
-      transparent 55%
-    );
+  background: linear-gradient(
+    90deg,
+    rgba(31, 44, 53, 1.0) 0%,
+    rgba(31, 44, 53, 0.95) 40%,
+    rgba(31, 44, 53, 0.55) 65%,
+    transparent 85%
+  );
   z-index: 1;
 }
 
-/* Vision Bearer — studio gray matches */
+/* Vision Bearer — matches navbar color */
 .hero--vision .hero-overlay {
-  background: 
+  background:
+    /* Layer 1: Standard contrast overlay for readability */
     linear-gradient(
       105deg,
-      rgba(45, 45, 48, 0.92) 0%,
-      rgba(35, 35, 38, 0.88) 32%,
-      rgba(20, 20, 24, 0.45) 60%,
-      rgba(10, 10, 14, 0.15) 100%
+      rgba(17, 27, 39, 0.95) 0%,
+      rgba(17, 27, 39, 0.8) 35%,
+      rgba(17, 27, 39, 0.3) 70%,
+      rgba(17, 27, 39, 0.1) 100%
     );
   transition: background 1.5s ease;
 }
@@ -103,13 +182,14 @@
   z-index: 3;
   max-width: 40rem;
   text-align: left;
+  margin-bottom: 8vh;
 }
 
 /* Label */
 .hero-label {
-  color: #F1A030;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.78rem;
+  color: #ffffff;
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
+  font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: 0.25em;
   text-transform: uppercase;
@@ -133,9 +213,9 @@
 
 /* Main Title */
 .hero-title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(1.9rem, 2.8vw, 3rem);
-  font-weight: 900;
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.2rem, 3.2vw, 3.2rem);
+  font-weight: 700;
   color: #ffffff;
   margin: 0 0 1.5rem 0;
   line-height: 1.08;
@@ -158,8 +238,8 @@
 
 /* Mission Statement */
 .hero-description {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  font-family: var(--font-body), 'Nunito', sans-serif;
+  font-size: clamp(1.15rem, 1.5vw, 1.35rem);
   line-height: 1.75;
   color: rgba(255, 255, 255, 0.88);
   max-width: 36rem;
@@ -183,10 +263,10 @@
 }
 
 .hero-btn {
-  padding: 0.85rem 2rem;
-  font-size: 0.9rem;
+  padding: 0.95rem 2.2rem;
+  font-size: 1.05rem;
   font-weight: 600;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
   border-radius: 2rem;
   text-decoration: none;
   transition: all 0.3s ease;
@@ -286,9 +366,9 @@
   .hero-overlay {
     background: linear-gradient(
       180deg,
-      rgba(4, 9, 20, 0.4) 0%,
-      rgba(4, 9, 20, 0.85) 55%,
-      rgba(4, 9, 20, 0.95) 100%
+      rgba(31, 44, 53, 0.4) 0%,
+      rgba(31, 44, 53, 0.85) 55%,
+      rgba(31, 44, 53, 0.95) 100%
     );
   }
 
@@ -302,7 +382,7 @@
   }
 
   .hero-description {
-    font-size: 1rem;
+    font-size: 1.125rem;
   }
 
   .hero-cta {

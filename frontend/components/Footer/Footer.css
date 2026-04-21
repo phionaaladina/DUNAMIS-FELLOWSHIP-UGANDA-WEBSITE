@@ -1,5 +1,5 @@
 .footer {
-  background: var(--navy);
+  background: #1f2c35;
   color: white;
   padding: 4rem 2.5rem 1.5rem;
 }
@@ -48,9 +48,10 @@
 
 /* Logo */
 .footer-logo {
-  width: 120px;
+  width: 160px;
   margin-bottom: 1rem;
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
+  background-color: #1f2c35;
 }
 
 /* Contact Items */

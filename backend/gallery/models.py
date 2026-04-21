@@ -5,6 +5,7 @@ class GalleryCollection(models.Model):
     name = models.CharField(max_length=200)
     date = models.DateField()
     category = models.CharField(max_length=100, blank=True)
+    cover_image = models.ImageField(upload_to='gallery/covers/', blank=True, null=True)
     order = models.PositiveIntegerField(default=0)
 
     class Meta:
@@ -16,7 +17,7 @@ class GalleryCollection(models.Model):
 
 class GalleryPhoto(models.Model):
     collection = models.ForeignKey(GalleryCollection, related_name='photos', on_delete=models.CASCADE)
-    image = models.CharField(max_length=500)
+    image = models.ImageField(upload_to='gallery/')
     caption = models.CharField(max_length=300, blank=True)
     order = models.PositiveIntegerField(default=0)
 

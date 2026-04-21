@@ -11,10 +11,26 @@ interface Testimony {
   title: string;
   text: string;
   category: string;
-  avatar: string;
-  photo: string;
 }
 
+const CATEGORY_COLORS: Record<string, string> = {
+  Healing:      "#f18228",
+  Provision:    "#f18228",
+  Salvation:    "#f18228",
+  Deliverance:  "#f18228",
+  Breakthrough: "#f18228",
+  Other:        "#f18228",
+};
+
+function fmtDate(d: string) {
+  return new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+}
+
+function truncate(text: string, len = 160) {
+  return text.length > len ? text.slice(0, len).trimEnd() + "..." : text;
+}
+
+/* ── Share Modal ── */
 function ShareTestimonyModal({ onClose }: { onClose: () => void }) {
   const [formData, setFormData] = useState({ name: "", title: "", text: "", category: "Other" });
   const [submitted, setSubmitted] = useState(false);
@@ -24,20 +40,10 @@ function ShareTestimonyModal({ onClose }: { onClose: () => void }) {
     e.preventDefault();
     setSubmitting(true);
     try {
-      await apiPost("/testimonies/submit/", {
-        name: formData.name,
-        title: formData.title,
-        text: formData.text,
-        category: formData.category,
-        date: new Date().toISOString().split("T")[0],
-      });
+      await apiPost("/testimonies/submit/", { ...formData, date: new Date().toISOString().split("T")[0] });
       setSubmitted(true);
-    } catch (err) {
-      console.error(err);
-      alert("Failed to submit. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
+    } catch { alert("Failed to submit. Please try again."); }
+    finally { setSubmitting(false); }
   };
 
   return (
@@ -55,14 +61,16 @@ function ShareTestimonyModal({ onClose }: { onClose: () => void }) {
             <h3 className="testimony-modal-title">Share Your Testimony</h3>
             <p className="testimony-modal-subtitle">Your story could be the encouragement someone needs today.</p>
             <form onSubmit={handleSubmit} className="testimony-modal-form">
-              <div className="testimony-field">
-                <label>Your Name</label>
-                <input type="text" placeholder="Your full name" value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} required />
-              </div>
-              <div className="testimony-field">
-                <label>Testimony Title</label>
-                <input type="text" placeholder="e.g., Healed from Chronic Pain" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} required />
-              </div>
+              {[
+                { label: "Your Name", key: "name", type: "text", placeholder: "Your full name" },
+                { label: "Testimony Title", key: "title", type: "text", placeholder: "e.g., Healed from Chronic Pain" },
+              ].map(({ label, key, type, placeholder }) => (
+                <div className="testimony-field" key={key}>
+                  <label>{label}</label>
+                  <input type={type} placeholder={placeholder} value={(formData as any)[key]}
+                    onChange={(e) => setFormData({ ...formData, [key]: e.target.value })} required />
+                </div>
+              ))}
               <div className="testimony-field">
                 <label>Category</label>
                 <select value={formData.category} onChange={(e) => setFormData({ ...formData, category: e.target.value })}>
@@ -73,7 +81,8 @@ function ShareTestimonyModal({ onClose }: { onClose: () => void }) {
               </div>
               <div className="testimony-field">
                 <label>Your Testimony</label>
-                <textarea placeholder="Share what God has done in your life..." rows={6} value={formData.text} onChange={(e) => setFormData({ ...formData, text: e.target.value })} required />
+                <textarea placeholder="Share what God has done in your life..." rows={6}
+                  value={formData.text} onChange={(e) => setFormData({ ...formData, text: e.target.value })} required />
               </div>
               <button type="submit" className="testimony-modal-submit" disabled={submitting}>
                 {submitting ? "Submitting..." : "Submit Testimony"}
@@ -86,87 +95,160 @@ function ShareTestimonyModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+/* ── Full testimony detail ── */
+function TestimonyDetail({ t, all, onBack, onOpen }: {
+  t: Testimony; all: Testimony[];
+  onBack: () => void; onOpen: (t: Testimony) => void;
+}) {
+  const color = CATEGORY_COLORS[t.category] || CATEGORY_COLORS.Other;
+  const recent = all.filter((x) => x.id !== t.id).slice(0, 3);
+
+  return (
+    <div className="tdetail-page">
+      <div className="tdetail-container">
+        <button className="tdetail-back" onClick={onBack}>← All Testimonies</button>
+
+        <article className="tdetail-article">
+          {/* Meta */}
+          <div className="tdetail-meta-row">
+            <div className="tdetail-avatar">{t.name.charAt(0).toUpperCase()}</div>
+            <div>
+              <span className="tdetail-author">{t.name}</span>
+              <span className="tdetail-sep">·</span>
+              <span className="tdetail-date">{fmtDate(t.date)}</span>
+            </div>
+          </div>
+
+          <h1 className="tdetail-title">{t.title}</h1>
+          <hr className="tdetail-divider" />
+
+          <p className="tdetail-body">{t.text}</p>
+
+          {/* Category tag */}
+          <div className="tdetail-tag-row">
+            <span className="tdetail-tag" style={{ color, borderColor: color }}>{t.category}</span>
+          </div>
+        </article>
+
+        {/* Recent testimonies */}
+        {recent.length > 0 && (
+          <div className="tdetail-recent">
+            <div className="tdetail-recent-header">
+              <h3>More Testimonies</h3>
+              <button className="tdetail-see-all" onClick={onBack}>See All</button>
+            </div>
+            <div className="tdetail-recent-grid">
+              {recent.map((r) => {
+                const c = CATEGORY_COLORS[r.category] || CATEGORY_COLORS.Other;
+                return (
+                  <button key={r.id} className="tdetail-recent-card" onClick={() => { onOpen(r); window.scrollTo(0,0); }}>
+                    <span className="tdetail-recent-cat" style={{ color: c }}>{r.category}</span>
+                    <h4 className="tdetail-recent-title">{r.title}</h4>
+                    <p className="tdetail-recent-excerpt">{truncate(r.text, 100)}</p>
+                    <span className="tdetail-recent-name">— {r.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── Main page ── */
 export default function TestimoniesPage() {
   const [testimonies, setTestimonies] = useState<Testimony[]>([]);
+  const [activeFilter, setActiveFilter] = useState("All");
+  const [selected, setSelected] = useState<Testimony | null>(null);
   const [showShareModal, setShowShareModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiFetch<Testimony[]>("/testimonies/").then(setTestimonies).catch(console.error).finally(() => setLoading(false));
+    apiFetch<Testimony[]>("/testimonies/")
+      .then(setTestimonies).catch(console.error).finally(() => setLoading(false));
   }, []);
 
-  const fmtDate = (d: string) =>
-    new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+  const categories = ["All", ...Array.from(new Set(testimonies.map((t) => t.category)))];
+  const filtered = activeFilter === "All" ? testimonies : testimonies.filter((t) => t.category === activeFilter);
+
+  const open = (t: Testimony) => { setSelected(t); window.scrollTo(0, 0); };
+  const back = () => { setSelected(null); window.scrollTo(0, 0); };
+
+  if (selected) {
+    return (
+      <>
+        {showShareModal && <ShareTestimonyModal onClose={() => setShowShareModal(false)} />}
+        <TestimonyDetail t={selected} all={testimonies} onBack={back} onOpen={open} />
+      </>
+    );
+  }
 
   return (
     <div className="testimonies-page">
       {showShareModal && <ShareTestimonyModal onClose={() => setShowShareModal(false)} />}
 
+      {/* Hero */}
       <section className="testimonies-hero">
-        <div className="testimonies-hero-overlay"></div>
+        <div className="testimonies-hero-overlay" />
         <div className="testimonies-hero-content">
           <h1 className="testimonies-title">Testimony Wall</h1>
-          <p className="testimonies-subtitle">Powerful stories of God&apos;s faithfulness and life-changing power among us.</p>
+          <p className="testimonies-subtitle">Powerful stories of God's faithfulness and life-changing power among us.</p>
           <button className="testimonies-share-btn" onClick={() => setShowShareModal(true)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-            </svg>
-            Share Your Testimony
+            + Share Your Testimony
           </button>
         </div>
       </section>
 
-      <section className="testimonies-section">
+      {/* Category tabs */}
+      <div className="tlist-tabs-bar">
         <div className="testimonies-container">
-          {loading && <p style={{ textAlign: 'center', padding: '3rem' }}>Loading testimonies...</p>}
-          <div className="testimonies-grid">
-            {testimonies.map((t) => (
-              <div key={t.id} className="testimony-card">
-                {t.photo && (
-                  <div className="testimony-photo">
-                    <img src={t.photo} alt={t.name} />
-                  </div>
-                )}
-                <div className="testimony-card-body">
-                  <div className="testimony-header">
-                    <div className="testimony-avatar">
-                      {t.avatar || t.photo ? (
-                        <img src={t.avatar || t.photo} alt={t.name} />
-                      ) : (
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
-                        </svg>
-                      )}
-                    </div>
-                    <div className="testimony-user-info">
-                      <h3 className="testimony-name">{t.name}</h3>
-                      <p className="testimony-date">{fmtDate(t.date)}</p>
-                    </div>
-                  </div>
-                  <div className="testimony-content">
-                    <h4 className="testimony-title">{t.title}</h4>
-                    <p className="testimony-text">{t.text}</p>
-                  </div>
-                  <div className="testimony-footer">
-                    <span className="testimony-category">{t.category}</span>
-                  </div>
-                </div>
-              </div>
+          <div className="tlist-tabs">
+            {categories.map((cat) => (
+              <button key={cat}
+                className={`tlist-tab ${activeFilter === cat ? "active" : ""}`}
+                onClick={() => setActiveFilter(cat)}
+              >
+                {cat}
+              </button>
             ))}
           </div>
         </div>
-      </section>
+      </div>
 
-      <section className="testimonies-cta">
-        <div className="testimonies-container">
-          <h2 className="testimonies-cta-title">Your Story Matters</h2>
-          <p className="testimonies-cta-text">Has God done something amazing in your life? Share your testimony and inspire others in their faith journey.</p>
-          <button className="testimonies-cta-btn" onClick={() => setShowShareModal(true)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-            </svg>
-            Share Your Testimony
-          </button>
+      {/* Wix-style list */}
+      <section className="tlist-section">
+        <div className="tlist-container">
+          {loading && <p className="tlist-empty">Loading testimonies...</p>}
+          {!loading && filtered.length === 0 && <p className="tlist-empty">No testimonies in this category yet.</p>}
+
+          <div className="tlist-feed">
+            {filtered.map((t) => {
+              const color = CATEGORY_COLORS[t.category] || CATEGORY_COLORS.Other;
+              return (
+                <button key={t.id} className="tlist-card" onClick={() => open(t)}>
+                  <span className="tlist-cat" style={{ color }}>{t.category}</span>
+                  <h2 className="tlist-title">{t.title}</h2>
+                  <p className="tlist-excerpt">{truncate(t.text)}</p>
+                  <div className="tlist-footer">
+                    <div className="tlist-author-row">
+                      <div className="tlist-avatar" style={{ background: color }}>{t.name.charAt(0)}</div>
+                      <span className="tlist-name">{t.name}</span>
+                      <span className="tlist-sep">·</span>
+                      <span className="tlist-date">{fmtDate(t.date)}</span>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+
+          <div style={{ textAlign: "center", marginTop: "3rem" }}>
+            <button className="testimonies-share-btn" onClick={() => setShowShareModal(true)}>
+              + Share Your Testimony
+            </button>
+          </div>
         </div>
       </section>
     </div>

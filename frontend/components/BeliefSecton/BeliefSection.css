@@ -1,100 +1,132 @@
-/* SECTION */
 .belief-section {
-  background: var(--light);
-  padding: 5rem 2rem;
+  background: #ffffff;
+  padding: 6rem 6vw;
 }
 
-/* CONTAINER */
-.belief-container {
-  max-width: 75rem;
+.belief-inner {
+  max-width: 78rem;
   margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 4rem;
+}
+
+/* ── Header ── */
+.belief-header {
+  text-align: center;
+  margin-bottom: 3.5rem;
+}
+
+.belief-eyebrow {
+  display: inline-flex;
   align-items: center;
+  gap: 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #F1A030;
+  margin-bottom: 1rem;
 }
 
-/* LEFT */
-.belief-badge {
-  display: inline-block;
-  background: var(--accent-soft);
-  color: var(--accent);
-  padding: 0.5rem 1.25rem;
-  border-radius: 50px;
-  font-size: 0.875rem;
+.belief-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #F1A030;
+  flex-shrink: 0;
+}
+
+.belief-heading {
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2rem, 3vw, 2.8rem);
   font-weight: 600;
-  margin-bottom: 1.25rem;
+  color: #0a1228;
+  line-height: 1.12;
+  margin: 0;
 }
 
-.belief-title {
-  font-size: 2.5rem;
-  font-weight: 700;
+/* ── Cards ── */
+.belief-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.belief-card {
+  background: #0f172a; /* Updated to match brand navy */
+  border-radius: 1.25rem;
+  padding: 2.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.1rem;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.belief-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(10, 18, 40, 0.18);
+}
+
+/* Icon circle */
+.belief-card-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.75);
+  flex-shrink: 0;
+}
+
+.belief-card-title {
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: #ffffff;
   line-height: 1.2;
-  margin-bottom: 1.25rem;
-  color: var(--navy);
+  margin: 0;
 }
 
-.belief-text {
+.belief-card-desc {
   font-size: 1rem;
-  line-height: 1.7;
-  color: var(--text-light);
-  margin-bottom: 2rem;
-  max-width: 32rem;
+  line-height: 1.75;
+  color: rgba(255, 255, 255, 0.62);
+  margin: 0;
+  flex: 1;
 }
 
-.belief-button {
-  display: inline-block;
-  background: var(--accent);
-  color: white;
-  padding: 0.875rem 2rem;
-  border-radius: 0.5rem;
+.belief-card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+  align-self: center;
+  color: #F1A030;
+  font-size: 0.9rem;
   font-weight: 600;
-  font-size: 0.9375rem;
+  letter-spacing: 0.03em;
   text-decoration: none;
-  transition: all 0.3s ease;
+  transition: gap 0.25s ease, opacity 0.25s ease;
 }
 
-.belief-button:hover {
-  background: #e0741f;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(241, 130, 40, 0.25);
+.belief-card-cta:hover {
+  gap: 0.75rem;
+  opacity: 0.8;
 }
 
-/* RIGHT CARD */
-.belief-quote-card {
-  background: white;
-  border-radius: 1rem;
-  padding: 2.5rem;
-  border: 1px solid var(--border);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
-}
-
-.belief-quote {
-  font-size: 1.125rem;
-  line-height: 1.7;
-  font-style: italic;
-  color: var(--text);
-  margin-bottom: 1.25rem;
-  position: relative;
-  padding-left: 1.25rem;
-  border-left: 3px solid var(--accent);
-}
-
-.belief-reference {
-  font-size: 0.875rem;
-  color: var(--accent);
-  font-weight: 600;
-  padding-left: 1.25rem;
-}
-
-/* RESPONSIVE */
+/* ── Responsive ── */
 @media (max-width: 900px) {
-  .belief-container {
+  .belief-cards {
     grid-template-columns: 1fr;
-    gap: 2.5rem;
+    max-width: 32rem;
+    margin: 0 auto;
   }
+}
 
-  .belief-title {
-    font-size: 2rem;
+@media (max-width: 480px) {
+  .belief-section {
+    padding: 5rem 1.5rem;
   }
 }

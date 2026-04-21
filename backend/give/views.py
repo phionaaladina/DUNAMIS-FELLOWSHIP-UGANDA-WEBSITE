@@ -50,7 +50,7 @@ class AdminDonationListView(generics.ListAPIView):
         return DonationRecordAdminSerializer
 
 
-class AdminDonationDetailView(generics.RetrieveDestroyAPIView):
+class AdminDonationDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = DonationRecord.objects.all()
     permission_classes = [IsAuthenticated, IsAdminOrAbove]
 

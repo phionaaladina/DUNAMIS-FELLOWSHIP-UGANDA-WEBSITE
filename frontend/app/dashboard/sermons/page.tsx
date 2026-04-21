@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MdVisibility, MdEdit, MdDelete } from 'react-icons/md';
-import { apiAuthFetch, apiAuthPost, apiAuthPut, apiAuthDelete } from '@/lib/api';
+import { apiAuthFetch, apiAuthPost, apiAuthPut, apiAuthDelete, apiAuthPostFile, apiAuthPutFile, API_BASE } from '@/lib/api';
 import styles from '../dashboard.module.css';
 
 interface Sermon {
@@ -13,6 +13,8 @@ interface Sermon {
   speaker: string;
   date: string;
   media_url?: string;
+  media_file?: string | null;
+  file_url?: string | null;
   image?: string;
 }
 
@@ -38,6 +40,8 @@ export default function SermonsPage() {
   const [form, setForm] = useState<Partial<Sermon>>(EMPTY_SERMON);
   const [seriesForm, setSeriesForm] = useState(EMPTY_SERIES);
   const [saving, setSaving] = useState(false);
+  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   function load() {
     apiAuthFetch<Series[]>('/sermons/admin/series/')
@@ -51,17 +55,45 @@ export default function SermonsPage() {
 
   useEffect(() => { load(); }, []);
 
-  function openAdd() { setForm(EMPTY_SERMON); setSermonModal(true); }
-  function openEdit(s: SermonWithName) { setForm(s); setSermonModal(true); }
+  function openAdd() {
+    setForm(EMPTY_SERMON);
+    setAudioFile(null);
+    setSermonModal(true);
+  }
+
+  function openEdit(s: SermonWithName) {
+    setForm(s);
+    setAudioFile(null);
+    setSermonModal(true);
+  }
 
   async function handleSave() {
     if (!form.series) { alert('Please select a series'); return; }
     setSaving(true);
     try {
-      if ((form as Sermon).id) {
-        await apiAuthPut(`/sermons/admin/sermons/${(form as Sermon).id}/`, form);
+      const id = (form as Sermon).id;
+      if (form.type === 'audio' && audioFile) {
+        const fd = new FormData();
+        fd.append('title', form.title || '');
+        fd.append('speaker', form.speaker || '');
+        fd.append('date', form.date || '');
+        fd.append('type', 'audio');
+        fd.append('series', String(form.series));
+        fd.append('media_url', form.media_url || '');
+        fd.append('media_file', audioFile);
+        if (id) {
+          await apiAuthPutFile(`/sermons/admin/sermons/${id}/`, fd);
+        } else {
+          await apiAuthPostFile('/sermons/admin/sermons/', fd);
+        }
       } else {
-        await apiAuthPost('/sermons/admin/sermons/', form);
+        const payload = { ...form };
+        delete (payload as Record<string, unknown>).media_file;
+        if (id) {
+          await apiAuthPut(`/sermons/admin/sermons/${id}/`, payload);
+        } else {
+          await apiAuthPost('/sermons/admin/sermons/', payload);
+        }
       }
       setSermonModal(false);
       load();
@@ -127,6 +159,7 @@ export default function SermonsPage() {
                   <th>Series</th>
                   <th>Type</th>
                   <th>Date</th>
+                  <th>Media</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -142,6 +175,14 @@ export default function SermonsPage() {
                       </span>
                     </td>
                     <td>{s.date}</td>
+                    <td>
+                      {s.type === 'video' && s.media_url
+                        ? <span style={{ color: '#f18228', fontSize: '0.8rem' }}>YouTube</span>
+                        : s.file_url
+                          ? <a href={`${API_BASE}/sermons/${s.id}/download/`} style={{ color: '#f18228', fontSize: '0.8rem' }}>Audio file</a>
+                          : <span style={{ color: '#9ca3af', fontSize: '0.8rem' }}>—</span>
+                      }
+                    </td>
                     <td>
                       <div className={styles.actionBtns}>
                         <button className={`${styles.btnSm} ${styles.btnRead}`} title="View" onClick={() => setViewModal(s)}><MdVisibility size={16} /></button>
@@ -167,7 +208,16 @@ export default function SermonsPage() {
               <div><strong>Series:</strong> {viewModal.series_name}</div>
               <div><strong>Type:</strong> {viewModal.type}</div>
               <div><strong>Date:</strong> {viewModal.date}</div>
-              {viewModal.media_url && <div><strong>Media URL:</strong> <a href={viewModal.media_url} target="_blank" rel="noreferrer" style={{ color: '#f18228', wordBreak: 'break-all' }}>{viewModal.media_url}</a></div>}
+              {viewModal.type === 'video' && viewModal.media_url && (
+                <div><strong>YouTube URL:</strong> <a href={viewModal.media_url} target="_blank" rel="noreferrer" style={{ color: '#f18228', wordBreak: 'break-all' }}>{viewModal.media_url}</a></div>
+              )}
+              {viewModal.type === 'audio' && viewModal.file_url && (
+                <div>
+                  <strong>Audio file:</strong>{' '}
+                  <a href={`${API_BASE}/sermons/${viewModal.id}/download/`} style={{ color: '#f18228' }}>Download</a>
+                  <audio controls src={viewModal.file_url} style={{ display: 'block', marginTop: '0.5rem', width: '100%' }} />
+                </div>
+              )}
             </div>
             <div className={styles.modalFooter}>
               <button className={styles.btnCancel} onClick={() => setViewModal(null)}>Close</button>
@@ -197,9 +247,9 @@ export default function SermonsPage() {
               </div>
               <div className={styles.formField}>
                 <label>Type</label>
-                <select value={form.type || 'video'} onChange={(e) => setForm({ ...form, type: e.target.value })}>
-                  <option value="video">Video</option>
-                  <option value="audio">Audio</option>
+                <select value={form.type || 'video'} onChange={(e) => { setForm({ ...form, type: e.target.value }); setAudioFile(null); }}>
+                  <option value="video">Video (YouTube)</option>
+                  <option value="audio">Audio (file upload)</option>
                 </select>
               </div>
               <div className={styles.formField}>
@@ -209,10 +259,41 @@ export default function SermonsPage() {
                   {seriesList.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
                 </select>
               </div>
-              <div className={`${styles.formField} ${styles.fullWidth}`}>
-                <label>Media URL</label>
-                <input value={form.media_url || ''} onChange={(e) => setForm({ ...form, media_url: e.target.value })} placeholder="YouTube or audio link" />
-              </div>
+
+              {form.type === 'video' ? (
+                <div className={`${styles.formField} ${styles.fullWidth}`}>
+                  <label>YouTube URL</label>
+                  <input
+                    value={form.media_url || ''}
+                    onChange={(e) => setForm({ ...form, media_url: e.target.value })}
+                    placeholder="https://www.youtube.com/watch?v=..."
+                  />
+                </div>
+              ) : (
+                <div className={`${styles.formField} ${styles.fullWidth}`}>
+                  <label>Audio File (MP3 / M4A)</label>
+                  {form.file_url && !audioFile && (
+                    <p style={{ fontSize: '0.8rem', color: '#6b7280', marginBottom: '0.5rem' }}>
+                      Current file:{' '}
+                      <a href={`${API_BASE}/sermons/${(form as Sermon).id}/download/`} style={{ color: '#f18228' }}>
+                        Download existing
+                      </a>
+                      {' '}— upload a new file to replace it
+                    </p>
+                  )}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="audio/*"
+                    onChange={(e) => setAudioFile(e.target.files?.[0] ?? null)}
+                  />
+                  {audioFile && (
+                    <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.375rem' }}>
+                      Selected: {audioFile.name} ({(audioFile.size / 1024 / 1024).toFixed(1)} MB)
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
             <div className={styles.modalFooter}>
               <button className={styles.btnCancel} onClick={() => setSermonModal(false)}>Cancel</button>

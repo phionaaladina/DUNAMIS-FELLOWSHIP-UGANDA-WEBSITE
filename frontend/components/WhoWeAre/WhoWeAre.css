@@ -1,0 +1,214 @@
+.wwa-section {
+  background: #f7f8fc;
+  padding: 7rem 6vw;
+  border-top: 1px solid #e8edf4;
+}
+
+.wwa-inner {
+  max-width: 78rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 6rem;
+  align-items: center;
+}
+
+/* ── Eyebrow ── */
+.wwa-eyebrow {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #F1A030;
+  margin-bottom: 1.5rem;
+}
+
+/* ── Heading ── */
+.wwa-heading {
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(2.4rem, 3.5vw, 3.6rem);
+  font-weight: 600;
+  color: #0a1228;
+  line-height: 1.08;
+  margin: 0 0 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.wwa-heading em {
+  color: #F1A030;
+  font-style: normal;
+}
+
+/* ── Intro ── */
+.wwa-intro {
+  font-size: 1.15rem;
+  line-height: 1.85;
+  color: #4a5568;
+  max-width: 34rem;
+  margin: 0 0 2.75rem;
+}
+
+/* ── Pillars ── */
+.wwa-pillars {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.wwa-pillar {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.wwa-pillar:first-child {
+  border-top: 1px solid #e2e8f0;
+}
+
+.wwa-pillar-num {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #F1A030;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+  padding-top: 0.2rem;
+  width: 2rem;
+}
+
+.wwa-pillar-title {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #0a1228;
+  margin-bottom: 0.25rem;
+}
+
+.wwa-pillar-desc {
+  font-size: 1rem;
+  color: #718096;
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* ── CTA ── */
+.wwa-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #F1A030;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  transition: gap 0.25s ease, opacity 0.25s ease;
+}
+
+.wwa-cta:hover {
+  gap: 0.9rem;
+  opacity: 0.8;
+}
+
+/* ── Visual / Image ── */
+.wwa-visual {
+  position: relative;
+}
+
+.wwa-img-frame {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  aspect-ratio: 3/4;
+}
+
+.wwa-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.wwa-img-frame:hover .wwa-img {
+  transform: scale(1.03);
+}
+
+.wwa-img-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(6, 16, 31, 0.88) 100%);
+}
+
+.wwa-img-badge {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 1.75rem;
+  right: 1.75rem;
+  z-index: 2;
+}
+
+.wwa-badge-role {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #F1A030;
+  margin-bottom: 0.5rem;
+}
+
+.wwa-badge-name {
+  font-family: var(--font-heading), 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.25;
+  margin: 0;
+}
+
+/* decorative offset block */
+.wwa-img-accent {
+  position: absolute;
+  bottom: -1.25rem;
+  right: -1.25rem;
+  width: 55%;
+  height: 55%;
+  border: 2px solid rgba(241, 160, 48, 0.18);
+  border-radius: 1rem;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .wwa-inner {
+    grid-template-columns: 1fr;
+    gap: 3.5rem;
+  }
+
+  .wwa-visual {
+    max-width: 28rem;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .wwa-img-accent {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .wwa-section {
+    padding: 5rem 1.5rem;
+  }
+
+  .wwa-heading {
+    font-size: 2.2rem;
+  }
+}

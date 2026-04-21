@@ -33,9 +33,27 @@ class Command(BaseCommand):
                 'description': 'Discover who you are in Christ and walk in the authority of the believer.',
                 'order': 1,
                 'sermons': [
-                    {'type': 'video', 'title': 'The Authority of the Believer', 'date': date(2026, 1, 20), 'image': '/home1.JPG'},
-                    {'type': 'audio', 'title': 'Purpose and Calling', 'date': date(2025, 12, 30), 'image': '/home2.JPG'},
-                    {'type': 'video', 'title': 'Righteousness Consciousness', 'date': date(2025, 12, 23), 'image': '/home3.JPG'},
+                    {
+                        'type': 'video',
+                        'title': 'The Authority of the Believer',
+                        'date': date(2026, 1, 20),
+                        'image': '/home1.JPG',
+                        'media_url': 'https://www.youtube.com/watch?v=6Eg0hNEj7wQ',
+                    },
+                    {
+                        'type': 'audio',
+                        'title': 'Purpose and Calling',
+                        'date': date(2025, 12, 30),
+                        'image': '/home2.JPG',
+                        'media_url': '',
+                    },
+                    {
+                        'type': 'video',
+                        'title': 'Righteousness Consciousness',
+                        'date': date(2025, 12, 23),
+                        'image': '/home3.JPG',
+                        'media_url': 'https://www.youtube.com/watch?v=ZR2uDR7o53c',
+                    },
                 ],
             },
             {
@@ -43,8 +61,20 @@ class Command(BaseCommand):
                 'description': 'Understanding the work of the Holy Spirit in the believer\'s daily walk.',
                 'order': 2,
                 'sermons': [
-                    {'type': 'audio', 'title': 'Walking in the Spirit', 'date': date(2026, 1, 13), 'image': '/eagle1.jpeg'},
-                    {'type': 'video', 'title': 'Gifts of the Spirit', 'date': date(2026, 1, 6), 'image': '/eagle2.jpeg'},
+                    {
+                        'type': 'audio',
+                        'title': 'Walking in the Spirit',
+                        'date': date(2026, 1, 13),
+                        'image': '/eagle1.jpeg',
+                        'media_url': '',
+                    },
+                    {
+                        'type': 'video',
+                        'title': 'Gifts of the Spirit',
+                        'date': date(2026, 1, 6),
+                        'image': '/eagle2.jpeg',
+                        'media_url': 'https://www.youtube.com/watch?v=6Eg0hNEj7wQ',
+                    },
                 ],
             },
             {
@@ -52,8 +82,20 @@ class Command(BaseCommand):
                 'description': 'Building a solid foundation in the doctrines of the faith.',
                 'order': 3,
                 'sermons': [
-                    {'type': 'video', 'title': 'The Doctrine of Grace', 'date': date(2026, 2, 3), 'image': '/eagle3.jpeg'},
-                    {'type': 'audio', 'title': 'Faith That Works', 'date': date(2026, 1, 27), 'image': '/eagle4.jpg'},
+                    {
+                        'type': 'video',
+                        'title': 'The Doctrine of Grace',
+                        'date': date(2026, 2, 3),
+                        'image': '/eagle3.jpeg',
+                        'media_url': 'https://www.youtube.com/watch?v=ZR2uDR7o53c',
+                    },
+                    {
+                        'type': 'audio',
+                        'title': 'Faith That Works',
+                        'date': date(2026, 1, 27),
+                        'image': '/eagle4.jpg',
+                        'media_url': '',
+                    },
                 ],
             },
             {
@@ -61,8 +103,20 @@ class Command(BaseCommand):
                 'description': 'Applying the Word of God to everyday life with intention and integrity.',
                 'order': 4,
                 'sermons': [
-                    {'type': 'audio', 'title': 'Living Intentionally', 'date': date(2025, 12, 16), 'image': '/gallery1.jpeg'},
-                    {'type': 'video', 'title': 'Stewardship and Responsibility', 'date': date(2026, 2, 10), 'image': '/gallery2.jpeg'},
+                    {
+                        'type': 'audio',
+                        'title': 'Living Intentionally',
+                        'date': date(2025, 12, 16),
+                        'image': '/gallery1.jpeg',
+                        'media_url': '',
+                    },
+                    {
+                        'type': 'video',
+                        'title': 'Stewardship and Responsibility',
+                        'date': date(2026, 2, 10),
+                        'image': '/gallery2.jpeg',
+                        'media_url': 'https://www.youtube.com/watch?v=6Eg0hNEj7wQ',
+                    },
                 ],
             },
         ]
@@ -73,16 +127,21 @@ class Command(BaseCommand):
                 defaults={'description': s['description'], 'order': s['order']},
             )
             for sermon in s['sermons']:
-                Sermon.objects.get_or_create(
+                obj, created = Sermon.objects.get_or_create(
                     title=sermon['title'],
                     series=series_obj,
                     defaults={
                         'type': sermon['type'],
                         'date': sermon['date'],
                         'image': sermon.get('image', ''),
+                        'media_url': sermon.get('media_url', ''),
                         'speaker': 'TheMAN Ngaka Brian',
                     },
                 )
+                # update media_url on existing records that are missing it
+                if not created and not obj.media_url and sermon.get('media_url'):
+                    obj.media_url = sermon['media_url']
+                    obj.save(update_fields=['media_url'])
         self.stdout.write('  [OK] Sermons seeded')
 
     # ------------------------------------------------------------------
