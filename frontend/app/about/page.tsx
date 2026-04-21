@@ -9,9 +9,9 @@ export default function AboutPage() {
   const fadeUp = {
     initial: { opacity: 0, y: 30 },
     whileInView: { opacity: 1, y: 0 },
-    transition: { duration: 0.8, ease: "easeOut" },
     viewport: { once: true, margin: "-100px" }
   };
+  const fadeUpTransition = { duration: 0.8, ease: "easeOut" as const };
 
   const staggerContainer = {
     initial: {},
@@ -48,7 +48,7 @@ export default function AboutPage() {
             {/* Left: Detailed Content - Flowing Narrative */}
             <motion.div 
               className="profile-details"
-              {...fadeUp}
+              {...fadeUp} transition={fadeUpTransition}
             >
               <div className="profile-bio-card">
                 <span className="vm-badge"><span className="vm-dot" />Our Visionary</span>
