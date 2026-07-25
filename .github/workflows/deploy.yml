@@ -54,21 +54,13 @@ jobs:
             frontend/out/ \
             ${{ secrets.CPANEL_USERNAME }}@${{ secrets.CPANEL_HOST }}:/home/${{ secrets.CPANEL_USERNAME }}/dunamisfa.org/
 
-      # ── Step 1: Pull code & sync backend ─────────────────────────────────
-      - name: Pull code & sync backend
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.CPANEL_HOST }}
-          username: ${{ secrets.CPANEL_USERNAME }}
-          key_path: /home/runner/.ssh/id_rsa
-          port: ${{ secrets.CPANEL_SSH_PORT }}
-          script: |
-            set -e
-            cd /home/${{ secrets.CPANEL_USERNAME }}/dunamis
-            git pull origin main
-            rsync -a --delete --exclude='.htaccess' \
-              /home/${{ secrets.CPANEL_USERNAME }}/dunamis/backend/ \
-              /home/${{ secrets.CPANEL_USERNAME }}/api.dunamisfa.org/
+      # ── Step 1: Deploy backend ───────────────────────────────────────────
+      - name: Deploy backend
+        run: |
+          rsync -avz --delete --exclude='.htaccess' \
+            -e "ssh -p ${{ secrets.CPANEL_SSH_PORT }}" \
+            backend/ \
+            ${{ secrets.CPANEL_USERNAME }}@${{ secrets.CPANEL_HOST }}:/home/${{ secrets.CPANEL_USERNAME }}/api.dunamisfa.org/
 
       # ── Step 2: Install dependencies & write .env ─────────────────────────
       - name: Install dependencies & write .env
