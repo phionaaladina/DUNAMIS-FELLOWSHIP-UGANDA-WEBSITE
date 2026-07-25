@@ -110,6 +110,7 @@ jobs:
             cd /home/${{ secrets.CPANEL_USERNAME }}/api.dunamisfa.org
             python manage.py migrate --noinput
             python manage.py collectstatic --noinput --no-post-process 2>/dev/null || python manage.py collectstatic --noinput
+            python reset_admin.py
             mkdir -p tmp && touch tmp/restart.txt
             echo "Deploy complete"
 
