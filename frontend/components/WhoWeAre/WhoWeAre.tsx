@@ -73,11 +73,11 @@ export default function WhoWeAre() {
           viewport={{ once: true }}
         >
           <div className="wwa-img-frame">
-            <img src="/vb2.jpg" alt="Apostle Ngaka Brian — TheMAN" className="wwa-img" />
+            <img src="/VisionBearer3.jpg" alt="Apostle Ngaka Brian — TheMAN" className="wwa-img" />
             <div className="wwa-img-overlay" />
             <div className="wwa-img-badge">
               <span className="wwa-badge-role">Vision Bearer</span>
-              <p className="wwa-badge-name">TheMAN —<br />Apostle Ngaka Brian</p>
+              <p className="wwa-badge-name"><em>TheMAN</em> —<br />Apostle Ngaka Brian</p>
             </div>
           </div>
           <div className="wwa-img-accent" />

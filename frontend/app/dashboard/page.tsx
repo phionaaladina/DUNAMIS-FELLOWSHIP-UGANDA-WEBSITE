@@ -75,10 +75,9 @@ export default function DashboardPage() {
       {/* Welcome Banner */}
       <div className={styles.welcomeBanner}>
         <div>
-          <h1 className={styles.welcomeTitle}>{greeting()}, Admin 👋</h1>
+          <h1 className={styles.welcomeTitle}>{greeting()}, Admin</h1>
           <p className={styles.welcomeDate}>{today}</p>
         </div>
-        <div className={styles.welcomeBadge}>Dunamis CMS</div>
       </div>
 
       {loading ? (

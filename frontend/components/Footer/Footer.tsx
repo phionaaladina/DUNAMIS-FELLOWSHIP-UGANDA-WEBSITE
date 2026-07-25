@@ -82,7 +82,7 @@ export default function Footer() {
 
           <div className="social-icons">
             <a
-              href="http://www.youtube.com/@dunamisfellowshiparua"
+              href="https://youtube.com/@themanngakabrian-c8j?si=RS8614-WN8pzTJik"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="YouTube"

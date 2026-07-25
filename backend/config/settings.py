@@ -109,17 +109,23 @@ CORS_ALLOWED_ORIGINS = [
 CORS_ALLOW_ALL_ORIGINS = DEBUG  # True in dev, False in production
 
 # ── Email ──────────────────────────────────────────────────────────────
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# In DEBUG with no EMAIL_HOST configured, fall back to printing emails to the
+# console instead of requiring real SMTP credentials for local development.
+EMAIL_HOST = config('EMAIL_HOST', default='')
 
-EMAIL_HOST = config('EMAIL_HOST')
-EMAIL_PORT = config('EMAIL_PORT', cast=int)
-EMAIL_USE_SSL = config('EMAIL_USE_SSL', cast=bool)
-EMAIL_USE_TLS = config('EMAIL_USE_TLS', cast=bool)
-EMAIL_HOST_USER = config('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
+if DEBUG and not EMAIL_HOST:
+    EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+    EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+    EMAIL_PORT = config('EMAIL_PORT', cast=int)
+    EMAIL_USE_SSL = config('EMAIL_USE_SSL', cast=bool)
+    EMAIL_USE_TLS = config('EMAIL_USE_TLS', cast=bool)
+    EMAIL_HOST_USER = config('EMAIL_HOST_USER')
+    EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
 
-DEFAULT_FROM_EMAIL = f'Dunamis Fellowship Arua <{EMAIL_HOST_USER}>'
-SERVER_EMAIL = config('ADMIN_EMAIL')
+DEFAULT_FROM_EMAIL = f'Dunamis Fellowship Arua <{EMAIL_HOST_USER or "noreply@dunamisfa.org"}>'
+SERVER_EMAIL = config('ADMIN_EMAIL', default='noreply@dunamisfa.org')
 
 
 # ── Production security ────────────────────────────────────────────────

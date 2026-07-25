@@ -57,7 +57,7 @@ export default function AboutPage() {
                 </p>
                 <div className="profile-text-content">
                   <p className="profile-text">
-                    At the heart of this movement is <strong>Ngaka Brian</strong>—widely known as <strong>TheMAN</strong>. 
+                    At the heart of this movement is <strong>Ngaka Brian</strong>—widely known as <strong><em>TheMAN</em></strong>.
                     His calling as an Apostle and Teacher has been the foundational force behind Dunamis Fellowship Arua – U, 
                     steering it toward the mandate of raising men and women who walk in spiritual intelligence and dominion, 
                     with a core ministry focus on <em>Doctrine, Alignment and Spiritual Maturity</em>.
@@ -98,7 +98,7 @@ export default function AboutPage() {
                 
                 <div className="profile-badge-float">
                   <span className="profile-role-tag">Vision Bearer</span>
-                  <h2 className="profile-hero-name">TheMAN — <br/>Apostle Ngaka Brian</h2>
+                  <h2 className="profile-hero-name"><em>TheMAN</em> — <br/>Apostle Ngaka Brian</h2>
                 </div>
               </div>
             </motion.div>

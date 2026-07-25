@@ -6,6 +6,7 @@ class BlogPost(models.Model):
         ('Devotionals', 'Devotionals'),
         ('Bible Study Guides', 'Bible Study Guides'),
         ('Articles', 'Articles'),
+        ('Books', 'Books'),
     ]
 
     title = models.CharField(max_length=300)

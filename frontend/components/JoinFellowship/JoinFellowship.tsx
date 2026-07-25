@@ -78,7 +78,9 @@ export default function JoinFellowship() {
           ))}
 
           <motion.a
-            href="#"
+            href="https://youtube.com/@themanngakabrian-c8j?si=RS8614-WN8pzTJik"
+            target="_blank"
+            rel="noopener noreferrer"
             className="join-info-card join-info-card--youtube"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}

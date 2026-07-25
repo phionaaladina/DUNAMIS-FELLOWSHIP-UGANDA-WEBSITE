@@ -1,18 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { apiPost } from "@/lib/api";
 import Link from "next/link";
 import { FaPhoneAlt, FaMapMarkerAlt, FaEnvelope } from "react-icons/fa";
 import "./contact.css";
 
 export default function ContactPage() {
+  return (
+    <Suspense fallback={null}>
+      <ContactPageContent />
+    </Suspense>
+  );
+}
+
+function ContactPageContent() {
+  const searchParams = useSearchParams();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     subject: "",
     message: "",
   });
+
+  useEffect(() => {
+    if (searchParams.get("volunteer") === "true") {
+      setFormData((prev) => ({ ...prev, subject: "volunteer" }));
+    }
+  }, [searchParams]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -170,6 +186,7 @@ export default function ContactPage() {
                         <option value="general">General Inquiry</option>
                         <option value="prayer">Prayer Request</option>
                         <option value="partnership">Partnership</option>
+                        <option value="volunteer">Volunteer</option>
                         <option value="events">Events &amp; Programs</option>
                         <option value="testimony">Share A Testimony</option>
                         <option value="other">Other</option>

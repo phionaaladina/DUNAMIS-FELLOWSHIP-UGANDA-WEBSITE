@@ -1,44 +1,17 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import "./Hero.css";
 
-const slides = [
-  { image: "/home1.JPG",         position: "center center" },
-  { image: "/VisionBearer31.png",   position: "90% center" },
-  { image: "/eagle1.jpeg",          position: "center center" },
-  { image: "/eagle2.jpeg",          position: "center center" },
-  { image: "/vb41.png",            position: "125% center" },
-];
-
 export default function Hero() {
-  const [current, setCurrent] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrent((prev) => (prev + 1) % slides.length);
-    }, 4000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const slideThemes: Record<number, string> = {
-    1: 'hero--vision',
-    4: 'hero--vision',
-  };
-
   return (
-    <section className={`hero ${slideThemes[current] ?? ''}`}>
-      {/* Slideshow Background */}
-      {slides.map((slide, index) => (
-        <div
-          key={index}
-          className={`hero-slide ${index === current ? "active" : ""} ${index === 1 || index === 4 ? "hero--vision" : ""}`}
-          style={{ backgroundImage: `url('${slide.image}')`, backgroundPosition: slide.position }}
-        >
-          {index === 4 && <div className="hero-slide-edge-fade" />}
-        </div>
-      ))}
+    <section className="hero">
+      {/* Background */}
+      <div
+        className="hero-slide active"
+        style={{ backgroundImage: `url('/home3.JPG')`, backgroundPosition: "center center" }}
+      />
 
       <div className="hero-overlay" />
 

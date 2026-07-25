@@ -10,6 +10,7 @@ const activities = [
   { title: "Prayer Nights", detail: "Intercession, spiritual warfare & seeking God's face together" },
   { title: "Missions & Outreach", detail: "Evangelism, campus ministry & community welfare across the region" },
   { title: "Mentorship & Discipleship", detail: "Intentional formation — raising men & women who lead with truth" },
+  { title: "Amazing Grace Nur & Primary School", detail: "Arua City — our fellowship home and a place of partnership in raising the next generation" },
 ];
 
 export default function WhatWeDo() {

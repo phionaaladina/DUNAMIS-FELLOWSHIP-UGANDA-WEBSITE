@@ -22,7 +22,7 @@ const EMPTY: Partial<BlogPost> = {
   content: '', date: '', read_time: '', is_featured: false, is_downloadable: false,
 };
 
-const CATEGORIES = ['Devotionals', 'Bible Study Guides', 'Articles'];
+const CATEGORIES = ['Devotionals', 'Bible Study Guides', 'Articles', 'Books'];
 
 export default function BlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
