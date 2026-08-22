@@ -537,36 +537,10 @@
   color: white;
 }
 
-.download-btn.audio-btn {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.download-btn.audio-btn:hover {
-  background: var(--accent);
-  color: white;
-}
-
 .download-icon {
   width: 1.125rem;
   height: 1.125rem;
   flex-shrink: 0;
-}
-
-/* Podcast-style dual actions (Listen + Download) for audio sermons */
-.sermon-actions-row {
-  display: flex;
-  gap: 0.625rem;
-}
-
-.sermon-actions-row .download-btn {
-  flex: 1;
-}
-
-.download-btn.icon-only {
-  flex: 0 0 auto;
-  width: 3rem;
-  padding: 0.75rem;
 }
 
 /* THUMBNAIL PLACEHOLDER */
@@ -579,8 +553,105 @@
   background: linear-gradient(135deg, #1f2c35 0%, #3d5a6c 100%);
 }
 
-.sermon-thumb-placeholder.audio {
-  background: linear-gradient(135deg, var(--accent) 0%, #1f2c35 100%);
+/* PODCAST-STYLE AUDIO LIST */
+.podcast-list {
+  display: flex;
+  flex-direction: column;
+  background: white;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid #e7eaee;
+}
+
+.podcast-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #eef0f3;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.podcast-item:last-child {
+  border-bottom: none;
+}
+
+.podcast-item:hover {
+  background: #fafbfc;
+}
+
+.podcast-item-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.podcast-item-date {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  margin-bottom: 0.375rem;
+}
+
+.podcast-item-title {
+  color: var(--navy);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 0.25rem;
+}
+
+.podcast-item-sub {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podcast-item-row {
+  display: flex;
+  align-items: center;
+}
+
+.podcast-play-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  background: rgba(241, 130, 40, 0.12);
+  color: var(--accent);
+  border: none;
+  border-radius: 999px;
+  padding: 0.375rem 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.podcast-download-btn {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--text-muted);
+  border: 1px solid #e7eaee;
+  transition: all 0.2s ease;
+}
+
+.podcast-download-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+@media (max-width: 640px) {
+  .podcast-item {
+    padding: 1rem;
+  }
 }
 
 /* PLAYER MODAL */

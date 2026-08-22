@@ -49,6 +49,17 @@ function getThumbnail(sermon: Sermon): string | null {
   return null;
 }
 
+function formatTimeAgo(d: string, now: number): string {
+  const days = Math.floor((now - new Date(d).getTime()) / 86400000);
+  if (days <= 0) return "Today";
+  if (days === 1) return "1 day ago";
+  if (days < 30) return `${days} days ago`;
+  const months = Math.floor(days / 30);
+  if (months < 12) return `${months} month${months > 1 ? "s" : ""} ago`;
+  const years = Math.floor(months / 12);
+  return `${years} year${years > 1 ? "s" : ""} ago`;
+}
+
 function getPlayUrl(sermon: Sermon): string | null {
   if (sermon.type === "audio") return sermon.file_url || sermon.media_url || null;
   return sermon.media_url || sermon.file_url || null;
@@ -61,7 +72,7 @@ function getDownloadUrl(sermon: Sermon): string | null {
 
 export default function SermonsPage() {
   const [sermonSeries, setSermonSeries] = useState<SermonSeries[]>([]);
-  const [allSermons, setAllSermons] = useState<(Sermon & { series_name: string })[]>([]);
+  const [allSermons, setAllSermons] = useState<(Sermon & { series_name: string; time_ago: string })[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<ViewMode>("video");
   const [searchTerm, setSearchTerm] = useState("");
@@ -76,7 +87,12 @@ export default function SermonsPage() {
     ])
       .then(([seriesData, sermonsData]) => {
         setSermonSeries(seriesData);
-        setAllSermons(sermonsData.map((sermon) => ({ ...sermon, series_name: sermon.series_title || "" })));
+        const now = Date.now();
+        setAllSermons(sermonsData.map((sermon) => ({
+          ...sermon,
+          series_name: sermon.series_title || "",
+          time_ago: formatTimeAgo(sermon.date, now),
+        })));
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -205,6 +221,42 @@ export default function SermonsPage() {
                 </div>
               ))}
             </div>
+          ) : !loading && activeFilter === "audio" ? (
+            <div className="podcast-list">
+              {filteredSermons.map((sermon) => (
+                <div key={sermon.id} className="podcast-item" onClick={() => openPlayer(sermon)}>
+                  <div className="podcast-item-main">
+                    <span className="podcast-item-date">{sermon.time_ago}</span>
+                    <h3 className="podcast-item-title">{sermon.title}</h3>
+                    <p className="podcast-item-sub">
+                      {sermon.speaker}{sermon.series_name ? ` • ${sermon.series_name}` : ""}
+                    </p>
+                    <div className="podcast-item-row">
+                      <button
+                        className="podcast-play-pill"
+                        onClick={(e) => { e.stopPropagation(); openPlayer(sermon); }}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>
+                        Listen Now
+                      </button>
+                    </div>
+                  </div>
+                  {sermon.file_url && (
+                    <a
+                      href={`${API_BASE}/sermons/${sermon.id}/download/`}
+                      className="podcast-download-btn"
+                      title="Download"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+                      </svg>
+                    </a>
+                  )}
+                </div>
+              ))}
+              {filteredSermons.length === 0 && <div className="sermons-empty"><p>No sermons found.</p></div>}
+            </div>
           ) : !loading && (
             <div className="sermons-grid">
               {filteredSermons.map((sermon) => (
@@ -213,18 +265,15 @@ export default function SermonsPage() {
                     <div className="sermon-thumbnail-bg">
                       {getThumbnail(sermon)
                         ? <img src={getThumbnail(sermon)!} alt={sermon.title} className="sermon-thumb-img" />
-                        : <div className={`sermon-thumb-placeholder ${sermon.type === "audio" ? "audio" : ""}`}>
-                            {sermon.type === "video"
-                              ? <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5"><rect x="2" y="7" width="15" height="10" rx="1"/><path d="m17 8 5-2v12l-5-2"/></svg>
-                              : <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.5"><path d="M3 18v-6a9 9 0 0 1 18 0v6" /><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" /></svg>
-                            }
+                        : <div className="sermon-thumb-placeholder">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5"><rect x="2" y="7" width="15" height="10" rx="1"/><path d="m17 8 5-2v12l-5-2"/></svg>
                           </div>
                       }
                       <div className="sermon-thumb-overlay"></div>
                     </div>
                     <span className={`media-badge ${sermon.type}`}>{sermon.type.toUpperCase()}</span>
                     <div className="play-overlay">
-                      <div className={`play-button ${sermon.type === "audio" ? "audio-play" : ""}`}>
+                      <div className="play-button">
                         <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>
                       </div>
                     </div>
@@ -246,34 +295,12 @@ export default function SermonsPage() {
                         {fmtDate(sermon.date)}
                       </span>
                     </div>
-                    {sermon.type === "audio" ? (
-                      <div className="sermon-actions-row">
-                        <button className="download-btn audio-btn" onClick={() => openPlayer(sermon)}>
-                          <svg viewBox="0 0 24 24" fill="currentColor" className="download-icon" style={{ width: "1.125rem", height: "1.125rem" }}>
-                            <polygon points="5 3 19 12 5 21 5 3" />
-                          </svg>
-                          Listen Now
-                        </button>
-                        {sermon.file_url && (
-                          <a
-                            href={`${API_BASE}/sermons/${sermon.id}/download/`}
-                            className="download-btn audio-btn icon-only"
-                            title="Download Audio"
-                          >
-                            <svg className="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-                            </svg>
-                          </a>
-                        )}
-                      </div>
-                    ) : (
-                      <button className="download-btn" onClick={() => openPlayer(sermon)}>
-                        <svg viewBox="0 0 24 24" fill="currentColor" className="download-icon" style={{ width: "1.125rem", height: "1.125rem" }}>
-                          <polygon points="5 3 19 12 5 21 5 3" />
-                        </svg>
-                        Watch Now
-                      </button>
-                    )}
+                    <button className="download-btn" onClick={() => openPlayer(sermon)}>
+                      <svg viewBox="0 0 24 24" fill="currentColor" className="download-icon" style={{ width: "1.125rem", height: "1.125rem" }}>
+                        <polygon points="5 3 19 12 5 21 5 3" />
+                      </svg>
+                      Watch Now
+                    </button>
                   </div>
                 </div>
               ))}
