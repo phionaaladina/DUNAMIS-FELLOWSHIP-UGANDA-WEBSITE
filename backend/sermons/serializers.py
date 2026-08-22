@@ -25,6 +25,10 @@ class SermonSerializer(serializers.ModelSerializer):
             return request.build_absolute_uri(obj.media_file.url)
         return obj.media_file.url
 
+    def create(self, validated_data):
+        validated_data.pop('clear_media_file', None)
+        return super().create(validated_data)
+
     def update(self, instance, validated_data):
         if validated_data.pop('clear_media_file', False):
             instance.media_file.delete(save=False)
