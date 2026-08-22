@@ -101,7 +101,13 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # cover images routinely exceed that. Any harder cap upstream (web server /
 # reverse proxy on the host) still applies independently of this.
 DATA_UPLOAD_MAX_MEMORY_SIZE = 200 * 1024 * 1024
-FILE_UPLOAD_MAX_MEMORY_SIZE = 200 * 1024 * 1024
+
+# Kept low (Django default) on purpose: this only controls when an uploaded
+# file spills from in-memory to a temp file on disk. On the shared host a
+# 200MB sermon video held entirely in worker RAM was the main cause of slow,
+# sluggish saves — streaming straight to a temp file above this size is
+# faster and lighter than buffering the whole thing in memory.
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2621440
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

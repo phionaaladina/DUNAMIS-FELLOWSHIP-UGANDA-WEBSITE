@@ -25,6 +25,24 @@ class SermonSerializer(serializers.ModelSerializer):
             return request.build_absolute_uri(obj.media_file.url)
         return obj.media_file.url
 
+    def validate(self, attrs):
+        media_type = attrs.get('type', getattr(self.instance, 'type', None))
+        media_url = attrs.get('media_url', getattr(self.instance, 'media_url', '') if self.instance else '')
+        media_file = attrs.get('media_file', None)
+        clearing = attrs.get('clear_media_file', False)
+        has_existing_file = bool(self.instance and self.instance.media_file) and not clearing
+        has_file = bool(media_file) or has_existing_file
+
+        if media_type == 'video' and not media_url and not has_file:
+            raise serializers.ValidationError(
+                'Provide a YouTube URL or upload a video file before saving.'
+            )
+        if media_type == 'audio' and not has_file:
+            raise serializers.ValidationError(
+                'Please upload an audio file before saving.'
+            )
+        return attrs
+
     def create(self, validated_data):
         validated_data.pop('clear_media_file', None)
         return super().create(validated_data)

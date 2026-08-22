@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { MdVisibility, MdEdit, MdDelete } from 'react-icons/md';
-import { apiAuthFetch, apiAuthPost, apiAuthPut, apiAuthDelete, apiAuthPostFile, apiAuthPutFile, API_BASE } from '@/lib/api';
+import { apiAuthFetch, apiAuthPost, apiAuthPut, apiAuthDelete, apiAuthUploadWithProgress, API_BASE } from '@/lib/api';
 import styles from '../dashboard.module.css';
 
 interface Sermon {
@@ -44,6 +44,7 @@ export default function SermonsPage() {
   const [saving, setSaving] = useState(false);
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [removeFile, setRemoveFile] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [addingNewSpeaker, setAddingNewSpeaker] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -81,7 +82,21 @@ export default function SermonsPage() {
   }
 
   async function handleSave() {
+    if (!form.title?.trim()) { alert('Title is required'); return; }
+    if (!form.speaker?.trim()) { alert('Speaker is required'); return; }
+
+    const hasExistingFile = !!form.file_url && !removeFile;
+    if (form.type === 'video' && !form.media_url?.trim() && !mediaFile && !hasExistingFile) {
+      alert('Provide a YouTube URL or upload a video file before saving.');
+      return;
+    }
+    if (form.type === 'audio' && !mediaFile && !hasExistingFile) {
+      alert('Please upload an audio file before saving.');
+      return;
+    }
+
     setSaving(true);
+    setUploadProgress(mediaFile ? 0 : null);
     try {
       const id = (form as Sermon).id;
       const date = form.date || todayStr();
@@ -96,9 +111,13 @@ export default function SermonsPage() {
         fd.append('image', form.image || '');
         fd.append('media_file', mediaFile);
         if (id) {
-          await apiAuthPutFile(`/sermons/admin/sermons/${id}/`, fd);
+          await apiAuthUploadWithProgress(
+            'PUT', `/sermons/admin/sermons/${id}/`, fd, setUploadProgress
+          );
         } else {
-          await apiAuthPostFile('/sermons/admin/sermons/', fd);
+          await apiAuthUploadWithProgress(
+            'POST', '/sermons/admin/sermons/', fd, setUploadProgress
+          );
         }
       } else {
         const payload: Record<string, unknown> = { ...form, date, series: form.series || null };
@@ -118,6 +137,7 @@ export default function SermonsPage() {
       alert((e as Error).message);
     } finally {
       setSaving(false);
+      setUploadProgress(null);
     }
   }
 
@@ -408,7 +428,9 @@ export default function SermonsPage() {
             <div className={styles.modalFooter}>
               <button className={styles.btnCancel} onClick={() => setSermonModal(false)}>Cancel</button>
               <button className={styles.btnSave} onClick={handleSave} disabled={saving}>
-                {saving ? 'Saving...' : 'Save'}
+                {saving
+                  ? (uploadProgress !== null ? `Uploading... ${uploadProgress}%` : 'Saving...')
+                  : 'Save'}
               </button>
             </div>
           </div>
