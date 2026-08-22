@@ -6,7 +6,8 @@ from django.core.mail import send_mail
 from django.conf import settings
 from .models import ContactMessage
 from .serializers import ContactMessageSerializer
-from users.permissions import IsAdminOrAbove
+from users.permissions import IsAdminOrAbove, HasModulePermission
+from users.activity import LogActivityMixin, log_activity
 
 
 class ContactCreateView(generics.CreateAPIView):
@@ -43,16 +44,18 @@ class ContactCreateView(generics.CreateAPIView):
 class AdminContactListView(generics.ListAPIView):
     queryset = ContactMessage.objects.all()
     serializer_class = ContactMessageSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'messages'
 
     def get_serializer_class(self):
         from .serializers import ContactMessageAdminSerializer
         return ContactMessageAdminSerializer
 
 
-class AdminContactDetailView(generics.RetrieveDestroyAPIView):
+class AdminContactDetailView(LogActivityMixin, generics.RetrieveDestroyAPIView):
     queryset = ContactMessage.objects.all()
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'messages'
 
     def get_serializer_class(self):
         from .serializers import ContactMessageAdminSerializer
@@ -69,5 +72,6 @@ class AdminContactMarkReadView(APIView):
             return Response({'error': 'Not found'}, status=404)
         msg.is_read = True
         msg.save()
+        log_activity(request, 'update', 'messages', f'Marked message from {msg.name} as read')
         from .serializers import ContactMessageAdminSerializer
         return Response(ContactMessageAdminSerializer(msg).data)

@@ -2,7 +2,8 @@ from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from .models import BlogPost
 from .serializers import BlogPostSerializer
-from users.permissions import IsAdminOrAbove
+from users.permissions import HasModulePermission
+from users.activity import LogActivityMixin
 
 
 class BlogPostListView(generics.ListAPIView):
@@ -21,13 +22,15 @@ class BlogPostDetailView(generics.RetrieveAPIView):
     serializer_class = BlogPostSerializer
 
 
-class AdminBlogListCreateView(generics.ListCreateAPIView):
+class AdminBlogListCreateView(LogActivityMixin, generics.ListCreateAPIView):
     queryset = BlogPost.objects.all()
     serializer_class = BlogPostSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'blog'
 
 
-class AdminBlogDetailView(generics.RetrieveUpdateDestroyAPIView):
+class AdminBlogDetailView(LogActivityMixin, generics.RetrieveUpdateDestroyAPIView):
     queryset = BlogPost.objects.all()
     serializer_class = BlogPostSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'blog'

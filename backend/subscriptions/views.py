@@ -5,7 +5,8 @@ from django.core.mail import send_mail
 from django.conf import settings
 from .models import Subscriber
 from .serializers import SubscriberSerializer
-from users.permissions import IsAdminOrAbove
+from users.permissions import HasModulePermission
+from users.activity import LogActivityMixin
 
 
 class SubscribeView(generics.CreateAPIView):
@@ -49,14 +50,16 @@ class SubscribeView(generics.CreateAPIView):
 
 class AdminSubscriberListView(generics.ListAPIView):
     queryset = Subscriber.objects.all()
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'subscribers'
 
     def get_serializer_class(self):
         from .serializers import SubscriberAdminSerializer
         return SubscriberAdminSerializer
 
 
-class AdminSubscriberDeleteView(generics.DestroyAPIView):
+class AdminSubscriberDeleteView(LogActivityMixin, generics.DestroyAPIView):
     queryset = Subscriber.objects.all()
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'subscribers'
     serializer_class = SubscriberSerializer

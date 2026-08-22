@@ -5,7 +5,8 @@ from django.core.mail import send_mail
 from django.conf import settings
 from .models import DonationRecord
 from .serializers import DonationRecordSerializer
-from users.permissions import IsAdminOrAbove
+from users.permissions import HasModulePermission
+from users.activity import LogActivityMixin
 
 
 class DonationCreateView(generics.CreateAPIView):
@@ -43,16 +44,18 @@ class DonationCreateView(generics.CreateAPIView):
 class AdminDonationListView(generics.ListAPIView):
     queryset = DonationRecord.objects.all()
     serializer_class = DonationRecordSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'donations'
 
     def get_serializer_class(self):
         from .serializers import DonationRecordAdminSerializer
         return DonationRecordAdminSerializer
 
 
-class AdminDonationDetailView(generics.RetrieveUpdateDestroyAPIView):
+class AdminDonationDetailView(LogActivityMixin, generics.RetrieveUpdateDestroyAPIView):
     queryset = DonationRecord.objects.all()
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'donations'
 
     def get_serializer_class(self):
         from .serializers import DonationRecordAdminSerializer

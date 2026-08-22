@@ -1,7 +1,8 @@
 from rest_framework import generics, permissions
 from .models import GalleryCollection, GalleryPhoto
 from .serializers import GalleryCollectionSerializer, GalleryPhotoSerializer
-from users.permissions import IsAdminOrAbove
+from users.permissions import HasModulePermission
+from users.activity import LogActivityMixin
 
 
 class GalleryCollectionListView(generics.ListAPIView):
@@ -10,25 +11,29 @@ class GalleryCollectionListView(generics.ListAPIView):
 
 
 # ADMIN VIEWS
-class AdminCollectionListCreateView(generics.ListCreateAPIView):
+class AdminCollectionListCreateView(LogActivityMixin, generics.ListCreateAPIView):
     queryset = GalleryCollection.objects.prefetch_related('photos').all()
     serializer_class = GalleryCollectionSerializer
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [permissions.IsAuthenticated, HasModulePermission]
+    activity_module = 'gallery'
 
 
-class AdminCollectionDetailView(generics.RetrieveUpdateDestroyAPIView):
+class AdminCollectionDetailView(LogActivityMixin, generics.RetrieveUpdateDestroyAPIView):
     queryset = GalleryCollection.objects.prefetch_related('photos').all()
     serializer_class = GalleryCollectionSerializer
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [permissions.IsAuthenticated, HasModulePermission]
+    activity_module = 'gallery'
 
 
-class AdminPhotoListCreateView(generics.ListCreateAPIView):
+class AdminPhotoListCreateView(LogActivityMixin, generics.ListCreateAPIView):
     queryset = GalleryPhoto.objects.all()
     serializer_class = GalleryPhotoSerializer
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [permissions.IsAuthenticated, HasModulePermission]
+    activity_module = 'gallery'
 
 
-class AdminPhotoDetailView(generics.RetrieveUpdateDestroyAPIView):
+class AdminPhotoDetailView(LogActivityMixin, generics.RetrieveUpdateDestroyAPIView):
     queryset = GalleryPhoto.objects.all()
     serializer_class = GalleryPhotoSerializer
-    permission_classes = [permissions.IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [permissions.IsAuthenticated, HasModulePermission]
+    activity_module = 'gallery'

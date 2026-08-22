@@ -6,7 +6,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from .models import SermonSeries, Sermon
 from .serializers import SermonSeriesSerializer, SermonSerializer
-from users.permissions import IsAdminOrAbove
+from users.permissions import HasModulePermission
+from users.activity import LogActivityMixin
 
 
 def _with_request(view, serializer_class):
@@ -55,37 +56,41 @@ class SermonDownloadView(APIView):
 
 # --- Admin CRUD ---
 
-class AdminSermonSeriesListCreateView(generics.ListCreateAPIView):
+class AdminSermonSeriesListCreateView(LogActivityMixin, generics.ListCreateAPIView):
     queryset = SermonSeries.objects.prefetch_related('sermons').all()
     serializer_class = SermonSeriesSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'sermons'
 
     def get_serializer_context(self):
         return {**super().get_serializer_context(), 'request': self.request}
 
 
-class AdminSermonSeriesDetailView(generics.RetrieveUpdateDestroyAPIView):
+class AdminSermonSeriesDetailView(LogActivityMixin, generics.RetrieveUpdateDestroyAPIView):
     queryset = SermonSeries.objects.all()
     serializer_class = SermonSeriesSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'sermons'
 
     def get_serializer_context(self):
         return {**super().get_serializer_context(), 'request': self.request}
 
 
-class AdminSermonListCreateView(generics.ListCreateAPIView):
+class AdminSermonListCreateView(LogActivityMixin, generics.ListCreateAPIView):
     queryset = Sermon.objects.select_related('series').all()
     serializer_class = SermonSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'sermons'
 
     def get_serializer_context(self):
         return {**super().get_serializer_context(), 'request': self.request}
 
 
-class AdminSermonDetailView(generics.RetrieveUpdateDestroyAPIView):
+class AdminSermonDetailView(LogActivityMixin, generics.RetrieveUpdateDestroyAPIView):
     queryset = Sermon.objects.all()
     serializer_class = SermonSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'sermons'
 
     def get_serializer_context(self):
         return {**super().get_serializer_context(), 'request': self.request}

@@ -41,7 +41,11 @@ export default function SermonsPage() {
   const [seriesForm, setSeriesForm] = useState(EMPTY_SERIES);
   const [saving, setSaving] = useState(false);
   const [mediaFile, setMediaFile] = useState<File | null>(null);
+  const [removeFile, setRemoveFile] = useState(false);
+  const [addingNewSpeaker, setAddingNewSpeaker] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const speakerOptions = Array.from(new Set(allSermons.map((s) => s.speaker).filter(Boolean))).sort();
 
   function load() {
     Promise.all([
@@ -61,12 +65,16 @@ export default function SermonsPage() {
   function openAdd() {
     setForm(EMPTY_SERMON);
     setMediaFile(null);
+    setRemoveFile(false);
+    setAddingNewSpeaker(false);
     setSermonModal(true);
   }
 
   function openEdit(s: SermonWithName) {
     setForm(s);
     setMediaFile(null);
+    setRemoveFile(false);
+    setAddingNewSpeaker(false);
     setSermonModal(true);
   }
 
@@ -93,6 +101,7 @@ export default function SermonsPage() {
         delete payload.media_file;
         delete payload.file_url;
         delete payload.series_title;
+        if (removeFile) payload.clear_media_file = true;
         if (id) {
           await apiAuthPut(`/sermons/admin/sermons/${id}/`, payload);
         } else {
@@ -250,7 +259,35 @@ export default function SermonsPage() {
               </div>
               <div className={styles.formField}>
                 <label>Speaker</label>
-                <input value={form.speaker || ''} onChange={(e) => setForm({ ...form, speaker: e.target.value })} />
+                {addingNewSpeaker ? (
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <input
+                      value={form.speaker || ''}
+                      onChange={(e) => setForm({ ...form, speaker: e.target.value })}
+                      placeholder="Enter speaker name"
+                      autoFocus
+                    />
+                    <button
+                      type="button"
+                      className={styles.btnCancel}
+                      onClick={() => { setAddingNewSpeaker(false); setForm({ ...form, speaker: speakerOptions[0] || '' }); }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                ) : (
+                  <select
+                    value={form.speaker || ''}
+                    onChange={(e) => {
+                      if (e.target.value === '__new__') { setAddingNewSpeaker(true); setForm({ ...form, speaker: '' }); }
+                      else setForm({ ...form, speaker: e.target.value });
+                    }}
+                  >
+                    <option value="">— Select speaker —</option>
+                    {speakerOptions.map((sp) => <option key={sp} value={sp}>{sp}</option>)}
+                    <option value="__new__">+ Add new speaker…</option>
+                  </select>
+                )}
               </div>
               <div className={styles.formField}>
                 <label>Date</label>
@@ -283,20 +320,39 @@ export default function SermonsPage() {
                   </div>
                   <div className={`${styles.formField} ${styles.fullWidth}`}>
                     <label>Or Upload Video File (MP4 / MOV / etc.)</label>
-                    {form.file_url && !mediaFile && (
+                    {form.file_url && !mediaFile && !removeFile && (
                       <p style={{ fontSize: '0.8rem', color: '#6b7280', marginBottom: '0.5rem' }}>
                         Current file:{' '}
                         <a href={`${API_BASE}/sermons/${(form as Sermon).id}/download/`} style={{ color: '#f18228' }}>
                           Download existing
                         </a>
-                        {' '}— upload a new file to replace it
+                        {' '}— upload a new file to replace it, or{' '}
+                        <button
+                          type="button"
+                          onClick={() => setRemoveFile(true)}
+                          style={{ color: '#dc2626', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textDecoration: 'underline', fontSize: 'inherit' }}
+                        >
+                          remove it
+                        </button>
+                      </p>
+                    )}
+                    {removeFile && (
+                      <p style={{ fontSize: '0.8rem', color: '#dc2626', marginBottom: '0.5rem' }}>
+                        Current file will be removed when you save.{' '}
+                        <button
+                          type="button"
+                          onClick={() => setRemoveFile(false)}
+                          style={{ color: '#f18228', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textDecoration: 'underline', fontSize: 'inherit' }}
+                        >
+                          Undo
+                        </button>
                       </p>
                     )}
                     <input
                       ref={fileInputRef}
                       type="file"
                       accept="video/*"
-                      onChange={(e) => setMediaFile(e.target.files?.[0] ?? null)}
+                      onChange={(e) => { setMediaFile(e.target.files?.[0] ?? null); if (e.target.files?.[0]) setRemoveFile(false); }}
                     />
                     {mediaFile && (
                       <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.375rem' }}>

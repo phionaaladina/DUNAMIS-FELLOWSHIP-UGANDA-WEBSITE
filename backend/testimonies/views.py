@@ -4,7 +4,8 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 from .models import Testimony
 from .serializers import TestimonySerializer, TestimonyAdminSerializer
-from users.permissions import IsAdminOrAbove
+from users.permissions import IsAdminOrAbove, HasModulePermission
+from users.activity import LogActivityMixin, log_activity
 
 
 class TestimonyListView(generics.ListAPIView):
@@ -29,7 +30,8 @@ class AdminTestimonyListView(generics.ListAPIView):
     """Admin sees all testimonies (approved + pending)."""
     queryset = Testimony.objects.all()
     serializer_class = TestimonyAdminSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'testimonies'
 
     def get_queryset(self):
         qs = Testimony.objects.all()
@@ -41,10 +43,11 @@ class AdminTestimonyListView(generics.ListAPIView):
         return qs
 
 
-class AdminTestimonyDetailView(generics.RetrieveUpdateDestroyAPIView):
+class AdminTestimonyDetailView(LogActivityMixin, generics.RetrieveUpdateDestroyAPIView):
     queryset = Testimony.objects.all()
     serializer_class = TestimonyAdminSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'testimonies'
 
 
 class AdminTestimonyApproveView(APIView):
@@ -57,4 +60,5 @@ class AdminTestimonyApproveView(APIView):
             return Response({'error': 'Not found'}, status=404)
         t.is_approved = not t.is_approved
         t.save()
+        log_activity(request, 'update', 'testimonies', f'{"Approved" if t.is_approved else "Unapproved"} testimony from {t}')
         return Response(TestimonyAdminSerializer(t).data)

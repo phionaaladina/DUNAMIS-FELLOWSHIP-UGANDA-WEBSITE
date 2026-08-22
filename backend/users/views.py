@@ -9,12 +9,15 @@ from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core.mail import send_mail
 from django.conf import settings
 
-from .models import UserProfile
+from .models import UserProfile, RolePermission, ActivityLog
 from .serializers import (
     UserSerializer, CreateUserSerializer, UpdateUserRoleSerializer,
     PasswordResetRequestSerializer, PasswordResetConfirmSerializer,
+    MeUpdateSerializer, ChangePasswordSerializer,
+    RolePermissionSerializer, ActivityLogSerializer,
 )
 from .permissions import IsAdminOrAbove, IsSuperAdmin
+from .activity import log_activity
 
 # -------------------------------------------------------------------
 # Auth
@@ -32,6 +35,11 @@ class LoginView(APIView):
         except Exception:
             role = 'superadmin' if user.is_superuser else 'admin'
         refresh = RefreshToken.for_user(user)
+        log_activity(request, 'login', 'auth', f'{user.username} logged in')
+        avatar = None
+        profile = getattr(user, 'profile', None)
+        if profile and profile.avatar:
+            avatar = request.build_absolute_uri(profile.avatar.url)
         return Response({
             'access': str(refresh.access_token),
             'refresh': str(refresh),
@@ -41,6 +49,7 @@ class LoginView(APIView):
                 'email': user.email,
                 'full_name': user.get_full_name() or user.username,
                 'role': role,
+                'avatar': avatar,
             }
         })
 
@@ -49,7 +58,34 @@ class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return Response(UserSerializer(request.user).data)
+        return Response(UserSerializer(request.user, context={'request': request}).data)
+
+    def patch(self, request):
+        serializer = MeUpdateSerializer(request.user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+
+        avatar = request.FILES.get('avatar')
+        if avatar:
+            request.user.profile.avatar = avatar
+            request.user.profile.save()
+
+        log_activity(request, 'update', 'auth', f'{request.user.username} updated their profile')
+        return Response(UserSerializer(request.user, context={'request': request}).data)
+
+
+class MeChangePasswordView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ChangePasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if not request.user.check_password(serializer.validated_data['current_password']):
+            return Response({'detail': 'Current password is incorrect.'}, status=400)
+        request.user.set_password(serializer.validated_data['new_password'])
+        request.user.save()
+        log_activity(request, 'update', 'auth', f'{request.user.username} changed their password')
+        return Response({'detail': 'Password updated successfully.'})
 
 
 # -------------------------------------------------------------------
@@ -107,6 +143,7 @@ class UserCreateView(generics.CreateAPIView):
                 )
         except Exception:
             pass
+        log_activity(request, 'create', 'users', f'Created user {user.username} (role: {role})')
         return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
 
 
@@ -122,6 +159,7 @@ class UserUpdateRoleView(APIView):
         serializer.is_valid(raise_exception=True)
         user.profile.role = serializer.validated_data['role']
         user.profile.save()
+        log_activity(request, 'update', 'users', f'Changed {user.username} role to {user.profile.role}')
         return Response(UserSerializer(user).data)
 
 
@@ -132,10 +170,48 @@ class UserDeleteView(APIView):
         if request.user.pk == int(pk):
             return Response({'error': 'Cannot delete yourself'}, status=400)
         try:
-            User.objects.get(pk=pk).delete()
+            deleted_user = User.objects.get(pk=pk)
+            username = deleted_user.username
+            deleted_user.delete()
         except User.DoesNotExist:
             return Response({'error': 'User not found'}, status=404)
+        log_activity(request, 'delete', 'users', f'Deleted user {username}')
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# -------------------------------------------------------------------
+# Role permission matrix (superadmin only)
+# -------------------------------------------------------------------
+
+class RolePermissionListView(generics.ListAPIView):
+    queryset = RolePermission.objects.all()
+    serializer_class = RolePermissionSerializer
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+
+class RolePermissionUpdateView(generics.UpdateAPIView):
+    queryset = RolePermission.objects.all()
+    serializer_class = RolePermissionSerializer
+    permission_classes = [IsAuthenticated, IsSuperAdmin]
+
+    def perform_update(self, serializer):
+        instance = serializer.save()
+        log_activity(
+            self.request, 'update', 'users',
+            f'Updated {instance.role} permissions for {instance.module}',
+        )
+
+
+# -------------------------------------------------------------------
+# Activity log
+# -------------------------------------------------------------------
+
+class ActivityLogListView(generics.ListAPIView):
+    serializer_class = ActivityLogSerializer
+    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+
+    def get_queryset(self):
+        return ActivityLog.objects.all()[:200]
 
 
 # -------------------------------------------------------------------

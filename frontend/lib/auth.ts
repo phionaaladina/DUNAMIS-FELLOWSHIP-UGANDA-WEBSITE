@@ -6,6 +6,7 @@ export interface AuthUser {
   email: string;
   full_name: string;
   role: 'superadmin' | 'admin' | 'editor';
+  avatar?: string | null;
 }
 
 const TOKEN_KEY = 'dunamis_access';
@@ -33,6 +34,12 @@ export function clearAuth() {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(REFRESH_KEY);
   localStorage.removeItem(USER_KEY);
+}
+
+export function updateStoredUser(patch: Partial<AuthUser>) {
+  const current = getUser();
+  if (!current) return;
+  localStorage.setItem(USER_KEY, JSON.stringify({ ...current, ...patch }));
 }
 
 export async function login(username: string, password: string): Promise<AuthUser> {

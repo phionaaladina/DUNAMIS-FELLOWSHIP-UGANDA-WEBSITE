@@ -5,12 +5,13 @@ from .models import SermonSeries, Sermon
 class SermonSerializer(serializers.ModelSerializer):
     series_title = serializers.SerializerMethodField()
     file_url = serializers.SerializerMethodField()
+    clear_media_file = serializers.BooleanField(write_only=True, required=False, default=False)
 
     class Meta:
         model = Sermon
         fields = [
             'id', 'series', 'series_title', 'type', 'title', 'speaker',
-            'date', 'image', 'media_url', 'media_file', 'file_url',
+            'date', 'image', 'media_url', 'media_file', 'file_url', 'clear_media_file',
         ]
 
     def get_series_title(self, obj):
@@ -23,6 +24,12 @@ class SermonSerializer(serializers.ModelSerializer):
         if request:
             return request.build_absolute_uri(obj.media_file.url)
         return obj.media_file.url
+
+    def update(self, instance, validated_data):
+        if validated_data.pop('clear_media_file', False):
+            instance.media_file.delete(save=False)
+            instance.media_file = None
+        return super().update(instance, validated_data)
 
 
 class SermonSeriesSerializer(serializers.ModelSerializer):

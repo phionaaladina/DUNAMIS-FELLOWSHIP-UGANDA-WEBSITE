@@ -2,7 +2,8 @@ from rest_framework import generics
 from rest_framework.permissions import IsAuthenticated
 from .models import Event
 from .serializers import EventSerializer
-from users.permissions import IsAdminOrAbove
+from users.permissions import HasModulePermission
+from users.activity import LogActivityMixin
 
 
 class EventListView(generics.ListAPIView):
@@ -10,13 +11,15 @@ class EventListView(generics.ListAPIView):
     serializer_class = EventSerializer
 
 
-class AdminEventListCreateView(generics.ListCreateAPIView):
+class AdminEventListCreateView(LogActivityMixin, generics.ListCreateAPIView):
     queryset = Event.objects.all()
     serializer_class = EventSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'events'
 
 
-class AdminEventDetailView(generics.RetrieveUpdateDestroyAPIView):
+class AdminEventDetailView(LogActivityMixin, generics.RetrieveUpdateDestroyAPIView):
     queryset = Event.objects.all()
     serializer_class = EventSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'events'

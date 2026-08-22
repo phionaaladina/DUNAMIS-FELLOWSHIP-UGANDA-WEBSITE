@@ -14,13 +14,16 @@ import {
   MdVolunteerActivism,
   MdPeople,
   MdSupervisorAccount,
+  MdAdminPanelSettings,
+  MdHistory,
+  MdSettings,
   MdLogout,
   MdMenu,
   MdClose,
   MdNotifications,
 } from 'react-icons/md';
 import { apiAuthFetch } from '@/lib/api';
-import { getUser, clearAuth, isSuperAdmin, AuthUser } from '@/lib/auth';
+import { getUser, clearAuth, isSuperAdmin, isAdmin, AuthUser } from '@/lib/auth';
 import styles from './dashboard.module.css';
 
 const NAV = [
@@ -33,6 +36,7 @@ const NAV = [
   { href: '/dashboard/messages', label: 'Messages', icon: MdMail },
   { href: '/dashboard/donations', label: 'Partnerships', icon: MdVolunteerActivism },
   { href: '/dashboard/subscribers', label: 'Subscribers', icon: MdPeople },
+  { href: '/dashboard/settings', label: 'Settings', icon: MdSettings },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -69,9 +73,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (isLoginPage) return <>{children}</>;
   if (!user) return null;
 
-  const navItems = isSuperAdmin(user)
-    ? [...NAV, { href: '/dashboard/users', label: 'Users', icon: MdSupervisorAccount }]
-    : NAV;
+  const navItems = [
+    ...NAV,
+    ...(isAdmin(user) ? [{ href: '/dashboard/activity', label: 'Activity Log', icon: MdHistory }] : []),
+    ...(isSuperAdmin(user) ? [{ href: '/dashboard/users', label: 'Users', icon: MdSupervisorAccount }] : []),
+    ...(isSuperAdmin(user) ? [{ href: '/dashboard/permissions', label: 'Permissions', icon: MdAdminPanelSettings }] : []),
+  ];
 
   return (
     <div className={styles.layout}>
@@ -84,11 +91,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <MdClose size={22} />
           </button>
         </div>
-        <div className={styles.userInfo}>
-          <p className={styles.userName}>{user.full_name || user.username}</p>
-          <span className={`${styles.roleBadge} ${styles[user.role]}`}>
-            {user.role === 'superadmin' ? 'Super Admin' : user.role === 'admin' ? 'Admin' : 'Editor'}
-          </span>
+        <div className={styles.userInfo} style={{ display: 'flex', alignItems: 'center', gap: '0.625rem' }}>
+          {user.avatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={user.avatar} alt="" style={{ width: 38, height: 38, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
+          ) : (
+            <div className={styles.avatar}>{(user.full_name || user.username).slice(0, 1).toUpperCase()}</div>
+          )}
+          <div>
+            <p className={styles.userName}>{user.full_name || user.username}</p>
+            <span className={`${styles.roleBadge} ${styles[user.role]}`}>
+              {user.role === 'superadmin' ? 'Super Admin' : user.role === 'admin' ? 'Admin' : 'Editor'}
+            </span>
+          </div>
         </div>
         <nav className={styles.nav}>
           {navItems.map((item) => {
