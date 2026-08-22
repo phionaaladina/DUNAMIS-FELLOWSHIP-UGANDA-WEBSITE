@@ -17,37 +17,11 @@ interface BlogPost {
   is_featured: boolean;
   is_downloadable: boolean;
   pdf_url: string;
+  price: string;
+  purchase_url: string;
 }
 
 const CATEGORIES = ["All", "Devotionals", "Bible Study Guides", "Articles", "Books"];
-
-interface Book {
-  id: number;
-  title: string;
-  description: string;
-  price: string;
-  image: string;
-  purchase_link: string;
-}
-
-const MOCK_BOOKS: Book[] = [
-  {
-    id: 1,
-    title: "Walking in Grace",
-    description: "A deep dive into living a faith-filled life every day.",
-    price: "$15.99",
-    image: "/blog-bg.jpg",
-    purchase_link: "#"
-  },
-  {
-    id: 2,
-    title: "The Power of Prayer",
-    description: "Understanding God's grace and how it transforms our daily walk.",
-    price: "$12.99",
-    image: "/blog-bg.jpg",
-    purchase_link: "#"
-  }
-];
 
 function truncate(text: string, max: number) {
   if (!text) return "";
@@ -206,24 +180,44 @@ export default function BlogPage() {
               {filteredPosts.length === 0 && <p className="blog-empty">No devotionals yet.</p>}
             </div>
           ) : activeCategory === "Books" ? (
-            /* Card grid for Books */
+            /* Card grid for Books — purchase links out, not read on-site */
             <div className="blog-grid">
-              {MOCK_BOOKS.map((book) => (
-                <div key={book.id} className="blog-card" style={{ cursor: 'default' }}>
-                  <div className="blog-card-image">
-                    <img src={book.image} alt={book.title} />
-                    <span className="blog-card-category">Book</span>
-                  </div>
-                  <div className="blog-card-content">
-                    <h3 className="blog-card-title">{book.title}</h3>
-                    <p className="blog-card-excerpt">{book.description}</p>
-                    <div className="blog-card-meta" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: 'none', paddingBottom: 0 }}>
-                      <span style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--navy)' }}>{book.price}</span>
-                      <a href={book.purchase_link} className="blog-card-read" style={{ textDecoration: 'none', textAlign: 'center', flex: 'none', padding: '0.5rem 1.25rem' }}>Purchase</a>
+              {filteredPosts.map((post) => {
+                const img = resolveImg(post.image);
+                return (
+                  <div key={post.id} className="blog-card" style={{ cursor: 'default' }}>
+                    <div className="blog-card-image">
+                      <img
+                        src={img}
+                        alt={post.title}
+                        onError={(e) => { (e.target as HTMLImageElement).src = DEFAULT_IMG; }}
+                      />
+                      <span className="blog-card-category">Book</span>
+                    </div>
+                    <div className="blog-card-content">
+                      <h3 className="blog-card-title">{post.title}</h3>
+                      <p className="blog-card-excerpt">{post.excerpt}</p>
+                      <div className="blog-card-meta" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: 'none', paddingBottom: 0 }}>
+                        {post.price && <span style={{ fontWeight: 'bold', fontSize: '1.2rem', color: 'var(--navy)' }}>{post.price}</span>}
+                        {post.purchase_url ? (
+                          <a
+                            href={post.purchase_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="blog-card-read"
+                            style={{ textDecoration: 'none', textAlign: 'center', flex: 'none', padding: '0.5rem 1.25rem' }}
+                          >
+                            Purchase
+                          </a>
+                        ) : (
+                          <span style={{ fontSize: '0.85rem', color: '#888' }}>Coming soon</span>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
+              {filteredPosts.length === 0 && <p className="blog-empty">No books available yet.</p>}
             </div>
           ) : (
             /* Card grid for other categories */

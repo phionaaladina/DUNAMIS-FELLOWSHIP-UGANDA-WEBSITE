@@ -15,11 +15,15 @@ interface BlogPost {
   read_time?: string;
   is_featured: boolean;
   is_downloadable: boolean;
+  price?: string;
+  purchase_url?: string;
+  image?: string;
 }
 
 const EMPTY: Partial<BlogPost> = {
   title: '', category: 'Devotionals', author: '', excerpt: '',
   content: '', date: '', read_time: '', is_featured: false, is_downloadable: false,
+  price: '', purchase_url: '', image: '',
 };
 
 const CATEGORIES = ['Devotionals', 'Bible Study Guides', 'Articles', 'Books'];
@@ -167,22 +171,49 @@ export default function BlogPage() {
                 <label>Author</label>
                 <input value={form.author || ''} onChange={(e) => setForm({ ...form, author: e.target.value })} />
               </div>
+              <div className={`${styles.formField} ${styles.fullWidth}`}>
+                <label>{form.category === 'Books' ? 'Cover Image URL' : 'Image URL'} (optional)</label>
+                <input value={form.image || ''} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://..." />
+                {form.image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={form.image} alt="Preview" style={{ marginTop: '0.5rem', maxHeight: '90px', borderRadius: '0.375rem' }} />
+                )}
+              </div>
               <div className={styles.formField}>
                 <label>Date</label>
                 <input type="date" value={form.date || ''} onChange={(e) => setForm({ ...form, date: e.target.value })} />
               </div>
-              <div className={styles.formField}>
-                <label>Read Time</label>
-                <input value={form.read_time || ''} onChange={(e) => setForm({ ...form, read_time: e.target.value })} placeholder="e.g. 5 min read" />
-              </div>
+              {form.category !== 'Books' && (
+                <div className={styles.formField}>
+                  <label>Read Time</label>
+                  <input value={form.read_time || ''} onChange={(e) => setForm({ ...form, read_time: e.target.value })} placeholder="e.g. 5 min read" />
+                </div>
+              )}
+              {form.category === 'Books' && (
+                <div className={styles.formField}>
+                  <label>Price</label>
+                  <input value={form.price || ''} onChange={(e) => setForm({ ...form, price: e.target.value })} placeholder="e.g. $15.99" />
+                </div>
+              )}
               <div className={`${styles.formField} ${styles.fullWidth}`}>
-                <label>Excerpt</label>
+                <label>{form.category === 'Books' ? 'Short Description' : 'Excerpt'}</label>
                 <textarea value={form.excerpt || ''} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} />
               </div>
-              <div className={`${styles.formField} ${styles.fullWidth}`}>
-                <label>Content</label>
-                <textarea value={form.content || ''} onChange={(e) => setForm({ ...form, content: e.target.value })} style={{ minHeight: 120 }} />
-              </div>
+              {form.category === 'Books' ? (
+                <div className={`${styles.formField} ${styles.fullWidth}`}>
+                  <label>Purchase Link (where readers buy the book — Selar, your store, etc.)</label>
+                  <input
+                    value={form.purchase_url || ''}
+                    onChange={(e) => setForm({ ...form, purchase_url: e.target.value })}
+                    placeholder="https://..."
+                  />
+                </div>
+              ) : (
+                <div className={`${styles.formField} ${styles.fullWidth}`}>
+                  <label>Content</label>
+                  <textarea value={form.content || ''} onChange={(e) => setForm({ ...form, content: e.target.value })} style={{ minHeight: 120 }} />
+                </div>
+              )}
               <div className={styles.formField}>
                 <label>Featured?</label>
                 <select value={form.is_featured ? 'yes' : 'no'} onChange={(e) => setForm({ ...form, is_featured: e.target.value === 'yes' })}>
