@@ -27,7 +27,9 @@ interface Series {
 
 type SermonWithName = Sermon & { series_name: string };
 
-const EMPTY_SERMON: Partial<Sermon> = { title: '', speaker: '', type: 'video', date: '', media_url: '', series: null };
+const todayStr = () => new Date().toISOString().slice(0, 10);
+
+const EMPTY_SERMON = (): Partial<Sermon> => ({ title: '', speaker: '', type: 'video', date: todayStr(), media_url: '', series: null });
 const EMPTY_SERIES = { title: '', description: '' };
 
 export default function SermonsPage() {
@@ -63,7 +65,7 @@ export default function SermonsPage() {
   useEffect(() => { load(); }, []);
 
   function openAdd() {
-    setForm(EMPTY_SERMON);
+    setForm(EMPTY_SERMON());
     setMediaFile(null);
     setRemoveFile(false);
     setAddingNewSpeaker(false);
@@ -82,11 +84,12 @@ export default function SermonsPage() {
     setSaving(true);
     try {
       const id = (form as Sermon).id;
+      const date = form.date || todayStr();
       if (mediaFile) {
         const fd = new FormData();
         fd.append('title', form.title || '');
         fd.append('speaker', form.speaker || '');
-        fd.append('date', form.date || '');
+        fd.append('date', date);
         fd.append('type', form.type || 'video');
         if (form.series) fd.append('series', String(form.series));
         fd.append('media_url', form.media_url || '');
@@ -98,7 +101,7 @@ export default function SermonsPage() {
           await apiAuthPostFile('/sermons/admin/sermons/', fd);
         }
       } else {
-        const payload: Record<string, unknown> = { ...form, series: form.series || null };
+        const payload: Record<string, unknown> = { ...form, date, series: form.series || null };
         delete payload.media_file;
         delete payload.file_url;
         delete payload.series_title;
