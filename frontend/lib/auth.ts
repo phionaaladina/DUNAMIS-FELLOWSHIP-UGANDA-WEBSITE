@@ -51,3 +51,21 @@ export function isSuperAdmin(user: AuthUser | null) {
 export function isAdmin(user: AuthUser | null) {
   return user?.role === 'superadmin' || user?.role === 'admin';
 }
+
+export async function requestPasswordReset(email: string): Promise<{ detail: string }> {
+  return await apiPost<{ detail: string }>('/auth/password-reset/', { email });
+}
+
+export async function resetPasswordSubmit(
+  email: string,
+  token: string,
+  newPassword: string
+): Promise<{ detail: string }> {
+  return await apiPost<{ detail: string }>('/auth/password-reset/confirm/', {
+    email,
+    token,
+    new_password: newPassword,
+    confirm_password: newPassword,
+  });
+}
+

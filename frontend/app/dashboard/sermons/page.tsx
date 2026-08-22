@@ -6,8 +6,8 @@ import styles from '../dashboard.module.css';
 
 interface Sermon {
   id: number;
-  series: number;
-  series_title?: string;
+  series: number | null;
+  series_title?: string | null;
   type: string;
   title: string;
   speaker: string;
@@ -27,7 +27,7 @@ interface Series {
 
 type SermonWithName = Sermon & { series_name: string };
 
-const EMPTY_SERMON: Partial<Sermon> = { title: '', speaker: '', type: 'video', date: '', media_url: '', series: 0 };
+const EMPTY_SERMON: Partial<Sermon> = { title: '', speaker: '', type: 'video', date: '', media_url: '', series: null };
 const EMPTY_SERIES = { title: '', description: '' };
 
 export default function SermonsPage() {
@@ -40,14 +40,17 @@ export default function SermonsPage() {
   const [form, setForm] = useState<Partial<Sermon>>(EMPTY_SERMON);
   const [seriesForm, setSeriesForm] = useState(EMPTY_SERIES);
   const [saving, setSaving] = useState(false);
-  const [audioFile, setAudioFile] = useState<File | null>(null);
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function load() {
-    apiAuthFetch<Series[]>('/sermons/admin/series/')
-      .then((data) => {
-        setSeriesList(data);
-        setAllSermons(data.flatMap((s) => s.sermons.map((ser) => ({ ...ser, series_name: s.title }))));
+    Promise.all([
+      apiAuthFetch<Series[]>('/sermons/admin/series/'),
+      apiAuthFetch<Sermon[]>('/sermons/admin/sermons/'),
+    ])
+      .then(([seriesData, sermonsData]) => {
+        setSeriesList(seriesData);
+        setAllSermons(sermonsData.map((s) => ({ ...s, series_name: s.series_title || 'No series' })));
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -57,38 +60,39 @@ export default function SermonsPage() {
 
   function openAdd() {
     setForm(EMPTY_SERMON);
-    setAudioFile(null);
+    setMediaFile(null);
     setSermonModal(true);
   }
 
   function openEdit(s: SermonWithName) {
     setForm(s);
-    setAudioFile(null);
+    setMediaFile(null);
     setSermonModal(true);
   }
 
   async function handleSave() {
-    if (!form.series) { alert('Please select a series'); return; }
     setSaving(true);
     try {
       const id = (form as Sermon).id;
-      if (form.type === 'audio' && audioFile) {
+      if (mediaFile) {
         const fd = new FormData();
         fd.append('title', form.title || '');
         fd.append('speaker', form.speaker || '');
         fd.append('date', form.date || '');
-        fd.append('type', 'audio');
-        fd.append('series', String(form.series));
+        fd.append('type', form.type || 'video');
+        if (form.series) fd.append('series', String(form.series));
         fd.append('media_url', form.media_url || '');
-        fd.append('media_file', audioFile);
+        fd.append('media_file', mediaFile);
         if (id) {
           await apiAuthPutFile(`/sermons/admin/sermons/${id}/`, fd);
         } else {
           await apiAuthPostFile('/sermons/admin/sermons/', fd);
         }
       } else {
-        const payload = { ...form };
-        delete (payload as Record<string, unknown>).media_file;
+        const payload: Record<string, unknown> = { ...form, series: form.series || null };
+        delete payload.media_file;
+        delete payload.file_url;
+        delete payload.series_title;
         if (id) {
           await apiAuthPut(`/sermons/admin/sermons/${id}/`, payload);
         } else {
@@ -179,7 +183,7 @@ export default function SermonsPage() {
                       {s.type === 'video' && s.media_url
                         ? <span style={{ color: '#f18228', fontSize: '0.8rem' }}>YouTube</span>
                         : s.file_url
-                          ? <a href={`${API_BASE}/sermons/${s.id}/download/`} style={{ color: '#f18228', fontSize: '0.8rem' }}>Audio file</a>
+                          ? <a href={`${API_BASE}/sermons/${s.id}/download/`} style={{ color: '#f18228', fontSize: '0.8rem' }}>{s.type === 'video' ? 'Video file' : 'Audio file'}</a>
                           : <span style={{ color: '#9ca3af', fontSize: '0.8rem' }}>—</span>
                       }
                     </td>
@@ -210,6 +214,13 @@ export default function SermonsPage() {
               <div><strong>Date:</strong> {viewModal.date}</div>
               {viewModal.type === 'video' && viewModal.media_url && (
                 <div><strong>YouTube URL:</strong> <a href={viewModal.media_url} target="_blank" rel="noreferrer" style={{ color: '#f18228', wordBreak: 'break-all' }}>{viewModal.media_url}</a></div>
+              )}
+              {viewModal.type === 'video' && viewModal.file_url && (
+                <div>
+                  <strong>Video file:</strong>{' '}
+                  <a href={`${API_BASE}/sermons/${viewModal.id}/download/`} style={{ color: '#f18228' }}>Download</a>
+                  <video controls src={viewModal.file_url} style={{ display: 'block', marginTop: '0.5rem', width: '100%', maxHeight: '260px' }} />
+                </div>
               )}
               {viewModal.type === 'audio' && viewModal.file_url && (
                 <div>
@@ -247,32 +258,57 @@ export default function SermonsPage() {
               </div>
               <div className={styles.formField}>
                 <label>Type</label>
-                <select value={form.type || 'video'} onChange={(e) => { setForm({ ...form, type: e.target.value }); setAudioFile(null); }}>
-                  <option value="video">Video (YouTube)</option>
-                  <option value="audio">Audio (file upload)</option>
+                <select value={form.type || 'video'} onChange={(e) => { setForm({ ...form, type: e.target.value }); setMediaFile(null); }}>
+                  <option value="video">Video</option>
+                  <option value="audio">Audio</option>
                 </select>
               </div>
               <div className={styles.formField}>
-                <label>Series *</label>
-                <select value={form.series || ''} onChange={(e) => setForm({ ...form, series: Number(e.target.value) })}>
-                  <option value="">— Select series —</option>
+                <label>Series (optional)</label>
+                <select value={form.series || ''} onChange={(e) => setForm({ ...form, series: e.target.value ? Number(e.target.value) : null })}>
+                  <option value="">— No series (standalone teaching) —</option>
                   {seriesList.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
                 </select>
               </div>
 
               {form.type === 'video' ? (
-                <div className={`${styles.formField} ${styles.fullWidth}`}>
-                  <label>YouTube URL</label>
-                  <input
-                    value={form.media_url || ''}
-                    onChange={(e) => setForm({ ...form, media_url: e.target.value })}
-                    placeholder="https://www.youtube.com/watch?v=..."
-                  />
-                </div>
+                <>
+                  <div className={`${styles.formField} ${styles.fullWidth}`}>
+                    <label>YouTube URL (leave blank if uploading a video file)</label>
+                    <input
+                      value={form.media_url || ''}
+                      onChange={(e) => setForm({ ...form, media_url: e.target.value })}
+                      placeholder="https://www.youtube.com/watch?v=..."
+                    />
+                  </div>
+                  <div className={`${styles.formField} ${styles.fullWidth}`}>
+                    <label>Or Upload Video File (MP4 / MOV / etc.)</label>
+                    {form.file_url && !mediaFile && (
+                      <p style={{ fontSize: '0.8rem', color: '#6b7280', marginBottom: '0.5rem' }}>
+                        Current file:{' '}
+                        <a href={`${API_BASE}/sermons/${(form as Sermon).id}/download/`} style={{ color: '#f18228' }}>
+                          Download existing
+                        </a>
+                        {' '}— upload a new file to replace it
+                      </p>
+                    )}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="video/*"
+                      onChange={(e) => setMediaFile(e.target.files?.[0] ?? null)}
+                    />
+                    {mediaFile && (
+                      <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.375rem' }}>
+                        Selected: {mediaFile.name} ({(mediaFile.size / 1024 / 1024).toFixed(1)} MB)
+                      </p>
+                    )}
+                  </div>
+                </>
               ) : (
                 <div className={`${styles.formField} ${styles.fullWidth}`}>
-                  <label>Audio File (MP3 / M4A)</label>
-                  {form.file_url && !audioFile && (
+                  <label>Audio File (MP3 / M4A / WAV / etc.)</label>
+                  {form.file_url && !mediaFile && (
                     <p style={{ fontSize: '0.8rem', color: '#6b7280', marginBottom: '0.5rem' }}>
                       Current file:{' '}
                       <a href={`${API_BASE}/sermons/${(form as Sermon).id}/download/`} style={{ color: '#f18228' }}>
@@ -285,11 +321,11 @@ export default function SermonsPage() {
                     ref={fileInputRef}
                     type="file"
                     accept="audio/*"
-                    onChange={(e) => setAudioFile(e.target.files?.[0] ?? null)}
+                    onChange={(e) => setMediaFile(e.target.files?.[0] ?? null)}
                   />
-                  {audioFile && (
+                  {mediaFile && (
                     <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.375rem' }}>
-                      Selected: {audioFile.name} ({(audioFile.size / 1024 / 1024).toFixed(1)} MB)
+                      Selected: {mediaFile.name} ({(mediaFile.size / 1024 / 1024).toFixed(1)} MB)
                     </p>
                   )}
                 </div>

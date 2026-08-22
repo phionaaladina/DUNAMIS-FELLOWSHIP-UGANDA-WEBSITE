@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth.models import User
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from .models import UserProfile
 
 
@@ -43,3 +44,43 @@ class CreateUserSerializer(serializers.ModelSerializer):
 
 class UpdateUserRoleSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=UserProfile.ROLES)
+
+
+class PasswordResetRequestSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+    def validate_email(self, value):
+        # Always return without revealing whether the email exists
+        return value.lower().strip()
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    token = serializers.CharField()
+    new_password = serializers.CharField(min_length=8, write_only=True)
+    confirm_password = serializers.CharField(min_length=8, write_only=True)
+
+    def validate_email(self, value):
+        return value.lower().strip()
+
+    def validate_token(self, value):
+        # Strip any accidental whitespace from copy-pasting
+        return value.strip()
+
+    def validate(self, data):
+        if data['new_password'] != data['confirm_password']:
+            raise serializers.ValidationError({'confirm_password': 'Passwords do not match.'})
+
+        # Look up user by email
+        try:
+            user = User.objects.get(email__iexact=data['email'])
+        except User.DoesNotExist:
+            raise serializers.ValidationError({'email': 'Invalid email or token.'})
+
+        # Validate token
+        token_generator = PasswordResetTokenGenerator()
+        if not token_generator.check_token(user, data['token']):
+            raise serializers.ValidationError({'token': 'Reset token is invalid or has expired.'})
+
+        data['user'] = user
+        return data

@@ -3,7 +3,7 @@ from .models import SermonSeries, Sermon
 
 
 class SermonSerializer(serializers.ModelSerializer):
-    series_title = serializers.CharField(source='series.title', read_only=True)
+    series_title = serializers.SerializerMethodField()
     file_url = serializers.SerializerMethodField()
 
     class Meta:
@@ -12,6 +12,9 @@ class SermonSerializer(serializers.ModelSerializer):
             'id', 'series', 'series_title', 'type', 'title', 'speaker',
             'date', 'image', 'media_url', 'media_file', 'file_url',
         ]
+
+    def get_series_title(self, obj):
+        return obj.series.title if obj.series else None
 
     def get_file_url(self, obj):
         if not obj.media_file:

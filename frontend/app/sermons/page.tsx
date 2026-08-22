@@ -6,8 +6,8 @@ import { apiFetch, API_BASE } from "@/lib/api";
 
 interface Sermon {
   id: number;
-  series: number;
-  series_title: string;
+  series: number | null;
+  series_title: string | null;
   type: "video" | "audio";
   title: string;
   speaker: string;
@@ -37,11 +37,10 @@ function getYouTubeEmbedUrl(url: string): string | null {
 
 function getPlayUrl(sermon: Sermon): string | null {
   if (sermon.type === "audio") return sermon.file_url || sermon.media_url || null;
-  return sermon.media_url || null;
+  return sermon.media_url || sermon.file_url || null;
 }
 
 function getDownloadUrl(sermon: Sermon): string | null {
-  if (sermon.type !== "audio") return null;
   if (sermon.file_url) return `${API_BASE}/sermons/${sermon.id}/download/`;
   return null;
 }
@@ -57,10 +56,13 @@ export default function SermonsPage() {
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
-    apiFetch<SermonSeries[]>("/sermons/series/")
-      .then((data) => {
-        setSermonSeries(data);
-        setAllSermons(data.flatMap((s) => s.sermons.map((sermon) => ({ ...sermon, series_name: s.title }))));
+    Promise.all([
+      apiFetch<SermonSeries[]>("/sermons/series/"),
+      apiFetch<Sermon[]>("/sermons/"),
+    ])
+      .then(([seriesData, sermonsData]) => {
+        setSermonSeries(seriesData);
+        setAllSermons(sermonsData.map((sermon) => ({ ...sermon, series_name: sermon.series_title || "Standalone Teaching" })));
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -280,7 +282,7 @@ export default function SermonsPage() {
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
-                  Download Audio
+                  {activeSermon.type === "audio" ? "Download Audio" : "Download Video"}
                 </a>
               </div>
             )}

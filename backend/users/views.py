@@ -5,11 +5,15 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from django.core.mail import send_mail
 from django.conf import settings
 
 from .models import UserProfile
-from .serializers import UserSerializer, CreateUserSerializer, UpdateUserRoleSerializer
+from .serializers import (
+    UserSerializer, CreateUserSerializer, UpdateUserRoleSerializer,
+    PasswordResetRequestSerializer, PasswordResetConfirmSerializer,
+)
 from .permissions import IsAdminOrAbove, IsSuperAdmin
 
 # -------------------------------------------------------------------
@@ -162,3 +166,108 @@ class DashboardStatsView(APIView):
             'donations': DonationRecord.objects.count(),
             'subscribers': Subscriber.objects.filter(is_active=True).count(),
         })
+
+
+# -------------------------------------------------------------------
+# Password reset
+# -------------------------------------------------------------------
+
+class PasswordResetRequestView(APIView):
+    """
+    POST /api/auth/password-reset/
+    Body: { "email": "user@example.com" }
+
+    Sends a password-reset email if the address matches a registered user.
+    Always returns 200 to avoid leaking which emails are registered.
+    """
+
+    def post(self, request):
+        serializer = PasswordResetRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data['email']
+
+        try:
+            user = User.objects.get(email__iexact=email)
+        except User.DoesNotExist:
+            # Return success regardless so we don't reveal registered emails
+            return Response({'detail': 'If that email is registered, a reset link has been sent.'})
+
+        token_generator = PasswordResetTokenGenerator()
+        token = token_generator.make_token(user)
+
+        frontend_url = getattr(settings, 'FRONTEND_URL', 'https://admin.dunamisfa.org')
+        reset_url = f'{frontend_url}/dashboard/login'
+
+        # Always log the token so it's visible in the server console during dev
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.warning(f'[PASSWORD RESET] User: {user.username} | Email: {user.email} | Token: {token}')
+
+        send_mail(
+            subject='[Dunamis] Password Reset Request',
+            message=(
+                f'Hello {user.get_full_name() or user.username},\n\n'
+                f'We received a request to reset your Dunamis Fellowship dashboard password.\n\n'
+                f'Your reset token (valid for 24 hours):\n\n'
+                f'{token}\n\n'
+                f'Go to the login page and click "Forgot Password?", then enter your email '
+                f'and paste the token above:\n'
+                f'{reset_url}\n\n'
+                f'If you did not request this, you can safely ignore this email.\n\n'
+                f'God bless you!\n'
+                f'Dunamis Fellowship Arua'
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+
+        return Response({'detail': 'If that email is registered, a reset link has been sent.'})
+
+
+class PasswordResetConfirmView(APIView):
+    """
+    POST /api/auth/password-reset/confirm/
+    Body: { "email": "...", "token": "...", "new_password": "...", "confirm_password": "..." }
+    """
+
+    def post(self, request):
+        import logging
+        logger = logging.getLogger(__name__)
+
+        email = request.data.get('email', '').strip().lower()
+        token = request.data.get('token', '').strip()
+        new_password = request.data.get('new_password', '')
+
+        logger.warning(f'[RESET CONFIRM] email={email!r} token={token!r} pw_len={len(new_password)}')
+
+        # --- basic validation ---
+        if not email or not token or not new_password:
+            return Response({'detail': 'email, token and new_password are all required.'}, status=400)
+
+        if len(new_password) < 8:
+            return Response({'detail': 'Password must be at least 8 characters.'}, status=400)
+
+        # --- look up user ---
+        try:
+            user = User.objects.get(email__iexact=email)
+        except User.DoesNotExist:
+            logger.warning(f'[RESET CONFIRM] No user found for email={email!r}')
+            return Response({'detail': 'Invalid email or token.'}, status=400)
+
+        logger.warning(f'[RESET CONFIRM] Found user: {user.username} (id={user.id})')
+
+        # --- validate token ---
+        token_generator = PasswordResetTokenGenerator()
+        valid = token_generator.check_token(user, token)
+        logger.warning(f'[RESET CONFIRM] Token valid: {valid}')
+
+        if not valid:
+            return Response({'detail': 'Reset token is invalid or has expired. Please request a new one.'}, status=400)
+
+        # --- save new password ---
+        user.set_password(new_password)
+        user.save()
+        logger.warning(f'[RESET CONFIRM] Password updated for user: {user.username}')
+
+        return Response({'detail': 'Password has been reset successfully. You can now log in.'})

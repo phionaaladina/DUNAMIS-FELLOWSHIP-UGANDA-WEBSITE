@@ -17,7 +17,10 @@ class SermonSeries(models.Model):
 class Sermon(models.Model):
     MEDIA_TYPES = [('video', 'Video'), ('audio', 'Audio')]
 
-    series = models.ForeignKey(SermonSeries, related_name='sermons', on_delete=models.CASCADE)
+    series = models.ForeignKey(
+        SermonSeries, related_name='sermons', on_delete=models.SET_NULL,
+        null=True, blank=True,
+    )
     type = models.CharField(max_length=10, choices=MEDIA_TYPES)
     title = models.CharField(max_length=300)
     speaker = models.CharField(max_length=200, default='TheMAN Ngaka Brian')

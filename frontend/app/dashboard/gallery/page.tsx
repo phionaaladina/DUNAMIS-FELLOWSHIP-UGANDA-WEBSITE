@@ -1,8 +1,9 @@
 'use client';
-import { useEffect, useState } from 'react';
-import { MdEdit, MdDelete, MdAdd, MdImage } from 'react-icons/md';
+import { useEffect, useMemo, useState } from 'react';
+import { MdEdit, MdDelete, MdAdd, MdImage, MdClose, MdCloudUpload, MdPhotoLibrary } from 'react-icons/md';
 import { apiAuthFetch, apiAuthDelete, apiAuthPost, apiAuthPatch, API_BASE } from '@/lib/api';
 import styles from '../dashboard.module.css';
+import gStyles from './gallery.module.css';
 
 const MEDIA_BASE = API_BASE.replace('/api', '');
 
@@ -29,6 +30,51 @@ interface Collection {
   photos: Photo[];
 }
 
+function Dropzone({
+  label,
+  hint,
+  multiple,
+  onFiles,
+}: {
+  label: string;
+  hint: string;
+  multiple?: boolean;
+  onFiles: (files: File[]) => void;
+}) {
+  return (
+    <label className={gStyles.dropzone}>
+      <input
+        type="file"
+        accept="image/*"
+        multiple={multiple}
+        onChange={(e) => onFiles(Array.from(e.target.files || []))}
+      />
+      <MdCloudUpload size={28} className={gStyles.dropzoneIcon} />
+      <p className={gStyles.dropzoneText}>{label}</p>
+      <p className={gStyles.dropzoneHint}>{hint}</p>
+    </label>
+  );
+}
+
+function FilePreviewGrid({ files, onRemove }: { files: File[]; onRemove: (index: number) => void }) {
+  const urls = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
+  useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls]);
+
+  if (files.length === 0) return null;
+  return (
+    <div className={gStyles.previewGrid}>
+      {files.map((f, i) => (
+        <div key={`${f.name}-${i}`} className={gStyles.previewThumb}>
+          <img src={urls[i]} alt={f.name} />
+          <button type="button" className={gStyles.previewRemove} onClick={() => onRemove(i)} title="Remove">
+            <MdClose size={13} />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function GalleryAdminPage() {
   const [collections, setCollections] = useState<Collection[]>([]);
   const [loading, setLoading] = useState(true);
@@ -38,7 +84,10 @@ export default function GalleryAdminPage() {
   const [newCollection, setNewCollection] = useState({ name: '', date: '', category: '' });
   const [newCoverFile, setNewCoverFile] = useState<File | null>(null);
   const [managingPhotos, setManagingPhotos] = useState<Collection | null>(null);
-  const [newPhoto, setNewPhoto] = useState<{ image: File | null; caption: string; order: number }>({ image: null, caption: '', order: 0 });
+  const [newPhotoFiles, setNewPhotoFiles] = useState<File[]>([]);
+  const [newPhotoCaption, setNewPhotoCaption] = useState('');
+  const [uploadingPhotos, setUploadingPhotos] = useState(false);
+  const [savingCollection, setSavingCollection] = useState(false);
 
   function load() {
     apiAuthFetch<Collection[]>('/gallery/admin/collections/')
@@ -51,6 +100,7 @@ export default function GalleryAdminPage() {
 
   async function handleCreateCollection(e: React.FormEvent) {
     e.preventDefault();
+    setSavingCollection(true);
     try {
       const fd = new FormData();
       fd.append('name', newCollection.name);
@@ -62,12 +112,13 @@ export default function GalleryAdminPage() {
       setNewCollection({ name: '', date: '', category: '' });
       setNewCoverFile(null);
       load();
-    } catch (e: any) { alert(e.message); }
+    } catch (e: unknown) { alert((e as Error).message); } finally { setSavingCollection(false); }
   }
 
   async function handleUpdateCollection(e: React.FormEvent) {
     e.preventDefault();
     if (!editing) return;
+    setSavingCollection(true);
     try {
       const fd = new FormData();
       fd.append('name', editing.name);
@@ -79,7 +130,7 @@ export default function GalleryAdminPage() {
       setEditing(null);
       setEditCoverFile(null);
       load();
-    } catch (e: any) { alert(e.message); }
+    } catch (e: unknown) { alert((e as Error).message); } finally { setSavingCollection(false); }
   }
 
   async function handleDeleteCollection(id: number) {
@@ -87,26 +138,33 @@ export default function GalleryAdminPage() {
     try {
       await apiAuthDelete(`/gallery/admin/collections/${id}/`);
       load();
-    } catch (e: any) { alert(e.message); }
+    } catch (e: unknown) { alert((e as Error).message); }
   }
 
-  async function handleAddPhoto(e: React.FormEvent) {
+  async function handleAddPhotos(e: React.FormEvent) {
     e.preventDefault();
-    if (!managingPhotos || !newPhoto.image) return;
+    if (!managingPhotos || newPhotoFiles.length === 0) return;
+    setUploadingPhotos(true);
     try {
-      const fd = new FormData();
-      fd.append('image', newPhoto.image);
-      fd.append('caption', newPhoto.caption);
-      fd.append('order', String(newPhoto.order));
-      fd.append('collection', String(managingPhotos.id));
-      await apiAuthPost('/gallery/admin/photos/', fd);
-      setNewPhoto({ image: null, caption: '', order: 0 });
-      const fileInput = document.getElementById('photo-upload') as HTMLInputElement;
-      if (fileInput) fileInput.value = '';
+      const startOrder = managingPhotos.photos.length;
+      for (let i = 0; i < newPhotoFiles.length; i++) {
+        const fd = new FormData();
+        fd.append('image', newPhotoFiles[i]);
+        fd.append('caption', newPhotoCaption);
+        fd.append('order', String(startOrder + i));
+        fd.append('collection', String(managingPhotos.id));
+        await apiAuthPost('/gallery/admin/photos/', fd);
+      }
+      setNewPhotoFiles([]);
+      setNewPhotoCaption('');
       const updated = await apiAuthFetch<Collection>(`/gallery/admin/collections/${managingPhotos.id}/`);
       setManagingPhotos(updated);
       load();
-    } catch (e: any) { alert(e.message); }
+    } catch (e: unknown) { alert((e as Error).message); } finally { setUploadingPhotos(false); }
+  }
+
+  function removeSelectedFile(index: number) {
+    setNewPhotoFiles((files) => files.filter((_, i) => i !== index));
   }
 
   async function handleDeletePhoto(photoId: number) {
@@ -118,7 +176,7 @@ export default function GalleryAdminPage() {
         setManagingPhotos(updated);
       }
       load();
-    } catch (e: any) { alert(e.message); }
+    } catch (e: unknown) { alert((e as Error).message); }
   }
 
   return (
@@ -130,53 +188,40 @@ export default function GalleryAdminPage() {
         </button>
       </div>
 
-      <div className={styles.table}>
-        <div className={styles.tableHeader}>
-          <h2>All Collections ({collections.length})</h2>
+      {loading ? (
+        <p className={styles.loading}>Loading collections...</p>
+      ) : collections.length === 0 ? (
+        <p className={styles.emptyState}>No collections yet. Create one to start uploading photos.</p>
+      ) : (
+        <div className={gStyles.grid}>
+          {collections.map((c) => (
+            <div key={c.id} className={gStyles.card}>
+              <div className={gStyles.cardImageWrap}>
+                {c.cover_image ? (
+                  <img src={imgUrl(c.cover_image)} alt={c.name} className={gStyles.cardImage} />
+                ) : (
+                  <div className={gStyles.cardImagePlaceholder}><MdImage size={40} /></div>
+                )}
+                <span className={`${gStyles.cardBadge} ${gStyles.cardBadgeCategory}`}>{c.category || 'Uncategorized'}</span>
+                <span className={`${gStyles.cardBadge} ${gStyles.cardBadgeCount}`}>
+                  {c.photos?.length || 0} photo{c.photos?.length === 1 ? '' : 's'}
+                </span>
+                <div className={gStyles.cardActions}>
+                  <button className={`${gStyles.cardActionBtn} ${gStyles.primary}`} title="Edit Info" onClick={() => { setEditing(c); setEditCoverFile(null); }}><MdEdit size={16} /></button>
+                  <button className={`${gStyles.cardActionBtn} ${gStyles.danger}`} title="Delete" onClick={() => handleDeleteCollection(c.id)}><MdDelete size={16} /></button>
+                </div>
+              </div>
+              <div className={gStyles.cardBody}>
+                <h3 className={gStyles.cardTitle} title={c.name}>{c.name}</h3>
+                <p className={gStyles.cardMeta}>{new Date(c.date).toLocaleDateString()}</p>
+                <button className={gStyles.cardManageBtn} onClick={() => setManagingPhotos(c)}>
+                  <MdPhotoLibrary size={16} /> Manage Photos
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
-        <div className={styles.tableWrap}>
-          {loading ? (
-            <p className={styles.loading}>Loading collections...</p>
-          ) : collections.length === 0 ? (
-            <p className={styles.emptyState}>No collections found.</p>
-          ) : (
-            <table>
-              <thead>
-                <tr>
-                  <th>Cover</th>
-                  <th>Collection Name</th>
-                  <th>Category</th>
-                  <th>Date</th>
-                  <th>Photos</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {collections.map((c) => (
-                  <tr key={c.id}>
-                    <td>
-                      {c.cover_image
-                        ? <img src={imgUrl(c.cover_image)} alt="" style={{ width: 48, height: 36, objectFit: 'cover', borderRadius: 6 }} />
-                        : <span style={{ color: '#94a3b8', fontSize: '0.75rem' }}>No cover</span>}
-                    </td>
-                    <td style={{ fontWeight: 600 }}>{c.name}</td>
-                    <td><span className={`${styles.badge} ${styles.blue}`}>{c.category || 'Uncategorized'}</span></td>
-                    <td>{new Date(c.date).toLocaleDateString()}</td>
-                    <td>{c.photos?.length || 0} items</td>
-                    <td>
-                      <div className={styles.actionBtns}>
-                        <button className={`${styles.btnSm} ${styles.btnRead}`} title="Manage Photos" onClick={() => setManagingPhotos(c)}><MdImage size={16} /></button>
-                        <button className={`${styles.btnSm} ${styles.btnEdit}`} title="Edit Info" onClick={() => { setEditing(c); setEditCoverFile(null); }}><MdEdit size={16} /></button>
-                        <button className={`${styles.btnSm} ${styles.btnDelete}`} title="Delete" onClick={() => handleDeleteCollection(c.id)}><MdDelete size={16} /></button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </div>
+      )}
 
       {/* CREATE MODAL */}
       {isCreating && (
@@ -198,11 +243,17 @@ export default function GalleryAdminPage() {
               </div>
               <div className={styles.formField + ' ' + styles.fullWidth}>
                 <label>Cover Image (optional)</label>
-                <input type="file" accept="image/*" onChange={e => setNewCoverFile(e.target.files?.[0] || null)} />
+                <Dropzone
+                  label={newCoverFile ? newCoverFile.name : 'Click to select a cover image'}
+                  hint="JPG, PNG or WEBP"
+                  onFiles={(files) => setNewCoverFile(files[0] || null)}
+                />
               </div>
               <div className={`${styles.modalFooter} ${styles.fullWidth}`}>
                 <button type="button" className={styles.btnCancel} onClick={() => setIsCreating(false)}>Cancel</button>
-                <button type="submit" className={styles.btnSave}>Create Collection</button>
+                <button type="submit" className={styles.btnSave} disabled={savingCollection}>
+                  {savingCollection ? 'Creating...' : 'Create Collection'}
+                </button>
               </div>
             </form>
           </div>
@@ -232,11 +283,17 @@ export default function GalleryAdminPage() {
                 {editing.cover_image && !editCoverFile && (
                   <img src={imgUrl(editing.cover_image)} alt="" style={{ width: 80, height: 60, objectFit: 'cover', borderRadius: 6, marginBottom: 8 }} />
                 )}
-                <input type="file" accept="image/*" onChange={e => setEditCoverFile(e.target.files?.[0] || null)} />
+                <Dropzone
+                  label={editCoverFile ? editCoverFile.name : 'Click to replace cover image'}
+                  hint="JPG, PNG or WEBP"
+                  onFiles={(files) => setEditCoverFile(files[0] || null)}
+                />
               </div>
               <div className={`${styles.modalFooter} ${styles.fullWidth}`}>
                 <button type="button" className={styles.btnCancel} onClick={() => setEditing(null)}>Cancel</button>
-                <button type="submit" className={styles.btnSave}>Save Changes</button>
+                <button type="submit" className={styles.btnSave} disabled={savingCollection}>
+                  {savingCollection ? 'Saving...' : 'Save Changes'}
+                </button>
               </div>
             </form>
           </div>
@@ -246,47 +303,51 @@ export default function GalleryAdminPage() {
       {/* PHOTO MANAGEMENT MODAL */}
       {managingPhotos && (
         <div className={styles.modalOverlay}>
-          <div className={`${styles.modal}`} style={{ maxWidth: '800px' }}>
+          <div className={`${styles.modal}`} style={{ maxWidth: '820px' }}>
             <h3>Photos: {managingPhotos.name}</h3>
 
-            <div style={{ marginBottom: '2rem', background: '#f8fafc', padding: '1.25rem', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
-              <h4 style={{ fontSize: '0.9rem', marginBottom: '1rem' }}>Upload New Photo</h4>
-              <form onSubmit={handleAddPhoto} className={styles.formGrid}>
-                <div className={styles.formField + ' ' + styles.fullWidth}>
-                  <label>Select Photo</label>
-                  <input id="photo-upload" type="file" required accept="image/*" onChange={e => setNewPhoto({...newPhoto, image: e.target.files?.[0] || null})} />
+            <div className={gStyles.uploadPanel}>
+              <h4 className={gStyles.sectionHeading}>Upload Photos</h4>
+              <form onSubmit={handleAddPhotos}>
+                <Dropzone
+                  label="Click to select photos"
+                  hint="Select multiple files at once — they'll all be added to this collection"
+                  multiple
+                  onFiles={(files) => setNewPhotoFiles((prev) => [...prev, ...files])}
+                />
+                <FilePreviewGrid files={newPhotoFiles} onRemove={removeSelectedFile} />
+                <div className={styles.formField} style={{ marginTop: '0.9rem' }}>
+                  <label>Caption (optional, applied to all selected)</label>
+                  <input value={newPhotoCaption} onChange={e => setNewPhotoCaption(e.target.value)} />
                 </div>
-                <div className={styles.formField}>
-                  <label>Caption (Optional)</label>
-                  <input value={newPhoto.caption} onChange={e => setNewPhoto({...newPhoto, caption: e.target.value})} />
-                </div>
-                <div className={styles.formField}>
-                  <label>Order</label>
-                  <input type="number" value={newPhoto.order} onChange={e => setNewPhoto({...newPhoto, order: parseInt(e.target.value) || 0})} />
-                </div>
-                <div className={`${styles.fullWidth}`} style={{ marginTop: '0.5rem' }}>
-                  <button type="submit" className={styles.btnSave} disabled={!newPhoto.image}>Upload to Collection</button>
+                <div style={{ marginTop: '0.75rem' }}>
+                  <button type="submit" className={styles.btnSave} disabled={newPhotoFiles.length === 0 || uploadingPhotos}>
+                    {uploadingPhotos
+                      ? 'Uploading...'
+                      : newPhotoFiles.length > 0
+                        ? `Upload ${newPhotoFiles.length} Photo${newPhotoFiles.length !== 1 ? 's' : ''}`
+                        : 'Upload'}
+                  </button>
                 </div>
               </form>
             </div>
 
-            <h4 style={{ fontSize: '0.9rem', marginBottom: '1rem' }}>Photos ({managingPhotos.photos.length})</h4>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '1rem' }}>
-              {managingPhotos.photos.map(p => (
-                <div key={p.id} style={{ position: 'relative', borderRadius: '8px', overflow: 'hidden', border: '1px solid #eee' }}>
-                  <img src={imgUrl(p.image)} alt={p.caption} style={{ width: '100%', height: '100px', objectFit: 'cover' }} />
-                  <div style={{ padding: '0.5rem', fontSize: '0.7rem', background: '#fff' }}>
-                    <div style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.caption || 'No caption'}</div>
-                    <button
-                      onClick={() => handleDeletePhoto(p.id)}
-                      style={{ marginTop: '0.4rem', color: '#dc2626', background: 'none', border: 'none', fontSize: '0.7rem', fontWeight: 600, cursor: 'pointer' }}
-                    >
-                      Remove
+            <h4 className={gStyles.sectionHeading}>Photos in this Collection ({managingPhotos.photos.length})</h4>
+            {managingPhotos.photos.length === 0 ? (
+              <p className={styles.emptyState}>No photos yet. Upload some above.</p>
+            ) : (
+              <div className={gStyles.photoGrid}>
+                {managingPhotos.photos.map(p => (
+                  <div key={p.id} className={gStyles.photoTile}>
+                    <img src={imgUrl(p.image)} alt={p.caption} />
+                    <button className={gStyles.photoTileRemove} onClick={() => handleDeletePhoto(p.id)} title="Remove photo">
+                      <MdDelete size={14} />
                     </button>
+                    <div className={gStyles.photoTileCaption}>{p.caption || 'No caption'}</div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
 
             <div className={styles.modalFooter}>
               <button className={styles.btnCancel} onClick={() => setManagingPhotos(null)}>Done</button>
