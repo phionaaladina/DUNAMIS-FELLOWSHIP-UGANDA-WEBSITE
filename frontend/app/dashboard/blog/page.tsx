@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { MdVisibility, MdEdit, MdDelete } from 'react-icons/md';
 import { apiAuthFetch, apiAuthPost, apiAuthPut, apiAuthDelete, apiAuthPostFile, apiAuthPutFile } from '@/lib/api';
+import { compressImage } from '@/lib/image';
 import styles from '../dashboard.module.css';
 
 interface BlogPost {
@@ -37,6 +38,7 @@ export default function BlogPage() {
   const [form, setForm] = useState<Partial<BlogPost>>(EMPTY);
   const [saving, setSaving] = useState(false);
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [compressing, setCompressing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   function load() {
@@ -200,8 +202,18 @@ export default function BlogPage() {
                   type="file"
                   accept="image/*"
                   style={{ marginTop: '0.5rem' }}
-                  onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0] ?? null;
+                    if (!f) { setImageFile(null); return; }
+                    setCompressing(true);
+                    try {
+                      setImageFile(await compressImage(f));
+                    } finally {
+                      setCompressing(false);
+                    }
+                  }}
                 />
+                {compressing && <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.375rem' }}>Preparing image...</p>}
                 {(imageFile || form.image_file_url || form.image) && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img

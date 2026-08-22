@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { apiAuthFetch, apiAuthPutFile, apiAuthPost } from '@/lib/api';
 import { getUser, updateStoredUser } from '@/lib/auth';
+import { compressImage } from '@/lib/image';
 import styles from '../dashboard.module.css';
 
 interface MeProfile {
@@ -20,6 +21,7 @@ export default function SettingsPage() {
   const [form, setForm] = useState({ first_name: '', last_name: '', email: '' });
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [compressingAvatar, setCompressingAvatar] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -35,9 +37,16 @@ export default function SettingsPage() {
     }).catch(console.error);
   }, []);
 
-  function handleAvatarChange(file: File | null) {
-    setAvatarFile(file);
-    if (file) setAvatarPreview(URL.createObjectURL(file));
+  async function handleAvatarChange(file: File | null) {
+    if (!file) { setAvatarFile(null); return; }
+    setCompressingAvatar(true);
+    try {
+      const compressed = await compressImage(file, 800, 0.85);
+      setAvatarFile(compressed);
+      setAvatarPreview(URL.createObjectURL(compressed));
+    } finally {
+      setCompressingAvatar(false);
+    }
   }
 
   async function handleProfileSave() {
@@ -118,7 +127,7 @@ export default function SettingsPage() {
                 onChange={(e) => handleAvatarChange(e.target.files?.[0] ?? null)}
               />
               <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: '0.25rem' }}>
-                JPG or PNG, square images look best.
+                {compressingAvatar ? 'Preparing image...' : 'JPG or PNG, square images look best.'}
               </p>
             </div>
           </div>
