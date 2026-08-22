@@ -28,10 +28,24 @@ interface SermonSeries {
 
 type ViewMode = "all" | "video" | "audio" | "series";
 
-function getYouTubeEmbedUrl(url: string): string | null {
+function getYouTubeVideoId(url: string): string | null {
   const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s?]+)/);
-  if (match) return `https://www.youtube.com/embed/${match[1]}?autoplay=1`;
+  return match ? match[1] : null;
+}
+
+function getYouTubeEmbedUrl(url: string): string | null {
+  const id = getYouTubeVideoId(url);
+  if (id) return `https://www.youtube.com/embed/${id}?autoplay=1`;
   if (url.includes("youtube.com/embed/")) return url;
+  return null;
+}
+
+function getThumbnail(sermon: Sermon): string | null {
+  if (sermon.image) return sermon.image;
+  if (sermon.type === "video" && sermon.media_url) {
+    const id = getYouTubeVideoId(sermon.media_url);
+    if (id) return `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
+  }
   return null;
 }
 
@@ -62,7 +76,7 @@ export default function SermonsPage() {
     ])
       .then(([seriesData, sermonsData]) => {
         setSermonSeries(seriesData);
-        setAllSermons(sermonsData.map((sermon) => ({ ...sermon, series_name: sermon.series_title || "Standalone Teaching" })));
+        setAllSermons(sermonsData.map((sermon) => ({ ...sermon, series_name: sermon.series_title || "" })));
       })
       .catch(console.error)
       .finally(() => setLoading(false));
@@ -197,8 +211,8 @@ export default function SermonsPage() {
                 <div key={sermon.id} className="sermon-card">
                   <div className="sermon-thumbnail" onClick={() => openPlayer(sermon)} style={{ cursor: "pointer" }}>
                     <div className="sermon-thumbnail-bg">
-                      {sermon.image
-                        ? <img src={sermon.image} alt={sermon.title} className="sermon-thumb-img" />
+                      {getThumbnail(sermon)
+                        ? <img src={getThumbnail(sermon)!} alt={sermon.title} className="sermon-thumb-img" />
                         : <div className="sermon-thumb-placeholder">
                             {sermon.type === "video"
                               ? <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5"><rect x="2" y="7" width="15" height="10" rx="1"/><path d="m17 8 5-2v12l-5-2"/></svg>
@@ -216,7 +230,7 @@ export default function SermonsPage() {
                     </div>
                   </div>
                   <div className="sermon-details">
-                    <p className="sermon-category">{sermon.series_name}</p>
+                    {sermon.series_name && <p className="sermon-category">{sermon.series_name}</p>}
                     <h3 className="sermon-title-text">{sermon.title}</h3>
                     <div className="sermon-meta">
                       <span className="sermon-speaker">
@@ -271,7 +285,10 @@ export default function SermonsPage() {
             <div className="player-header">
               <span className={`player-type-badge ${activeSermon.type}`}>{activeSermon.type.toUpperCase()}</span>
               <h2 className="player-title">{activeSermon.title}</h2>
-              <p className="player-meta">{activeSermon.speaker} &bull; {fmtDate(activeSermon.date)} &bull; {activeSermon.series_name}</p>
+              <p className="player-meta">
+                {activeSermon.speaker} &bull; {fmtDate(activeSermon.date)}
+                {activeSermon.series_name && <> &bull; {activeSermon.series_name}</>}
+              </p>
             </div>
             <div className="player-wrapper">
               {renderPlayer(activeSermon)}
