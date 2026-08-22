@@ -553,6 +553,22 @@
   flex-shrink: 0;
 }
 
+/* Podcast-style dual actions (Listen + Download) for audio sermons */
+.sermon-actions-row {
+  display: flex;
+  gap: 0.625rem;
+}
+
+.sermon-actions-row .download-btn {
+  flex: 1;
+}
+
+.download-btn.icon-only {
+  flex: 0 0 auto;
+  width: 3rem;
+  padding: 0.75rem;
+}
+
 /* THUMBNAIL PLACEHOLDER */
 .sermon-thumb-placeholder {
   width: 100%;
@@ -561,6 +577,10 @@
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, #1f2c35 0%, #3d5a6c 100%);
+}
+
+.sermon-thumb-placeholder.audio {
+  background: linear-gradient(135deg, var(--accent) 0%, #1f2c35 100%);
 }
 
 /* PLAYER MODAL */

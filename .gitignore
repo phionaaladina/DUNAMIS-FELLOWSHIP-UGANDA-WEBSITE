@@ -5,6 +5,10 @@ backend/**/__pycache__/
 backend/*.pyc
 backend/.env
 
+# User-uploaded media lives only on the server (deploy excludes it too,
+# see .github/workflows/deploy.yml) — never commit uploads here.
+backend/media/
+
 # Node
 frontend/node_modules/
 frontend/.next/

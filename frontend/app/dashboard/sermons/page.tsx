@@ -90,6 +90,7 @@ export default function SermonsPage() {
         fd.append('type', form.type || 'video');
         if (form.series) fd.append('series', String(form.series));
         fd.append('media_url', form.media_url || '');
+        fd.append('image', form.image || '');
         fd.append('media_file', mediaFile);
         if (id) {
           await apiAuthPutFile(`/sermons/admin/sermons/${id}/`, fd);
@@ -295,7 +296,7 @@ export default function SermonsPage() {
               </div>
               <div className={styles.formField}>
                 <label>Type</label>
-                <select value={form.type || 'video'} onChange={(e) => { setForm({ ...form, type: e.target.value }); setMediaFile(null); }}>
+                <select value={form.type || 'video'} onChange={(e) => { setForm({ ...form, type: e.target.value, image: e.target.value === 'audio' ? '' : form.image }); setMediaFile(null); }}>
                   <option value="video">Video</option>
                   <option value="audio">Audio</option>
                 </select>
@@ -307,6 +308,20 @@ export default function SermonsPage() {
                   {seriesList.map((s) => <option key={s.id} value={s.id}>{s.title}</option>)}
                 </select>
               </div>
+              {form.type === 'video' && (
+              <div className={`${styles.formField} ${styles.fullWidth}`}>
+                <label>Cover Image URL (optional — auto-filled from YouTube if left blank)</label>
+                <input
+                  value={form.image || ''}
+                  onChange={(e) => setForm({ ...form, image: e.target.value })}
+                  placeholder="https://..."
+                />
+                {form.image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={form.image} alt="Cover preview" style={{ marginTop: '0.5rem', maxHeight: '90px', borderRadius: '0.375rem' }} />
+                )}
+              </div>
+              )}
 
               {form.type === 'video' ? (
                 <>

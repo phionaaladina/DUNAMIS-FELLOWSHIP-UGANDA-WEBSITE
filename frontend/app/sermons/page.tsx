@@ -26,7 +26,7 @@ interface SermonSeries {
   sermons: Sermon[];
 }
 
-type ViewMode = "all" | "video" | "audio" | "series";
+type ViewMode = "video" | "audio" | "series";
 
 function getYouTubeVideoId(url: string): string | null {
   const match = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\s?]+)/);
@@ -63,7 +63,7 @@ export default function SermonsPage() {
   const [sermonSeries, setSermonSeries] = useState<SermonSeries[]>([]);
   const [allSermons, setAllSermons] = useState<(Sermon & { series_name: string })[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeFilter, setActiveFilter] = useState<ViewMode>("all");
+  const [activeFilter, setActiveFilter] = useState<ViewMode>("video");
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedSeries, setExpandedSeries] = useState<number | null>(null);
   const [activeSermon, setActiveSermon] = useState<(Sermon & { series_name: string }) | null>(null);
@@ -83,7 +83,7 @@ export default function SermonsPage() {
   }, []);
 
   const filteredSermons = allSermons.filter((sermon) => {
-    const matchesType = activeFilter === "all" || activeFilter === "series" || sermon.type === activeFilter;
+    const matchesType = activeFilter === "series" || sermon.type === activeFilter;
     const matchesSearch =
       sermon.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
       sermon.speaker.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -139,9 +139,9 @@ export default function SermonsPage() {
         <div className="sermons-container">
           <div className="sermons-filters">
             <div className="filter-tabs">
-              {(["all", "video", "audio", "series"] as ViewMode[]).map((f) => (
+              {(["video", "audio", "series"] as ViewMode[]).map((f) => (
                 <button key={f} className={`filter-tab ${activeFilter === f ? "active" : ""}`} onClick={() => setActiveFilter(f)}>
-                  {f === "all" ? "All Sermons" : f === "series" ? "By Series" : f.charAt(0).toUpperCase() + f.slice(1)}
+                  {f === "series" ? "By Series" : f.charAt(0).toUpperCase() + f.slice(1)}
                 </button>
               ))}
             </div>
@@ -213,10 +213,10 @@ export default function SermonsPage() {
                     <div className="sermon-thumbnail-bg">
                       {getThumbnail(sermon)
                         ? <img src={getThumbnail(sermon)!} alt={sermon.title} className="sermon-thumb-img" />
-                        : <div className="sermon-thumb-placeholder">
+                        : <div className={`sermon-thumb-placeholder ${sermon.type === "audio" ? "audio" : ""}`}>
                             {sermon.type === "video"
                               ? <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5"><rect x="2" y="7" width="15" height="10" rx="1"/><path d="m17 8 5-2v12l-5-2"/></svg>
-                              : <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                              : <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="1.5"><path d="M3 18v-6a9 9 0 0 1 18 0v6" /><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" /></svg>
                             }
                           </div>
                       }
@@ -246,22 +246,32 @@ export default function SermonsPage() {
                         {fmtDate(sermon.date)}
                       </span>
                     </div>
-                    {sermon.type === "audio" && sermon.file_url ? (
-                      <a
-                        href={`${API_BASE}/sermons/${sermon.id}/download/`}
-                        className="download-btn audio-btn"
-                      >
-                        <svg className="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
-                        </svg>
-                        Download Audio
-                      </a>
+                    {sermon.type === "audio" ? (
+                      <div className="sermon-actions-row">
+                        <button className="download-btn audio-btn" onClick={() => openPlayer(sermon)}>
+                          <svg viewBox="0 0 24 24" fill="currentColor" className="download-icon" style={{ width: "1.125rem", height: "1.125rem" }}>
+                            <polygon points="5 3 19 12 5 21 5 3" />
+                          </svg>
+                          Listen Now
+                        </button>
+                        {sermon.file_url && (
+                          <a
+                            href={`${API_BASE}/sermons/${sermon.id}/download/`}
+                            className="download-btn audio-btn icon-only"
+                            title="Download Audio"
+                          >
+                            <svg className="download-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                          </a>
+                        )}
+                      </div>
                     ) : (
                       <button className="download-btn" onClick={() => openPlayer(sermon)}>
                         <svg viewBox="0 0 24 24" fill="currentColor" className="download-icon" style={{ width: "1.125rem", height: "1.125rem" }}>
                           <polygon points="5 3 19 12 5 21 5 3" />
                         </svg>
-                        {sermon.type === "video" ? "Watch Now" : "Listen Now"}
+                        Watch Now
                       </button>
                     )}
                   </div>

@@ -57,7 +57,7 @@ jobs:
       # ── Step 1: Deploy backend ───────────────────────────────────────────
       - name: Deploy backend
         run: |
-          rsync -avz --delete --exclude='.htaccess' \
+          rsync -avz --delete --exclude='.htaccess' --exclude='media/' \
             -e "ssh -p ${{ secrets.CPANEL_SSH_PORT }}" \
             backend/ \
             ${{ secrets.CPANEL_USERNAME }}@${{ secrets.CPANEL_HOST }}:/home/${{ secrets.CPANEL_USERNAME }}/api.dunamisfa.org/
