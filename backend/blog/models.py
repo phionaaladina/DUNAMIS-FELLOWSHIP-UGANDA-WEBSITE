@@ -17,6 +17,7 @@ class BlogPost(models.Model):
     date = models.DateField()
     read_time = models.CharField(max_length=30, blank=True)
     image = models.CharField(max_length=500, blank=True)
+    image_file = models.ImageField(upload_to='blog/', blank=True, null=True)
     is_featured = models.BooleanField(default=False)
     is_downloadable = models.BooleanField(default=False)
     pdf_url = models.URLField(blank=True)

@@ -19,9 +19,10 @@ interface BlogPost {
   pdf_url: string;
   price: string;
   purchase_url: string;
+  image_file_url: string | null;
 }
 
-const CATEGORIES = ["All", "Devotionals", "Bible Study Guides", "Articles", "Books"];
+const CATEGORIES = ["Devotionals", "Bible Study Guides", "Articles", "Books"];
 
 function truncate(text: string, max: number) {
   if (!text) return "";
@@ -37,7 +38,8 @@ function fmtLong(d: string) {
 
 const DEFAULT_IMG = "/blog-bg.jpg";
 
-function resolveImg(img: string) {
+function resolveImg(post: Pick<BlogPost, "image" | "image_file_url">) {
+  const img = post.image_file_url || post.image;
   if (!img) return DEFAULT_IMG;
   return img.startsWith("http") ? img : `${API_BASE.replace("/api", "")}${img}`;
 }
@@ -65,7 +67,7 @@ function DevotionalDetail({ post, onBack }: { post: BlogPost; onBack: () => void
 }
 
 function ArticleDetail({ post, onBack }: { post: BlogPost; onBack: () => void }) {
-  const img = resolveImg(post.image);
+  const img = resolveImg(post);
   return (
     <div className="blog-detail-page">
       <div className="blog-detail-container">
@@ -99,7 +101,7 @@ function ArticleDetail({ post, onBack }: { post: BlogPost; onBack: () => void })
 /* ── Main page ── */
 export default function BlogPage() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState("Devotionals");
   const [selected, setSelected] = useState<BlogPost | null>(null);
   const [subEmail, setSubEmail] = useState("");
   const [subMsg, setSubMsg] = useState("");
@@ -108,7 +110,7 @@ export default function BlogPage() {
     apiFetch<BlogPost[]>("/blog/").then(setPosts).catch(console.error);
   }, []);
 
-  const filteredPosts = activeCategory === "All" ? posts : posts.filter((p) => p.category === activeCategory);
+  const filteredPosts = posts.filter((p) => p.category === activeCategory);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -183,7 +185,7 @@ export default function BlogPage() {
             /* Card grid for Books — purchase links out, not read on-site */
             <div className="blog-grid">
               {filteredPosts.map((post) => {
-                const img = resolveImg(post.image);
+                const img = resolveImg(post);
                 return (
                   <div key={post.id} className="blog-card" style={{ cursor: 'default' }}>
                     <div className="blog-card-image">
@@ -223,7 +225,7 @@ export default function BlogPage() {
             /* Card grid for other categories */
             <div className="blog-grid">
               {filteredPosts.map((post) => {
-                const img = resolveImg(post.image);
+                const img = resolveImg(post);
                 return (
                   <button key={post.id} className="blog-card" onClick={() => { setSelected(post); window.scrollTo(0, 0); }}>
                     <div className="blog-card-image">

@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MdVisibility, MdEdit, MdDelete } from 'react-icons/md';
-import { apiAuthFetch, apiAuthPost, apiAuthPut, apiAuthDelete } from '@/lib/api';
+import { apiAuthFetch, apiAuthPost, apiAuthPut, apiAuthDelete, apiAuthPostFile, apiAuthPutFile } from '@/lib/api';
 import styles from '../dashboard.module.css';
 
 interface BlogPost {
@@ -18,6 +18,7 @@ interface BlogPost {
   price?: string;
   purchase_url?: string;
   image?: string;
+  image_file_url?: string | null;
 }
 
 const EMPTY: Partial<BlogPost> = {
@@ -35,6 +36,8 @@ export default function BlogPage() {
   const [viewModal, setViewModal] = useState<BlogPost | null>(null);
   const [form, setForm] = useState<Partial<BlogPost>>(EMPTY);
   const [saving, setSaving] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   function load() {
     apiAuthFetch<BlogPost[]>('/blog/admin/')
@@ -45,14 +48,27 @@ export default function BlogPage() {
 
   useEffect(() => { load(); }, []);
 
-  function openAdd() { setForm(EMPTY); setModal(true); }
-  function openEdit(p: BlogPost) { setForm(p); setModal(true); }
+  function openAdd() { setForm(EMPTY); setImageFile(null); setModal(true); }
+  function openEdit(p: BlogPost) { setForm(p); setImageFile(null); setModal(true); }
 
   async function handleSave() {
     setSaving(true);
     try {
-      if ((form as BlogPost).id) {
-        await apiAuthPut(`/blog/admin/${(form as BlogPost).id}/`, form);
+      const id = (form as BlogPost).id;
+      if (imageFile) {
+        const fd = new FormData();
+        Object.entries(form).forEach(([key, value]) => {
+          if (key === 'id' || key === 'image_file_url') return;
+          fd.append(key, value === null || value === undefined ? '' : String(value));
+        });
+        fd.append('image_file', imageFile);
+        if (id) {
+          await apiAuthPutFile(`/blog/admin/${id}/`, fd);
+        } else {
+          await apiAuthPostFile('/blog/admin/', fd);
+        }
+      } else if (id) {
+        await apiAuthPut(`/blog/admin/${id}/`, form);
       } else {
         await apiAuthPost('/blog/admin/', form);
       }
@@ -172,11 +188,27 @@ export default function BlogPage() {
                 <input value={form.author || ''} onChange={(e) => setForm({ ...form, author: e.target.value })} />
               </div>
               <div className={`${styles.formField} ${styles.fullWidth}`}>
-                <label>{form.category === 'Books' ? 'Cover Image URL' : 'Image URL'} (optional)</label>
-                <input value={form.image || ''} onChange={(e) => setForm({ ...form, image: e.target.value })} placeholder="https://..." />
-                {form.image && (
+                <label>{form.category === 'Books' ? 'Cover Image' : 'Image'} (optional — paste a URL or upload a file)</label>
+                <input
+                  value={form.image || ''}
+                  onChange={(e) => { setForm({ ...form, image: e.target.value }); setImageFile(null); }}
+                  placeholder="https://..."
+                  disabled={!!imageFile}
+                />
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ marginTop: '0.5rem' }}
+                  onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
+                />
+                {(imageFile || form.image_file_url || form.image) && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={form.image} alt="Preview" style={{ marginTop: '0.5rem', maxHeight: '90px', borderRadius: '0.375rem' }} />
+                  <img
+                    src={imageFile ? URL.createObjectURL(imageFile) : (form.image_file_url || form.image)}
+                    alt="Preview"
+                    style={{ marginTop: '0.5rem', maxHeight: '90px', borderRadius: '0.375rem' }}
+                  />
                 )}
               </div>
               <div className={styles.formField}>
