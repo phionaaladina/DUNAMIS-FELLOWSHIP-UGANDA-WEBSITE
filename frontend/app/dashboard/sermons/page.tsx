@@ -397,6 +397,16 @@ export default function SermonsPage() {
                         Selected: {mediaFile.name} ({(mediaFile.size / 1024 / 1024).toFixed(1)} MB)
                       </p>
                     )}
+                    {saving && uploadProgress !== null && (
+                      <div style={{ marginTop: '0.5rem' }}>
+                        <div style={{ height: '8px', borderRadius: '4px', background: '#e5e7eb', overflow: 'hidden' }}>
+                          <div style={{ height: '100%', width: `${uploadProgress}%`, background: '#f18228', transition: 'width 0.15s ease' }} />
+                        </div>
+                        <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: '0.25rem' }}>
+                          Uploading... {uploadProgress}%
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </>
               ) : (
@@ -421,6 +431,16 @@ export default function SermonsPage() {
                     <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.375rem' }}>
                       Selected: {mediaFile.name} ({(mediaFile.size / 1024 / 1024).toFixed(1)} MB)
                     </p>
+                  )}
+                  {saving && uploadProgress !== null && (
+                    <div style={{ marginTop: '0.5rem' }}>
+                      <div style={{ height: '8px', borderRadius: '4px', background: '#e5e7eb', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: `${uploadProgress}%`, background: '#f18228', transition: 'width 0.15s ease' }} />
+                      </div>
+                      <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: '0.25rem' }}>
+                        Uploading... {uploadProgress}%
+                      </p>
+                    </div>
                   )}
                 </div>
               )}
