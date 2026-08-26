@@ -5,7 +5,7 @@ from .views import (
     UserListView, UserCreateView, UserUpdateDetailsView, UserUpdateRoleView,
     UserToggleActiveView, UserResendCredentialsView, UserDeleteView,
     DashboardStatsView,
-    PasswordResetRequestView, PasswordResetConfirmView,
+    PasswordResetRequestView,
     RolePermissionListView, RolePermissionUpdateView,
     ActivityLogListView,
 )
@@ -28,7 +28,6 @@ urlpatterns = [
     path('role-permissions/<int:pk>/', RolePermissionUpdateView.as_view(), name='role-permission-update'),
     # Activity log
     path('activity-logs/', ActivityLogListView.as_view(), name='activity-log-list'),
-    # Password reset
+    # Password reset — immediately emails a new temporary password, no token/confirm step
     path('password-reset/', PasswordResetRequestView.as_view(), name='password-reset-request'),
-    path('password-reset/confirm/', PasswordResetConfirmView.as_view(), name='password-reset-confirm'),
 ]

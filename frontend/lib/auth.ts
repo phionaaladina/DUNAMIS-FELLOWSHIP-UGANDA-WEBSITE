@@ -73,16 +73,3 @@ export async function requestPasswordReset(email: string): Promise<{ detail: str
   return await apiPost<{ detail: string }>('/auth/password-reset/', { email });
 }
 
-export async function resetPasswordSubmit(
-  email: string,
-  token: string,
-  newPassword: string
-): Promise<{ detail: string }> {
-  return await apiPost<{ detail: string }>('/auth/password-reset/confirm/', {
-    email,
-    token,
-    new_password: newPassword,
-    confirm_password: newPassword,
-  });
-}
-

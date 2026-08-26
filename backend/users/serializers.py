@@ -3,15 +3,13 @@ import string
 
 from rest_framework import serializers
 from django.contrib.auth.models import User
-from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from .models import UserProfile, RolePermission, ActivityLog
 
 
 def generate_temp_password(length=16):
-    """A random password for a newly-created account. Never surfaced to
-    anyone — the account holder always sets their own via the emailed
-    password-reset link, so this only needs to satisfy Django's requirement
-    that the account have *a* usable password."""
+    """A random temporary password, emailed directly to the account holder
+    (on creation, resend, or self-service reset) rather than a reset link —
+    they log in with it and change it afterward from Settings."""
     alphabet = string.ascii_letters + string.digits + '!@#$%^&*'
     return ''.join(secrets.choice(alphabet) for _ in range(length))
 
@@ -96,10 +94,14 @@ class CreateUserSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         role = validated_data.pop('role', 'admin')
         user = User(**validated_data)
-        user.set_password(generate_temp_password())
+        temp_password = generate_temp_password()
+        user.set_password(temp_password)
         user.save()
         user.profile.role = role
         user.profile.save()
+        # Transient, in-memory only — not a model field. Lets the view email
+        # the temporary password without generating it a second time.
+        user.temp_password = temp_password
         return user
 
 
@@ -126,33 +128,3 @@ class PasswordResetRequestSerializer(serializers.Serializer):
         return value.lower().strip()
 
 
-class PasswordResetConfirmSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-    token = serializers.CharField()
-    new_password = serializers.CharField(min_length=8, write_only=True)
-    confirm_password = serializers.CharField(min_length=8, write_only=True)
-
-    def validate_email(self, value):
-        return value.lower().strip()
-
-    def validate_token(self, value):
-        # Strip any accidental whitespace from copy-pasting
-        return value.strip()
-
-    def validate(self, data):
-        if data['new_password'] != data['confirm_password']:
-            raise serializers.ValidationError({'confirm_password': 'Passwords do not match.'})
-
-        # Look up user by email
-        try:
-            user = User.objects.get(email__iexact=data['email'])
-        except User.DoesNotExist:
-            raise serializers.ValidationError({'email': 'Invalid email or token.'})
-
-        # Validate token
-        token_generator = PasswordResetTokenGenerator()
-        if not token_generator.check_token(user, data['token']):
-            raise serializers.ValidationError({'token': 'Reset token is invalid or has expired.'})
-
-        data['user'] = user
-        return data

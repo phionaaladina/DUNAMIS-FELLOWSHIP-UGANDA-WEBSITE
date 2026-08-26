@@ -1,11 +1,11 @@
 'use client';
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
-import { login, requestPasswordReset, resetPasswordSubmit } from '@/lib/auth';
+import { login, requestPasswordReset } from '@/lib/auth';
 import styles from './login.module.css';
 
-type ViewMode = 'login' | 'forgot' | 'reset';
+type ViewMode = 'login' | 'forgot';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,29 +15,13 @@ export default function LoginPage() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
 
-  // Password reset states
+  // Forgot-password state
   const [resetEmail, setResetEmail] = useState('');
-  const [resetToken, setResetToken] = useState('');
-  const [newPassword, setNewPassword] = useState('');
 
   // UI feedback states
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
-
-  // Supports the one-click "set your password" link emailed to new/reset
-  // users: /dashboard/login?email=...&token=... jumps straight to the
-  // reset-password form with both fields pre-filled.
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const email = params.get('email');
-    const token = params.get('token');
-    if (email && token) {
-      setResetEmail(email);
-      setResetToken(token);
-      setMode('reset');
-    }
-  }, []);
 
   function resetState() {
     setError('');
@@ -70,29 +54,9 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const res = await requestPasswordReset(resetEmail);
-      setSuccess(res.detail || 'Reset instructions have been sent to your email.');
-      setTimeout(() => switchMode('reset'), 1500);
+      setSuccess(res.detail || 'If that email is registered, a new temporary password has been sent.');
     } catch (err: any) {
       setError(err?.message || 'Failed to request password reset. Please try again.');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function handleResetSubmit(e: FormEvent) {
-    e.preventDefault();
-    resetState();
-    setLoading(true);
-    try {
-      const res = await resetPasswordSubmit(resetEmail, resetToken, newPassword);
-      setSuccess(res.detail || 'Password reset successful! Redirecting to login...');
-      setTimeout(() => {
-        setPassword('');
-        switchMode('login');
-      }, 2000);
-    } catch (err: any) {
-      // Show the exact error from the backend so we know what went wrong
-      setError(err?.message || 'Failed to reset password. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -105,14 +69,12 @@ export default function LoginPage() {
           <Image src="/logo1r.png" alt="Dunamis Fellowship" width={160} height={64} className={styles.logoImg} />
         </div>
         <h1 className={styles.title}>
-          {mode === 'login' && 'Admin Portal'}
-          {mode === 'forgot' && 'Reset Password'}
-          {mode === 'reset' && 'Set New Password'}
+          {mode === 'login' ? 'Admin Portal' : 'Reset Password'}
         </h1>
         <p className={styles.subtitle}>
-          {mode === 'login' && 'Sign in to manage your church content'}
-          {mode === 'forgot' && 'Enter your registered email address to receive a reset token'}
-          {mode === 'reset' && 'Enter the token from your reset email and a new password'}
+          {mode === 'login'
+            ? 'Sign in to manage your church content'
+            : 'Enter your registered email and we’ll send you a new temporary password'}
         </p>
 
         {/* LOGIN MODE */}
@@ -176,59 +138,7 @@ export default function LoginPage() {
             {error && <p className={styles.error}>{error}</p>}
             {success && <p className={styles.success}>{success}</p>}
             <button type="submit" className={styles.btn} disabled={loading}>
-              {loading ? 'Sending token...' : 'Send Reset Link'}
-            </button>
-            <button
-              type="button"
-              className={styles.backBtn}
-              onClick={() => switchMode('login')}
-            >
-              Back to Sign In
-            </button>
-          </form>
-        )}
-
-        {/* RESET PASSWORD SUBMIT MODE */}
-        {mode === 'reset' && (
-          <form onSubmit={handleResetSubmit} className={styles.form}>
-            <div className={styles.field}>
-              <label htmlFor="resetEmail">Email Address</label>
-              <input
-                id="resetEmail"
-                type="email"
-                value={resetEmail}
-                onChange={(e) => setResetEmail(e.target.value)}
-                placeholder="Enter your registered email"
-                required
-              />
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="resetToken">Reset Token</label>
-              <input
-                id="resetToken"
-                type="text"
-                value={resetToken}
-                onChange={(e) => setResetToken(e.target.value)}
-                placeholder="Paste your reset token"
-                required
-              />
-            </div>
-            <div className={styles.field}>
-              <label htmlFor="newPassword">New Password</label>
-              <input
-                id="newPassword"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Enter new password (min. 6 characters)"
-                required
-                minLength={6}
-              />
-            </div>
-            {error && <p className={styles.error}>{error}</p>}
-            {success && <p className={styles.success}>{success}</p>}
-            <button type="submit" className={styles.btn} disabled={loading}>
-              {loading ? 'Resetting password...' : 'Update Password'}
+              {loading ? 'Sending...' : 'Send New Password'}
             </button>
             <button
               type="button"

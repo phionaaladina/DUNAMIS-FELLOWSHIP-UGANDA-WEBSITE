@@ -36,7 +36,6 @@ const NAV = [
   { href: '/dashboard/messages', label: 'Messages', icon: MdMail },
   { href: '/dashboard/donations', label: 'Partnerships', icon: MdVolunteerActivism },
   { href: '/dashboard/subscribers', label: 'Subscribers', icon: MdPeople },
-  { href: '/dashboard/settings', label: 'Settings', icon: MdSettings },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -78,6 +77,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     ...(canViewLogs(user) ? [{ href: '/dashboard/activity', label: 'Activity Log', icon: MdHistory }] : []),
     ...(canManageUsers(user) ? [{ href: '/dashboard/users', label: 'Users', icon: MdSupervisorAccount }] : []),
     ...(isSuperAdmin(user) ? [{ href: '/dashboard/permissions', label: 'Permissions', icon: MdAdminPanelSettings }] : []),
+    { href: '/dashboard/settings', label: 'Settings', icon: MdSettings },
   ];
 
   return (
@@ -98,12 +98,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           ) : (
             <div className={styles.avatar}>{(user.full_name || user.username).slice(0, 1).toUpperCase()}</div>
           )}
-          <div>
-            <p className={styles.userName}>{user.full_name || user.username}</p>
-            <span className={`${styles.roleBadge} ${styles[user.role]}`}>
-              {user.role === 'superadmin' ? 'Super Admin' : user.role === 'admin' ? 'Admin' : 'Editor'}
-            </span>
-          </div>
+          <span className={`${styles.roleBadge} ${styles[user.role]}`}>
+            {user.role === 'superadmin' ? 'Super Admin' : user.role === 'admin' ? 'Admin' : 'Editor'}
+          </span>
         </div>
         <nav className={styles.nav}>
           {navItems.map((item) => {

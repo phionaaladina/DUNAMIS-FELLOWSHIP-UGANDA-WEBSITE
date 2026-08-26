@@ -187,7 +187,7 @@ export default function UsersPage() {
                             }}
                           ><MdEdit size={16} /></button>
                           <button className={`${styles.btnSm} ${styles.btnRole}`} title="Change Role" onClick={() => { setRoleModal(u); setNewRole(u.role); }}><MdManageAccounts size={17} /></button>
-                          <button className={styles.btnSm} title="Resend Login Email" onClick={() => handleResend(u)}><MdMarkEmailRead size={16} /></button>
+                          <button className={styles.btnSm} title="Reset & Email New Password" onClick={() => handleResend(u)}><MdMarkEmailRead size={16} /></button>
                           <button
                             className={styles.btnSm}
                             title={u.is_active ? 'Deactivate' : 'Activate'}
@@ -221,8 +221,8 @@ export default function UsersPage() {
           <div className={styles.modal}>
             <h3>Create Admin User</h3>
             <p style={{ color: '#6b7280', fontSize: '0.85rem', marginTop: '-0.5rem', marginBottom: '1rem' }}>
-              A temporary password is generated automatically. The new user will get an email with a link to set
-              their own password.
+              A temporary password is generated automatically and emailed directly to the new user, along with
+              their username and role.
             </p>
             <div className={styles.formGrid}>
               <div className={styles.formField}>
@@ -288,7 +288,7 @@ export default function UsersPage() {
                 disabled={editModal.id === currentUser?.id}
                 title={editModal.id === currentUser?.id ? "Can't reset your own account this way — use Settings" : undefined}
               >
-                Send Password Reset Email
+                Reset &amp; Email New Password
               </button>
               <button
                 type="button"
