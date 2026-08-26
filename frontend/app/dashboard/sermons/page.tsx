@@ -19,45 +19,62 @@ interface Sermon {
   image_url?: string;
 }
 
-// Grabs a single frame from a video file and returns it as a JPEG File,
-// used as an automatic thumbnail when the admin doesn't provide one.
-function captureVideoFrame(file: File): Promise<File | null> {
+// Grabs a single frame from a <video> element (once it's seeked to a target
+// time) and returns it as a JPEG File. Shared by the local-file capture and
+// the existing-upload capture below.
+function grabFrame(video: HTMLVideoElement): Promise<File | null> {
   return new Promise((resolve) => {
-    const video = document.createElement('video');
-    video.muted = true;
-    video.playsInline = true;
-    video.preload = 'metadata';
-    const objectUrl = URL.createObjectURL(file);
-    video.src = objectUrl;
-
-    const cleanup = () => URL.revokeObjectURL(objectUrl);
-
     video.addEventListener('loadedmetadata', () => {
       video.currentTime = Math.min(1, video.duration / 2 || 0);
-    });
+    }, { once: true });
 
     video.addEventListener('seeked', () => {
       const canvas = document.createElement('canvas');
       canvas.width = video.videoWidth;
       canvas.height = video.videoHeight;
       const ctx = canvas.getContext('2d');
-      if (!ctx || canvas.width === 0) {
-        cleanup();
+      if (!ctx || canvas.width === 0) { resolve(null); return; }
+      try {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob((blob) => {
+          resolve(blob ? new File([blob], 'auto-thumbnail.jpg', { type: 'image/jpeg' }) : null);
+        }, 'image/jpeg', 0.85);
+      } catch {
+        // Tainted canvas — the video came from a cross-origin URL without
+        // CORS headers, so pixel data can't be read out.
         resolve(null);
-        return;
       }
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob((blob) => {
-        cleanup();
-        resolve(blob ? new File([blob], 'auto-thumbnail.jpg', { type: 'image/jpeg' }) : null);
-      }, 'image/jpeg', 0.85);
-    });
+    }, { once: true });
 
-    video.addEventListener('error', () => {
-      cleanup();
-      resolve(null);
-    });
+    video.addEventListener('error', () => resolve(null), { once: true });
   });
+}
+
+// Used when a video file is freshly selected in the file picker — always
+// works, since it's a local object URL (same-origin).
+function captureVideoFrame(file: File): Promise<File | null> {
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  const objectUrl = URL.createObjectURL(file);
+  video.src = objectUrl;
+  return grabFrame(video).finally(() => URL.revokeObjectURL(objectUrl));
+}
+
+// Used to (re)generate a thumbnail for a video that's already uploaded —
+// only works if the media host sends CORS headers, since the video URL is
+// cross-origin (api subdomain vs the dashboard's own domain). Callers should
+// treat a null result as "not supported here" and fall back to asking for a
+// manual upload.
+function captureVideoFrameFromUrl(url: string): Promise<File | null> {
+  const video = document.createElement('video');
+  video.muted = true;
+  video.playsInline = true;
+  video.crossOrigin = 'anonymous';
+  video.preload = 'metadata';
+  video.src = url;
+  return grabFrame(video);
 }
 
 interface Series {
@@ -89,6 +106,7 @@ export default function SermonsPage() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [autoThumb, setAutoThumb] = useState<File | null>(null);
   const [removeImageFile, setRemoveImageFile] = useState(false);
+  const [generatingThumb, setGeneratingThumb] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [addingNewSpeaker, setAddingNewSpeaker] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -150,7 +168,9 @@ export default function SermonsPage() {
     // Auto-generate a thumbnail from the video only when the admin hasn't
     // already provided a cover image of their own.
     if (file && !imageFile && !form.image_url && !form.image) {
+      setGeneratingThumb(true);
       const frame = await captureVideoFrame(file);
+      setGeneratingThumb(false);
       if (frame) setAutoThumb(frame);
     }
   }
@@ -412,13 +432,7 @@ export default function SermonsPage() {
               </div>
               {form.type === 'video' && (
               <div className={`${styles.formField} ${styles.fullWidth}`}>
-                <label>Cover Image URL (optional — auto-filled from YouTube if left blank)</label>
-                <input
-                  value={form.image_url || ''}
-                  onChange={(e) => { setForm({ ...form, image_url: e.target.value }); setImageFile(null); setAutoThumb(null); }}
-                  placeholder="https://..."
-                />
-                <label style={{ marginTop: '0.625rem', display: 'block' }}>Or Upload Cover Image (JPG / PNG)</label>
+                <label>Cover Image (optional) — upload a file, paste a URL, or leave both blank to use the YouTube thumbnail</label>
                 <input
                   type="file"
                   accept="image/*"
@@ -429,10 +443,43 @@ export default function SermonsPage() {
                     if (f) { setRemoveImageFile(false); setForm({ ...form, image_url: '' }); }
                   }}
                 />
+                <input
+                  style={{ marginTop: '0.5rem' }}
+                  value={form.image_url || ''}
+                  onChange={(e) => { setForm({ ...form, image_url: e.target.value }); setImageFile(null); setAutoThumb(null); }}
+                  placeholder="Or paste an image URL: https://..."
+                />
                 {autoThumb && !imageFile && (
                   <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.375rem' }}>
-                    Auto-generated from the uploaded video — pick a file above or a URL to replace it.
+                    Auto-generated from the uploaded video — upload a file or paste a URL above to replace it.
                   </p>
+                )}
+                {generatingThumb && (
+                  <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.375rem' }}>
+                    Generating thumbnail from video…
+                  </p>
+                )}
+                {mediaFile && !imageFile && !autoThumb && !form.image_url && !generatingThumb && (
+                  <p style={{ fontSize: '0.8rem', color: '#dc2626', marginTop: '0.375rem' }}>
+                    Couldn&apos;t auto-generate a thumbnail from this video — please upload a cover image above.
+                  </p>
+                )}
+                {!mediaFile && form.file_url && !imagePreviewUrl && (
+                  <button
+                    type="button"
+                    className={styles.btnSm}
+                    style={{ marginTop: '0.5rem' }}
+                    disabled={generatingThumb}
+                    onClick={async () => {
+                      setGeneratingThumb(true);
+                      const frame = await captureVideoFrameFromUrl(form.file_url!);
+                      setGeneratingThumb(false);
+                      if (frame) setAutoThumb(frame);
+                      else alert("Couldn't generate a thumbnail from the existing video automatically. Please upload a cover image manually instead.");
+                    }}
+                  >
+                    {generatingThumb ? 'Generating…' : 'Generate Thumbnail from Video'}
+                  </button>
                 )}
                 {imagePreviewUrl && (
                   <div style={{ marginTop: '0.5rem' }}>
