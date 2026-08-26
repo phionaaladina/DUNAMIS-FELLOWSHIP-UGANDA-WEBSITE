@@ -220,7 +220,7 @@ jobs:
             backend/ \
             cpanel:/home/${{ secrets.CPANEL_USERNAME }}/api.dunamisfa.org/
 
-      # ── Install dependencies & write .env ────────────────────────────────
+      # Install dependencies & write .env ────────────────────────────────
       - name: Install backend dependencies & write .env
         uses: appleboy/ssh-action@v1.2.0
         with:
