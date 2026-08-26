@@ -1,3 +1,5 @@
+import logging
+
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -19,6 +21,8 @@ from .serializers import (
 from .permissions import IsAdminOrAbove, IsSuperAdmin, HasModulePermission, get_role, user_has_module_permission
 from .activity import log_activity
 
+logger = logging.getLogger(__name__)
+
 
 def _user_flags(user):
     """Extra UI-facing flags merged into user payloads sent to the frontend."""
@@ -37,26 +41,38 @@ def _is_target_protected(request, target_user):
 
 
 def _send_password_email(user, subject, intro, temp_password, role=None):
+    """Returns True on success. Never raises — but never swallows the error
+    silently either: a failure is logged AND written to the Activity Log so
+    it's visible in the dashboard without needing server/SSH access."""
     if role is None:
         role = getattr(getattr(user, 'profile', None), 'role', 'admin')
     frontend_url = getattr(settings, 'FRONTEND_URL', 'https://dunamisfa.org')
-    send_mail(
-        subject=subject,
-        message=(
-            f'Hello {user.get_full_name() or user.username},\n\n'
-            f'{intro}\n\n'
-            f'Username:            {user.username}\n'
-            f'Temporary Password:  {temp_password}\n'
-            f'Role:                {role}\n\n'
-            f'Log in here: {frontend_url}/dashboard/login\n\n'
-            f'Please change your password after logging in (Settings → Change Password).\n\n'
-            f'God bless you!\n'
-            f'Dunamis Fellowship Arua'
-        ),
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[user.email],
-        fail_silently=True,
-    )
+    try:
+        send_mail(
+            subject=subject,
+            message=(
+                f'Hello {user.get_full_name() or user.username},\n\n'
+                f'{intro}\n\n'
+                f'Username:            {user.username}\n'
+                f'Temporary Password:  {temp_password}\n'
+                f'Role:                {role}\n\n'
+                f'Log in here: {frontend_url}/dashboard/login\n\n'
+                f'Please change your password after logging in (Settings → Change Password).\n\n'
+                f'God bless you!\n'
+                f'Dunamis Fellowship Arua'
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=False,
+        )
+        return True
+    except Exception as e:
+        logger.error(f'Failed to email {user.username} <{user.email}>: {e}')
+        ActivityLog.objects.create(
+            user=None, username='system', action='update', module='users',
+            description=f'⚠ Email to {user.username} <{user.email}> FAILED: {e}',
+        )
+        return False
 
 # -------------------------------------------------------------------
 # Auth
@@ -171,6 +187,7 @@ class UserCreateView(generics.CreateAPIView):
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
         role = getattr(getattr(user, 'profile', None), 'role', 'admin')
+
         try:
             send_mail(
                 subject='[Dunamis] New Dashboard User Created',
@@ -184,20 +201,25 @@ class UserCreateView(generics.CreateAPIView):
                 ),
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[settings.ADMIN_EMAIL],
-                fail_silently=True,
+                fail_silently=False,
             )
-            if user.email:
-                _send_password_email(
-                    user,
-                    subject='Your Dunamis Fellowship Dashboard Account',
-                    intro='An account has been created for you on the Dunamis Fellowship Arua dashboard.',
-                    temp_password=user.temp_password,
-                    role=role,
-                )
-        except Exception:
-            pass
+        except Exception as e:
+            logger.error(f'Failed to send admin notification email: {e}')
+
+        email_sent = False
+        if user.email:
+            email_sent = _send_password_email(
+                user,
+                subject='Your Dunamis Fellowship Dashboard Account',
+                intro='An account has been created for you on the Dunamis Fellowship Arua dashboard.',
+                temp_password=user.temp_password,
+                role=role,
+            )
+
         log_activity(request, 'create', 'users', f'Created user {user.username} (role: {role})')
-        return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
+        data = UserSerializer(user).data
+        data['email_sent'] = email_sent
+        return Response(data, status=status.HTTP_201_CREATED)
 
 
 class UserUpdateDetailsView(APIView):
@@ -277,13 +299,15 @@ class UserResendCredentialsView(APIView):
         temp_password = generate_temp_password()
         user.set_password(temp_password)
         user.save()
-        _send_password_email(
+        email_sent = _send_password_email(
             user,
             subject='[Dunamis] Your Dashboard Login Details',
             intro='Your Dunamis Fellowship Arua dashboard password has been reset. Here are your new login details.',
             temp_password=temp_password,
         )
         log_activity(request, 'update', 'users', f'Resent login credentials to {user.username}')
+        if not email_sent:
+            return Response({'detail': 'Password was reset, but the email failed to send. Check the Activity Log.'}, status=502)
         return Response({'detail': 'Login email sent.'})
 
 

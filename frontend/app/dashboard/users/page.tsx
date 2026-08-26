@@ -60,10 +60,13 @@ export default function UsersPage() {
   async function handleCreate() {
     setSaving(true);
     try {
-      await apiAuthPost('/auth/users/create/', form);
+      const created = await apiAuthPost<AdminUser & { email_sent: boolean }>('/auth/users/create/', form);
       setModal(false);
       setForm(EMPTY);
       load();
+      if (!created.email_sent) {
+        alert('User created, but the welcome email failed to send. Check the Activity Log for details, then use "Reset & Email New Password" once the issue is fixed.');
+      }
     } catch (e: unknown) {
       alert((e as Error).message);
     } finally {
