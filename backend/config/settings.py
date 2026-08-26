@@ -140,7 +140,7 @@ DEFAULT_FROM_EMAIL = f'Dunamis Fellowship Arua <{EMAIL_HOST_USER or "noreply@dun
 SERVER_EMAIL = config('ADMIN_EMAIL', default='noreply@dunamisfa.org')
 
 # Frontend base URL — used to build password-reset links sent via email
-FRONTEND_URL = config('FRONTEND_URL', default='https://admin.dunamisfa.org')
+FRONTEND_URL = config('FRONTEND_URL', default='https://dunamisfa.org')
 
 
 # ── Production security ────────────────────────────────────────────────

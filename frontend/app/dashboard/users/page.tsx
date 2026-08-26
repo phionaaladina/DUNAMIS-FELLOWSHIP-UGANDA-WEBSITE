@@ -102,7 +102,8 @@ export default function UsersPage() {
   async function handleToggleActive(u: AdminUser) {
     if (!confirm(`${u.is_active ? 'Deactivate' : 'Activate'} ${u.username}?`)) return;
     try {
-      await apiAuthPatch(`/auth/users/${u.id}/active/`, { is_active: !u.is_active });
+      const updated = await apiAuthPatch<AdminUser>(`/auth/users/${u.id}/active/`, { is_active: !u.is_active });
+      if (editModal?.id === u.id) setEditModal(updated);
       load();
     } catch (e: unknown) {
       alert((e as Error).message);
@@ -278,6 +279,28 @@ export default function UsersPage() {
                 <input type="email" value={editForm.email} onChange={(e) => setEditForm({ ...editForm, email: e.target.value })} />
               </div>
             </div>
+
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', margin: '1rem 0', paddingTop: '1rem', borderTop: '1px solid #e5e7eb' }}>
+              <button
+                type="button"
+                className={styles.btnSm}
+                onClick={() => handleResend(editModal)}
+                disabled={editModal.id === currentUser?.id}
+                title={editModal.id === currentUser?.id ? "Can't reset your own account this way — use Settings" : undefined}
+              >
+                Send Password Reset Email
+              </button>
+              <button
+                type="button"
+                className={styles.btnSm}
+                onClick={() => handleToggleActive(editModal)}
+                disabled={editModal.id === currentUser?.id}
+                title={editModal.id === currentUser?.id ? 'Cannot deactivate your own account' : undefined}
+              >
+                {editModal.is_active ? 'Deactivate Account' : 'Activate Account'}
+              </button>
+            </div>
+
             <div className={styles.modalFooter}>
               <button className={styles.btnCancel} onClick={() => setEditModal(null)}>Cancel</button>
               <button className={styles.btnSave} onClick={handleEditSave} disabled={saving}>
