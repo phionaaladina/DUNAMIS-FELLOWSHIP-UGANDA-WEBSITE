@@ -7,7 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework_simplejwt.tokens import RefreshToken
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
-from django.core.mail import send_mail
+from django.core.mail import send_mail, EmailMultiAlternatives
 from django.conf import settings
 
 from .models import UserProfile, RolePermission, ActivityLog
@@ -20,6 +20,7 @@ from .serializers import (
 )
 from .permissions import IsAdminOrAbove, IsSuperAdmin, HasModulePermission, get_role, user_has_module_permission
 from .activity import log_activity
+from .emails import render_account_email_html
 
 logger = logging.getLogger(__name__)
 
@@ -47,24 +48,41 @@ def _send_password_email(user, subject, intro, temp_password, role=None):
     if role is None:
         role = getattr(getattr(user, 'profile', None), 'role', 'admin')
     frontend_url = getattr(settings, 'FRONTEND_URL', 'https://dunamisfa.org')
+    login_url = f'{frontend_url}/dashboard/login'
+    display_name = user.get_full_name() or user.username
+
+    footer_note_text = (
+        'Please change your password after logging in (Settings -> Change Password). '
+        'If you ever forget it, use "Forgot Password" on the login page to reset it yourself.'
+    )
+    text_body = (
+        f'Hello {display_name},\n\n'
+        f'{intro}\n\n'
+        f'Username:            {user.username}\n'
+        f'Temporary Password:  {temp_password}\n'
+        f'Role:                {role}\n\n'
+        f'Log in here: {login_url}\n\n'
+        f'{footer_note_text}\n\n'
+        f'God bless you!\n'
+        f'Dunamis Fellowship Arua Uganda'
+    )
+    html_body = render_account_email_html(
+        display_name=display_name,
+        intro=intro,
+        rows=[('Username', user.username), ('Temporary Password', temp_password), ('Role', role.capitalize())],
+        cta_label='Log In to Dashboard',
+        cta_url=login_url,
+        logo_src=f'{frontend_url}/logo1r.png',
+        footer_note=(
+            'Please change your password after logging in (Settings &rarr; Change Password). '
+            'If you ever forget it, use &ldquo;Forgot Password&rdquo; on the login page to reset it yourself.'
+        ),
+    )
+
     try:
-        send_mail(
-            subject=subject,
-            message=(
-                f'Hello {user.get_full_name() or user.username},\n\n'
-                f'{intro}\n\n'
-                f'Username:            {user.username}\n'
-                f'Temporary Password:  {temp_password}\n'
-                f'Role:                {role}\n\n'
-                f'Log in here: {frontend_url}/dashboard/login\n\n'
-                f'Please change your password after logging in (Settings → Change Password).\n\n'
-                f'God bless you!\n'
-                f'Dunamis Fellowship Arua'
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
-            fail_silently=False,
-        )
+        msg = EmailMultiAlternatives(subject, text_body, settings.DEFAULT_FROM_EMAIL, [user.email])
+        msg.attach_alternative(html_body, 'text/html')
+        msg.send(fail_silently=False)
         return True
     except Exception as e:
         logger.error(f'Failed to email {user.username} <{user.email}>: {e}')
@@ -149,6 +167,11 @@ class MeView(APIView):
         data.update(_user_flags(request.user))
         return Response(data)
 
+    # The Settings page submits the avatar/profile form as a PUT (via
+    # apiAuthPutFile) — treat it the same as a partial PATCH rather than
+    # requiring every field to be resent.
+    put = patch
+
 
 class MeChangePasswordView(APIView):
     permission_classes = [IsAuthenticated]
@@ -211,7 +234,7 @@ class UserCreateView(generics.CreateAPIView):
             email_sent = _send_password_email(
                 user,
                 subject='Your Dunamis Fellowship Dashboard Account',
-                intro='An account has been created for you on the Dunamis Fellowship Arua dashboard.',
+                intro='An account has been created for you on the Dunamis Fellowship Arua Uganda dashboard.',
                 temp_password=user.temp_password,
                 role=role,
             )
@@ -302,7 +325,7 @@ class UserResendCredentialsView(APIView):
         email_sent = _send_password_email(
             user,
             subject='[Dunamis] Your Dashboard Login Details',
-            intro='Your Dunamis Fellowship Arua dashboard password has been reset. Here are your new login details.',
+            intro='Your Dunamis Fellowship Arua Uganda dashboard password has been reset. Here are your new login details.',
             temp_password=temp_password,
         )
         log_activity(request, 'update', 'users', f'Resent login credentials to {user.username}')
@@ -429,7 +452,7 @@ class PasswordResetRequestView(APIView):
         _send_password_email(
             user,
             subject='[Dunamis] Your New Dashboard Password',
-            intro='We received a request to reset your Dunamis Fellowship dashboard password. It has been reset.',
+            intro='We received a request to reset your Dunamis Fellowship Arua Uganda dashboard password. It has been reset.',
             temp_password=temp_password,
         )
         log_activity(
