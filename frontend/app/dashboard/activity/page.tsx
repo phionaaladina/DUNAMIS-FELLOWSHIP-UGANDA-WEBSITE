@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiAuthFetch } from '@/lib/api';
-import { getUser, isAdmin } from '@/lib/auth';
+import { getUser, canViewLogs } from '@/lib/auth';
 import styles from '../dashboard.module.css';
 
 interface ActivityLogEntry {
@@ -29,7 +29,7 @@ export default function ActivityLogPage() {
 
   useEffect(() => {
     const u = getUser();
-    if (!isAdmin(u)) {
+    if (!canViewLogs(u)) {
       router.push('/dashboard');
       return;
     }

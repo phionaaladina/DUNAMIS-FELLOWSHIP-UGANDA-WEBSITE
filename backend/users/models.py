@@ -37,6 +37,7 @@ MODULES = [
     ('donations', 'Partnerships/Donations'),
     ('subscribers', 'Subscribers'),
     ('users', 'Users'),
+    ('logs', 'Activity Logs'),
 ]
 
 

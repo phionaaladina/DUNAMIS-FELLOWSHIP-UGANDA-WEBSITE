@@ -1,5 +1,5 @@
 'use client';
-import { useState, FormEvent } from 'react';
+import { useState, useEffect, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { login, requestPasswordReset, resetPasswordSubmit } from '@/lib/auth';
@@ -24,6 +24,20 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
+
+  // Supports the one-click "set your password" link emailed to new/reset
+  // users: /dashboard/login?email=...&token=... jumps straight to the
+  // reset-password form with both fields pre-filled.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const email = params.get('email');
+    const token = params.get('token');
+    if (email && token) {
+      setResetEmail(email);
+      setResetToken(token);
+      setMode('reset');
+    }
+  }, []);
 
   function resetState() {
     setError('');

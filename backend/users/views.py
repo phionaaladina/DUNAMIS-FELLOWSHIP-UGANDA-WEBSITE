@@ -1,3 +1,5 @@
+from urllib.parse import quote
+
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -12,12 +14,53 @@ from django.conf import settings
 from .models import UserProfile, RolePermission, ActivityLog
 from .serializers import (
     UserSerializer, CreateUserSerializer, UpdateUserRoleSerializer,
+    UpdateUserDetailsSerializer,
     PasswordResetRequestSerializer, PasswordResetConfirmSerializer,
     MeUpdateSerializer, ChangePasswordSerializer,
     RolePermissionSerializer, ActivityLogSerializer,
 )
-from .permissions import IsAdminOrAbove, IsSuperAdmin
+from .permissions import IsAdminOrAbove, IsSuperAdmin, HasModulePermission, get_role, user_has_module_permission
 from .activity import log_activity
+
+
+def _user_flags(user):
+    """Extra UI-facing flags merged into user payloads sent to the frontend."""
+    return {
+        'can_manage_users': user_has_module_permission(user, 'users', 'can_view'),
+        'can_view_logs': user_has_module_permission(user, 'logs', 'can_view'),
+    }
+
+
+def _is_target_protected(request, target_user):
+    """A non-superadmin actor (delegated 'users' module access) can never
+    modify, deactivate, or delete an actual Super Admin account — closes off
+    both privilege escalation and a rogue admin locking out the real owner."""
+    target_role = getattr(getattr(target_user, 'profile', None), 'role', None)
+    return target_role == 'superadmin' and get_role(request.user) != 'superadmin'
+
+
+def _send_account_email(user, role, subject, intro):
+    token = PasswordResetTokenGenerator().make_token(user)
+    frontend_url = getattr(settings, 'FRONTEND_URL', 'https://admin.dunamisfa.org')
+    set_password_url = f'{frontend_url}/dashboard/login?email={quote(user.email)}&token={quote(token)}'
+    send_mail(
+        subject=subject,
+        message=(
+            f'Hello {user.get_full_name() or user.username},\n\n'
+            f'{intro}\n\n'
+            f'Username: {user.username}\n'
+            f'Role:     {role}\n\n'
+            f'Set your password and log in here (link valid for 3 days):\n'
+            f'{set_password_url}\n\n'
+            f'Or go to {frontend_url}/dashboard/login , click "Forgot Password?", '
+            f'enter your email, and use this token:\n{token}\n\n'
+            f'God bless you!\n'
+            f'Dunamis Fellowship Arua'
+        ),
+        from_email=settings.DEFAULT_FROM_EMAIL,
+        recipient_list=[user.email],
+        fail_silently=True,
+    )
 
 # -------------------------------------------------------------------
 # Auth
@@ -50,6 +93,7 @@ class LoginView(APIView):
                 'full_name': user.get_full_name() or user.username,
                 'role': role,
                 'avatar': avatar,
+                **_user_flags(user),
             }
         })
 
@@ -58,7 +102,9 @@ class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return Response(UserSerializer(request.user, context={'request': request}).data)
+        data = UserSerializer(request.user, context={'request': request}).data
+        data.update(_user_flags(request.user))
+        return Response(data)
 
     def patch(self, request):
         serializer = MeUpdateSerializer(request.user, data=request.data, partial=True)
@@ -71,7 +117,9 @@ class MeView(APIView):
             request.user.profile.save()
 
         log_activity(request, 'update', 'auth', f'{request.user.username} updated their profile')
-        return Response(UserSerializer(request.user, context={'request': request}).data)
+        data = UserSerializer(request.user, context={'request': request}).data
+        data.update(_user_flags(request.user))
+        return Response(data)
 
 
 class MeChangePasswordView(APIView):
@@ -89,18 +137,22 @@ class MeChangePasswordView(APIView):
 
 
 # -------------------------------------------------------------------
-# User management (superadmin only)
+# User management (gated by the 'users' entry in the RolePermission
+# matrix — superadmin always has full access; admin/editor only get what's
+# checked for them on the Permissions page)
 # -------------------------------------------------------------------
 
 class UserListView(generics.ListAPIView):
     queryset = User.objects.select_related('profile').all().order_by('id')
     serializer_class = UserSerializer
-    permission_classes = [IsAuthenticated, IsSuperAdmin]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'users'
 
 
 class UserCreateView(generics.CreateAPIView):
     serializer_class = CreateUserSerializer
-    permission_classes = [IsAuthenticated, IsSuperAdmin]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'users'
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -108,38 +160,25 @@ class UserCreateView(generics.CreateAPIView):
         user = serializer.save()
         role = getattr(getattr(user, 'profile', None), 'role', 'admin')
         try:
-            # Notify admin
             send_mail(
                 subject='[Dunamis] New Dashboard User Created',
                 message=(
-                    f'A new admin user account has been created.\n\n'
+                    f'A new dashboard user account has been created.\n\n'
                     f'Username: {user.username}\n'
                     f'Name:     {user.get_full_name()}\n'
                     f'Email:    {user.email}\n'
                     f'Role:     {role}\n\n'
-                    f'Manage users: https://admin.dunamisfellowshiparua-ug.org/dashboard/users'
+                    f'Manage users: {getattr(settings, "FRONTEND_URL", "")}/dashboard/users'
                 ),
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[settings.ADMIN_EMAIL],
                 fail_silently=True,
             )
-            # Notify the new user (if they have an email)
             if user.email:
-                send_mail(
+                _send_account_email(
+                    user, role,
                     subject='Your Dunamis Fellowship Dashboard Account',
-                    message=(
-                        f'Hello {user.get_full_name() or user.username},\n\n'
-                        f'An admin account has been created for you on the Dunamis Fellowship Arua dashboard.\n\n'
-                        f'Username: {user.username}\n'
-                        f'Role:     {role}\n\n'
-                        f'Login at: https://admin.dunamisfellowshiparua-ug.org/dashboard/login\n\n'
-                        f'Please change your password after your first login.\n\n'
-                        f'God bless you!\n'
-                        f'Dunamis Fellowship Arua'
-                    ),
-                    from_email=settings.DEFAULT_FROM_EMAIL,
-                    recipient_list=[user.email],
-                    fail_silently=True,
+                    intro='An account has been created for you on the Dunamis Fellowship Arua dashboard.',
                 )
         except Exception:
             pass
@@ -147,15 +186,36 @@ class UserCreateView(generics.CreateAPIView):
         return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
 
 
-class UserUpdateRoleView(APIView):
-    permission_classes = [IsAuthenticated, IsSuperAdmin]
+class UserUpdateDetailsView(APIView):
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'users'
 
     def patch(self, request, pk):
         try:
             user = User.objects.get(pk=pk)
         except User.DoesNotExist:
             return Response({'error': 'User not found'}, status=404)
-        serializer = UpdateUserRoleSerializer(data=request.data)
+        if _is_target_protected(request, user):
+            return Response({'error': 'Only a Super Admin can modify this account.'}, status=403)
+        serializer = UpdateUserDetailsSerializer(user, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        log_activity(request, 'update', 'users', f'Updated details for {user.username}')
+        return Response(UserSerializer(user).data)
+
+
+class UserUpdateRoleView(APIView):
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'users'
+
+    def patch(self, request, pk):
+        try:
+            user = User.objects.get(pk=pk)
+        except User.DoesNotExist:
+            return Response({'error': 'User not found'}, status=404)
+        if _is_target_protected(request, user):
+            return Response({'error': 'Only a Super Admin can modify this account.'}, status=403)
+        serializer = UpdateUserRoleSerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         user.profile.role = serializer.validated_data['role']
         user.profile.save()
@@ -163,18 +223,68 @@ class UserUpdateRoleView(APIView):
         return Response(UserSerializer(user).data)
 
 
+class UserToggleActiveView(APIView):
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'users'
+
+    def patch(self, request, pk):
+        if request.user.pk == int(pk):
+            return Response({'error': 'Cannot deactivate your own account'}, status=400)
+        try:
+            user = User.objects.get(pk=pk)
+        except User.DoesNotExist:
+            return Response({'error': 'User not found'}, status=404)
+        if _is_target_protected(request, user):
+            return Response({'error': 'Only a Super Admin can modify this account.'}, status=403)
+        is_active = request.data.get('is_active')
+        if is_active is None:
+            return Response({'error': 'is_active is required'}, status=400)
+        user.is_active = bool(is_active)
+        user.save()
+        verb = 'Activated' if user.is_active else 'Deactivated'
+        log_activity(request, 'update', 'users', f'{verb} {user.username}')
+        return Response(UserSerializer(user).data)
+
+
+class UserResendCredentialsView(APIView):
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'users'
+
+    def patch(self, request, pk):
+        try:
+            user = User.objects.get(pk=pk)
+        except User.DoesNotExist:
+            return Response({'error': 'User not found'}, status=404)
+        if _is_target_protected(request, user):
+            return Response({'error': 'Only a Super Admin can modify this account.'}, status=403)
+        if not user.email:
+            return Response({'error': 'This user has no email on file.'}, status=400)
+
+        role = getattr(getattr(user, 'profile', None), 'role', 'admin')
+        _send_account_email(
+            user, role,
+            subject='[Dunamis] Your Dashboard Login Details',
+            intro='Here are your Dunamis Fellowship Arua dashboard login details.',
+        )
+        log_activity(request, 'update', 'users', f'Resent login credentials to {user.username}')
+        return Response({'detail': 'Login email sent.'})
+
+
 class UserDeleteView(APIView):
-    permission_classes = [IsAuthenticated, IsSuperAdmin]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'users'
 
     def delete(self, request, pk):
         if request.user.pk == int(pk):
             return Response({'error': 'Cannot delete yourself'}, status=400)
         try:
             deleted_user = User.objects.get(pk=pk)
-            username = deleted_user.username
-            deleted_user.delete()
         except User.DoesNotExist:
             return Response({'error': 'User not found'}, status=404)
+        if _is_target_protected(request, deleted_user):
+            return Response({'error': 'Only a Super Admin can delete this account.'}, status=403)
+        username = deleted_user.username
+        deleted_user.delete()
         log_activity(request, 'delete', 'users', f'Deleted user {username}')
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -208,7 +318,8 @@ class RolePermissionUpdateView(generics.UpdateAPIView):
 
 class ActivityLogListView(generics.ListAPIView):
     serializer_class = ActivityLogSerializer
-    permission_classes = [IsAuthenticated, IsAdminOrAbove]
+    permission_classes = [IsAuthenticated, HasModulePermission]
+    activity_module = 'logs'
 
     def get_queryset(self):
         return ActivityLog.objects.all()[:200]

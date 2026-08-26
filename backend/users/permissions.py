@@ -28,21 +28,27 @@ ACTION_MAP = {
 }
 
 
-class HasModulePermission(BasePermission):
-    """Checks the per-role RolePermission matrix for view.activity_module.
+def user_has_module_permission(user, module, field='can_view'):
+    """Plain function version of the matrix check, usable outside a DRF view
+    (e.g. to compute UI-facing flags like 'can this user see the Users nav link').
 
     Superadmin always passes. Admin/editor are checked against the stored
     matrix; missing rows deny access rather than silently allowing it.
     """
+    role = get_role(user)
+    if role is None:
+        return False
+    if role == 'superadmin':
+        return True
+    from .models import RolePermission
+    return RolePermission.objects.filter(role=role, module=module, **{field: True}).exists()
+
+
+class HasModulePermission(BasePermission):
+    """Checks the per-role RolePermission matrix for view.activity_module."""
     def has_permission(self, request, view):
-        role = get_role(request.user)
-        if role is None:
-            return False
-        if role == 'superadmin':
-            return True
         module = getattr(view, 'activity_module', None)
         field = ACTION_MAP.get(request.method)
         if not module or not field:
             return False
-        from .models import RolePermission
-        return RolePermission.objects.filter(role=role, module=module, **{field: True}).exists()
+        return user_has_module_permission(request.user, module, field)

@@ -2,7 +2,8 @@ from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 from .views import (
     LoginView, MeView, MeChangePasswordView,
-    UserListView, UserCreateView, UserUpdateRoleView, UserDeleteView,
+    UserListView, UserCreateView, UserUpdateDetailsView, UserUpdateRoleView,
+    UserToggleActiveView, UserResendCredentialsView, UserDeleteView,
     DashboardStatsView,
     PasswordResetRequestView, PasswordResetConfirmView,
     RolePermissionListView, RolePermissionUpdateView,
@@ -17,7 +18,10 @@ urlpatterns = [
     path('stats/', DashboardStatsView.as_view(), name='dashboard-stats'),
     path('users/', UserListView.as_view(), name='user-list'),
     path('users/create/', UserCreateView.as_view(), name='user-create'),
+    path('users/<int:pk>/', UserUpdateDetailsView.as_view(), name='user-update-details'),
     path('users/<int:pk>/role/', UserUpdateRoleView.as_view(), name='user-role'),
+    path('users/<int:pk>/active/', UserToggleActiveView.as_view(), name='user-toggle-active'),
+    path('users/<int:pk>/resend-credentials/', UserResendCredentialsView.as_view(), name='user-resend-credentials'),
     path('users/<int:pk>/delete/', UserDeleteView.as_view(), name='user-delete'),
     # Role permission matrix
     path('role-permissions/', RolePermissionListView.as_view(), name='role-permission-list'),

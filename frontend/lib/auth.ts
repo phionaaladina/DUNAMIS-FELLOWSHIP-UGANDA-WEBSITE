@@ -7,6 +7,8 @@ export interface AuthUser {
   full_name: string;
   role: 'superadmin' | 'admin' | 'editor';
   avatar?: string | null;
+  can_manage_users?: boolean;
+  can_view_logs?: boolean;
 }
 
 const TOKEN_KEY = 'dunamis_access';
@@ -57,6 +59,14 @@ export function isSuperAdmin(user: AuthUser | null) {
 
 export function isAdmin(user: AuthUser | null) {
   return user?.role === 'superadmin' || user?.role === 'admin';
+}
+
+export function canManageUsers(user: AuthUser | null) {
+  return isSuperAdmin(user) || !!user?.can_manage_users;
+}
+
+export function canViewLogs(user: AuthUser | null) {
+  return isAdmin(user) || !!user?.can_view_logs;
 }
 
 export async function requestPasswordReset(email: string): Promise<{ detail: string }> {

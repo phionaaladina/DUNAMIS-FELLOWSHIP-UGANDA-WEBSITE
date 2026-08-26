@@ -24,6 +24,8 @@ const MODULE_LABELS: Record<string, string> = {
   messages: 'Messages',
   donations: 'Partnerships',
   subscribers: 'Subscribers',
+  users: 'Users',
+  logs: 'Activity Logs',
 };
 
 const MODULE_ORDER = Object.keys(MODULE_LABELS);
@@ -77,7 +79,9 @@ export default function PermissionsPage() {
       </div>
       <p style={{ color: '#6b7280', fontSize: '0.85rem', marginBottom: '1rem', maxWidth: '640px' }}>
         Control what Admin and Editor accounts can do in each section. Super Admin always has full access
-        and isn&apos;t shown here — it can&apos;t be restricted.
+        and isn&apos;t shown here — it can&apos;t be restricted. Granting access to the <strong>Users</strong> module
+        lets that role manage other accounts too — but even then, only a Super Admin can assign the
+        Super Admin role or touch a Super Admin account.
       </p>
 
       <div className={styles.table}>

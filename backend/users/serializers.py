@@ -1,7 +1,25 @@
+import secrets
+import string
+
 from rest_framework import serializers
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import PasswordResetTokenGenerator
 from .models import UserProfile, RolePermission, ActivityLog
+
+
+def generate_temp_password(length=16):
+    """A random password for a newly-created account. Never surfaced to
+    anyone — the account holder always sets their own via the emailed
+    password-reset link, so this only needs to satisfy Django's requirement
+    that the account have *a* usable password."""
+    alphabet = string.ascii_letters + string.digits + '!@#$%^&*'
+    return ''.join(secrets.choice(alphabet) for _ in range(length))
+
+
+def _actor_role(context):
+    request = context.get('request')
+    user = getattr(request, 'user', None)
+    return getattr(getattr(user, 'profile', None), 'role', None)
 
 
 class UserProfileSerializer(serializers.ModelSerializer):
@@ -65,25 +83,39 @@ class ActivityLogSerializer(serializers.ModelSerializer):
 
 class CreateUserSerializer(serializers.ModelSerializer):
     role = serializers.ChoiceField(choices=UserProfile.ROLES, default='admin', write_only=True)
-    password = serializers.CharField(write_only=True, min_length=8)
 
     class Meta:
         model = User
-        fields = ['username', 'email', 'first_name', 'last_name', 'password', 'role']
+        fields = ['username', 'email', 'first_name', 'last_name', 'role']
+
+    def validate_role(self, value):
+        if value == 'superadmin' and _actor_role(self.context) != 'superadmin':
+            raise serializers.ValidationError('Only a Super Admin can assign the Super Admin role.')
+        return value
 
     def create(self, validated_data):
         role = validated_data.pop('role', 'admin')
-        password = validated_data.pop('password')
         user = User(**validated_data)
-        user.set_password(password)
+        user.set_password(generate_temp_password())
         user.save()
         user.profile.role = role
         user.profile.save()
         return user
 
 
+class UpdateUserDetailsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['first_name', 'last_name', 'email']
+
+
 class UpdateUserRoleSerializer(serializers.Serializer):
     role = serializers.ChoiceField(choices=UserProfile.ROLES)
+
+    def validate_role(self, value):
+        if value == 'superadmin' and _actor_role(self.context) != 'superadmin':
+            raise serializers.ValidationError('Only a Super Admin can assign the Super Admin role.')
+        return value
 
 
 class PasswordResetRequestSerializer(serializers.Serializer):

@@ -23,7 +23,7 @@ import {
   MdNotifications,
 } from 'react-icons/md';
 import { apiAuthFetch } from '@/lib/api';
-import { getUser, clearAuth, isSuperAdmin, isAdmin, AuthUser } from '@/lib/auth';
+import { getUser, clearAuth, isSuperAdmin, canManageUsers, canViewLogs, AuthUser } from '@/lib/auth';
 import styles from './dashboard.module.css';
 
 const NAV = [
@@ -75,8 +75,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const navItems = [
     ...NAV,
-    ...(isAdmin(user) ? [{ href: '/dashboard/activity', label: 'Activity Log', icon: MdHistory }] : []),
-    ...(isSuperAdmin(user) ? [{ href: '/dashboard/users', label: 'Users', icon: MdSupervisorAccount }] : []),
+    ...(canViewLogs(user) ? [{ href: '/dashboard/activity', label: 'Activity Log', icon: MdHistory }] : []),
+    ...(canManageUsers(user) ? [{ href: '/dashboard/users', label: 'Users', icon: MdSupervisorAccount }] : []),
     ...(isSuperAdmin(user) ? [{ href: '/dashboard/permissions', label: 'Permissions', icon: MdAdminPanelSettings }] : []),
   ];
 
