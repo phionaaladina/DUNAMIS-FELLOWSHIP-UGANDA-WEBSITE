@@ -209,7 +209,7 @@ jobs:
             frontend/out/ \
             cpanel:/home/${{ secrets.CPANEL_USERNAME }}/dunamisfa.org/
 
-      # ── Backend → /home/<cpanel-user>/api.dunamisfa.org/ ──────────────────
+      # Backend → /home/<cpanel-user>/api.dunamisfa.org/ ──────────────────
       - name: Deploy backend
         run: |
           rsync -avz --delete \
