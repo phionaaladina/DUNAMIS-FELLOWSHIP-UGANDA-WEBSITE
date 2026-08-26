@@ -16,6 +16,48 @@ interface Sermon {
   media_file?: string | null;
   file_url?: string | null;
   image?: string;
+  image_url?: string;
+}
+
+// Grabs a single frame from a video file and returns it as a JPEG File,
+// used as an automatic thumbnail when the admin doesn't provide one.
+function captureVideoFrame(file: File): Promise<File | null> {
+  return new Promise((resolve) => {
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    const objectUrl = URL.createObjectURL(file);
+    video.src = objectUrl;
+
+    const cleanup = () => URL.revokeObjectURL(objectUrl);
+
+    video.addEventListener('loadedmetadata', () => {
+      video.currentTime = Math.min(1, video.duration / 2 || 0);
+    });
+
+    video.addEventListener('seeked', () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx || canvas.width === 0) {
+        cleanup();
+        resolve(null);
+        return;
+      }
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => {
+        cleanup();
+        resolve(blob ? new File([blob], 'auto-thumbnail.jpg', { type: 'image/jpeg' }) : null);
+      }, 'image/jpeg', 0.85);
+    });
+
+    video.addEventListener('error', () => {
+      cleanup();
+      resolve(null);
+    });
+  });
 }
 
 interface Series {
@@ -29,7 +71,7 @@ type SermonWithName = Sermon & { series_name: string };
 
 const todayStr = () => new Date().toISOString().slice(0, 10);
 
-const EMPTY_SERMON = (): Partial<Sermon> => ({ title: '', speaker: '', type: 'video', date: todayStr(), media_url: '', series: null });
+const EMPTY_SERMON = (): Partial<Sermon> => ({ title: '', speaker: '', type: 'video', date: todayStr(), media_url: '', image_url: '', series: null });
 const EMPTY_SERIES = { title: '', description: '' };
 
 export default function SermonsPage() {
@@ -44,9 +86,23 @@ export default function SermonsPage() {
   const [saving, setSaving] = useState(false);
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [removeFile, setRemoveFile] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [autoThumb, setAutoThumb] = useState<File | null>(null);
+  const [removeImageFile, setRemoveImageFile] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [addingNewSpeaker, setAddingNewSpeaker] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [localImagePreview, setLocalImagePreview] = useState<string | null>(null);
+  useEffect(() => {
+    const file = imageFile || autoThumb;
+    if (!file) { setLocalImagePreview(null); return; }
+    const url = URL.createObjectURL(file);
+    setLocalImagePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [imageFile, autoThumb]);
+
+  const imagePreviewUrl = localImagePreview || (!removeImageFile ? form.image : null) || null;
 
   const speakerOptions = Array.from(new Set(allSermons.map((s) => s.speaker).filter(Boolean))).sort();
 
@@ -69,6 +125,9 @@ export default function SermonsPage() {
     setForm(EMPTY_SERMON());
     setMediaFile(null);
     setRemoveFile(false);
+    setImageFile(null);
+    setAutoThumb(null);
+    setRemoveImageFile(false);
     setAddingNewSpeaker(false);
     setSermonModal(true);
   }
@@ -77,8 +136,23 @@ export default function SermonsPage() {
     setForm(s);
     setMediaFile(null);
     setRemoveFile(false);
+    setImageFile(null);
+    setAutoThumb(null);
+    setRemoveImageFile(false);
     setAddingNewSpeaker(false);
     setSermonModal(true);
+  }
+
+  async function handleVideoFileChange(file: File | null) {
+    setMediaFile(file);
+    if (file) setRemoveFile(false);
+    setAutoThumb(null);
+    // Auto-generate a thumbnail from the video only when the admin hasn't
+    // already provided a cover image of their own.
+    if (file && !imageFile && !form.image_url && !form.image) {
+      const frame = await captureVideoFrame(file);
+      if (frame) setAutoThumb(frame);
+    }
   }
 
   async function handleSave() {
@@ -100,7 +174,8 @@ export default function SermonsPage() {
     try {
       const id = (form as Sermon).id;
       const date = form.date || todayStr();
-      if (mediaFile) {
+      const thumbFile = imageFile || autoThumb;
+      if (mediaFile || thumbFile) {
         const fd = new FormData();
         fd.append('title', form.title || '');
         fd.append('speaker', form.speaker || '');
@@ -108,8 +183,10 @@ export default function SermonsPage() {
         fd.append('type', form.type || 'video');
         if (form.series) fd.append('series', String(form.series));
         fd.append('media_url', form.media_url || '');
-        fd.append('image', form.image || '');
-        fd.append('media_file', mediaFile);
+        fd.append('image_url', form.image_url || '');
+        if (mediaFile) fd.append('media_file', mediaFile);
+        if (thumbFile) fd.append('image_file', thumbFile);
+        else if (removeImageFile) fd.append('clear_image_file', 'true');
         if (id) {
           await apiAuthUploadWithProgress(
             'PUT', `/sermons/admin/sermons/${id}/`, fd, setUploadProgress
@@ -124,7 +201,9 @@ export default function SermonsPage() {
         delete payload.media_file;
         delete payload.file_url;
         delete payload.series_title;
+        delete payload.image;
         if (removeFile) payload.clear_media_file = true;
+        if (removeImageFile) payload.clear_image_file = true;
         if (id) {
           await apiAuthPut(`/sermons/admin/sermons/${id}/`, payload);
         } else {
@@ -319,7 +398,7 @@ export default function SermonsPage() {
               </div>
               <div className={styles.formField}>
                 <label>Type</label>
-                <select value={form.type || 'video'} onChange={(e) => { setForm({ ...form, type: e.target.value, image: e.target.value === 'audio' ? '' : form.image }); setMediaFile(null); }}>
+                <select value={form.type || 'video'} onChange={(e) => { setForm({ ...form, type: e.target.value, image_url: e.target.value === 'audio' ? '' : form.image_url }); setMediaFile(null); setImageFile(null); setAutoThumb(null); }}>
                   <option value="video">Video</option>
                   <option value="audio">Audio</option>
                 </select>
@@ -335,13 +414,40 @@ export default function SermonsPage() {
               <div className={`${styles.formField} ${styles.fullWidth}`}>
                 <label>Cover Image URL (optional — auto-filled from YouTube if left blank)</label>
                 <input
-                  value={form.image || ''}
-                  onChange={(e) => setForm({ ...form, image: e.target.value })}
+                  value={form.image_url || ''}
+                  onChange={(e) => { setForm({ ...form, image_url: e.target.value }); setImageFile(null); setAutoThumb(null); }}
                   placeholder="https://..."
                 />
-                {form.image && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={form.image} alt="Cover preview" style={{ marginTop: '0.5rem', maxHeight: '90px', borderRadius: '0.375rem' }} />
+                <label style={{ marginTop: '0.625rem', display: 'block' }}>Or Upload Cover Image (JPG / PNG)</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0] ?? null;
+                    setImageFile(f);
+                    setAutoThumb(null);
+                    if (f) { setRemoveImageFile(false); setForm({ ...form, image_url: '' }); }
+                  }}
+                />
+                {autoThumb && !imageFile && (
+                  <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.375rem' }}>
+                    Auto-generated from the uploaded video — pick a file above or a URL to replace it.
+                  </p>
+                )}
+                {imagePreviewUrl && (
+                  <div style={{ marginTop: '0.5rem' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={imagePreviewUrl} alt="Cover preview" style={{ maxHeight: '90px', borderRadius: '0.375rem' }} />
+                    {form.image && !imageFile && !autoThumb && (
+                      <button
+                        type="button"
+                        onClick={() => { setRemoveImageFile(true); setForm({ ...form, image_url: '' }); }}
+                        style={{ display: 'block', marginTop: '0.375rem', color: '#dc2626', background: 'none', border: 'none', padding: 0, cursor: 'pointer', textDecoration: 'underline', fontSize: '0.8rem' }}
+                      >
+                        Remove cover image
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
               )}
@@ -390,7 +496,7 @@ export default function SermonsPage() {
                       ref={fileInputRef}
                       type="file"
                       accept="video/*"
-                      onChange={(e) => { setMediaFile(e.target.files?.[0] ?? null); if (e.target.files?.[0]) setRemoveFile(false); }}
+                      onChange={(e) => handleVideoFileChange(e.target.files?.[0] ?? null)}
                     />
                     {mediaFile && (
                       <p style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.375rem' }}>

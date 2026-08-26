@@ -26,6 +26,7 @@ class Sermon(models.Model):
     speaker = models.CharField(max_length=200, default='TheMAN Ngaka Brian')
     date = models.DateField()
     image = models.CharField(max_length=500, blank=True)
+    image_file = models.ImageField(upload_to='sermons/thumbnails/', blank=True, null=True)
     media_url = models.URLField(blank=True)
     media_file = models.FileField(upload_to='sermons/', blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
