@@ -79,6 +79,11 @@ class LoginView(APIView):
 
         user = authenticate(username=username, password=password)
         if not user:
+            log_activity(
+                request, 'failed_login', 'auth',
+                f'Failed login attempt for "{identifier}"',
+                actor_username=identifier or 'unknown',
+            )
             return Response({'error': 'Invalid credentials'}, status=status.HTTP_401_UNAUTHORIZED)
         try:
             role = user.profile.role
@@ -402,6 +407,11 @@ class PasswordResetRequestView(APIView):
             subject='[Dunamis] Your New Dashboard Password',
             intro='We received a request to reset your Dunamis Fellowship dashboard password. It has been reset.',
             temp_password=temp_password,
+        )
+        log_activity(
+            request, 'update', 'users',
+            f'Password reset via "Forgot Password" for {user.username}',
+            actor_username=user.username,
         )
 
         return Response(generic_response)

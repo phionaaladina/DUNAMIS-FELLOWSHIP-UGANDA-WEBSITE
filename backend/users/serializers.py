@@ -76,7 +76,7 @@ class RolePermissionSerializer(serializers.ModelSerializer):
 class ActivityLogSerializer(serializers.ModelSerializer):
     class Meta:
         model = ActivityLog
-        fields = ['id', 'username', 'action', 'module', 'description', 'ip_address', 'created_at']
+        fields = ['id', 'username', 'action', 'module', 'description', 'ip_address', 'user_agent', 'created_at']
 
 
 class CreateUserSerializer(serializers.ModelSerializer):

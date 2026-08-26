@@ -8,10 +8,11 @@ import styles from '../dashboard.module.css';
 interface ActivityLogEntry {
   id: number;
   username: string;
-  action: 'create' | 'update' | 'delete' | 'login';
+  action: 'create' | 'update' | 'delete' | 'login' | 'failed_login';
   module: string;
   description: string;
   ip_address: string | null;
+  user_agent: string;
   created_at: string;
 }
 
@@ -20,7 +21,31 @@ const ACTION_BADGE: Record<string, string> = {
   update: styles.blue,
   delete: styles.red,
   login: styles.gold,
+  failed_login: styles.red,
 };
+
+const ACTION_LABEL: Record<string, string> = {
+  failed_login: 'Failed Login',
+};
+
+// Trims a full user-agent string down to "Browser on OS" for display.
+function summarizeUserAgent(ua: string): string {
+  if (!ua) return '—';
+  const browser =
+    /Edg\//.test(ua) ? 'Edge' :
+    /Chrome\//.test(ua) ? 'Chrome' :
+    /Firefox\//.test(ua) ? 'Firefox' :
+    /Safari\//.test(ua) ? 'Safari' :
+    'Unknown browser';
+  const os =
+    /Windows/.test(ua) ? 'Windows' :
+    /Mac OS X/.test(ua) ? 'macOS' :
+    /Android/.test(ua) ? 'Android' :
+    /iPhone|iPad/.test(ua) ? 'iOS' :
+    /Linux/.test(ua) ? 'Linux' :
+    'Unknown OS';
+  return `${browser} on ${os}`;
+}
 
 export default function ActivityLogPage() {
   const router = useRouter();
@@ -63,6 +88,8 @@ export default function ActivityLogPage() {
                   <th>Action</th>
                   <th>Module</th>
                   <th>Details</th>
+                  <th>IP Address</th>
+                  <th>Device</th>
                 </tr>
               </thead>
               <tbody>
@@ -71,10 +98,14 @@ export default function ActivityLogPage() {
                     <td style={{ whiteSpace: 'nowrap' }}>{new Date(log.created_at).toLocaleString()}</td>
                     <td>{log.username}</td>
                     <td>
-                      <span className={`${styles.badge} ${ACTION_BADGE[log.action] || ''}`}>{log.action}</span>
+                      <span className={`${styles.badge} ${ACTION_BADGE[log.action] || ''}`}>
+                        {ACTION_LABEL[log.action] || log.action}
+                      </span>
                     </td>
                     <td>{log.module}</td>
                     <td>{log.description}</td>
+                    <td style={{ fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{log.ip_address || '—'}</td>
+                    <td title={log.user_agent} style={{ whiteSpace: 'nowrap' }}>{summarizeUserAgent(log.user_agent)}</td>
                   </tr>
                 ))}
               </tbody>

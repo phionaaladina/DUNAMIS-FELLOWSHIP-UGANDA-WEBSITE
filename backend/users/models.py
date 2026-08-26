@@ -71,6 +71,7 @@ class ActivityLog(models.Model):
         ('update', 'Update'),
         ('delete', 'Delete'),
         ('login', 'Login'),
+        ('failed_login', 'Failed Login'),
     ]
 
     user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name='activity_logs')
@@ -79,6 +80,7 @@ class ActivityLog(models.Model):
     module = models.CharField(max_length=20)
     description = models.CharField(max_length=300)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.CharField(max_length=255, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
