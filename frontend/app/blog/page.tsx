@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import "./blog.css";
 import { apiFetch, apiPost, API_BASE } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 
 interface BlogPost {
   id: number;
@@ -88,7 +89,17 @@ function ArticleDetail({ post, onBack }: { post: BlogPost; onBack: () => void })
             dangerouslySetInnerHTML={{ __html: post.content || `<p>${post.excerpt}</p>` }}
           />
           {post.is_downloadable && post.pdf_url && (
-            <a href={post.pdf_url} target="_blank" rel="noopener noreferrer" className="blog-detail-download">
+            <a
+              href={post.pdf_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="blog-detail-download"
+              onClick={() => trackEvent("file_download", {
+                file_name: post.title,
+                file_type: "pdf",
+                file_url: post.pdf_url,
+              })}
+            >
               Download PDF
             </a>
           )}

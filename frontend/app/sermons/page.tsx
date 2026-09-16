@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import "./sermons.css";
 import { apiFetch, API_BASE } from "@/lib/api";
+import { trackEvent } from "@/lib/analytics";
 
 interface Sermon {
   id: number;
@@ -111,6 +112,11 @@ export default function SermonsPage() {
     new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 
   function openPlayer(sermon: Sermon & { series_name: string }) {
+    trackEvent("view_sermon", {
+      sermon_id: sermon.id,
+      sermon_title: sermon.title,
+      media_type: sermon.type,
+    });
     setActiveSermon(sermon);
   }
 
@@ -207,7 +213,16 @@ export default function SermonsPage() {
                               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3" /></svg>
                             </button>
                             {sermon.type === "audio" && sermon.file_url && (
-                              <a href={`${API_BASE}/sermons/${sermon.id}/download/`} className="series-download-btn" title="Download">
+                              <a
+                                href={`${API_BASE}/sermons/${sermon.id}/download/`}
+                                className="series-download-btn"
+                                title="Download"
+                                onClick={() => trackEvent("file_download", {
+                                  file_name: sermon.title,
+                                  file_type: sermon.type,
+                                  sermon_id: sermon.id,
+                                })}
+                              >
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
                                 </svg>
@@ -246,7 +261,14 @@ export default function SermonsPage() {
                       href={`${API_BASE}/sermons/${sermon.id}/download/`}
                       className="podcast-download-btn"
                       title="Download"
-                      onClick={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        trackEvent("file_download", {
+                          file_name: sermon.title,
+                          file_type: sermon.type,
+                          sermon_id: sermon.id,
+                        });
+                      }}
                     >
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
@@ -332,7 +354,15 @@ export default function SermonsPage() {
             </div>
             {getDownloadUrl(activeSermon) && (
               <div className="player-footer">
-                <a href={getDownloadUrl(activeSermon)!} className="player-download-btn">
+                <a
+                  href={getDownloadUrl(activeSermon)!}
+                  className="player-download-btn"
+                  onClick={() => trackEvent("file_download", {
+                    file_name: activeSermon.title,
+                    file_type: activeSermon.type,
+                    sermon_id: activeSermon.id,
+                  })}
+                >
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" />
                   </svg>
